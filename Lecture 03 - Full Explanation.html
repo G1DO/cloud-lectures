@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lecture 3 &mdash; Introduction to Compute Virtualization, Part 2</title>
+<style>
+:root{
+  --bg:#eef2f8; --surface:#ffffff; --surface-2:#f4f7fb; --ink:#15212f; --ink-soft:#3f4d60;
+  --muted:#6b7a8d; --line:#e1e8f1; --accent:#2563eb; --accent-ink:#1d4ed8; --accent-soft:#dbeafe;
+  --def:#1d4ed8; --def-bg:#eaf1ff; --def-line:#9cc0ff;
+  --key:#7c3aed; --key-bg:#f3ecfe; --key-line:#cbb0f4;
+  --ana:#0e7a52; --ana-bg:#e6f6ee; --ana-line:#a4ddc1;
+  --why:#a05a00; --why-bg:#fff3e0; --why-line:#f3c98a;
+  --watch:#c0344b; --watch-bg:#fdecef; --watch-line:#f3b3bf;
+  --link:#0d7681; --link-bg:#e4f5f6; --link-line:#9bd8de;
+  --code-bg:#0f1b2d; --code-ink:#d7e3f5;
+  --radius:16px; --shadow:0 1px 2px rgba(16,32,55,.05),0 10px 30px rgba(16,32,55,.07); --maxw:1240px;
+}
+html[data-theme="dark"]{
+  --bg:#0b1017; --surface:#141c27; --surface-2:#1b2532; --ink:#e9eff7; --ink-soft:#bac6d6;
+  --muted:#8694a8; --line:#27323f; --accent:#5b9bff; --accent-ink:#a9c8ff; --accent-soft:#16263f;
+  --def:#7fa9ff; --def-bg:#15233c; --def-line:#33518c;
+  --key:#c4a3f5; --key-bg:#241834; --key-line:#4d3a73;
+  --ana:#7fd6aa; --ana-bg:#10271c; --ana-line:#2f5a40;
+  --why:#f0b46a; --why-bg:#2b2212; --why-line:#6b5320;
+  --watch:#f2939f; --watch-bg:#2e1620; --watch-line:#6e2f3c;
+  --link:#7fd2db; --link-bg:#0f2a2d; --link-line:#2c5a60;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  line-height:1.68;font-size:16.5px;-webkit-font-smoothing:antialiased}
+a{color:var(--accent-ink);text-decoration:none}
+a:hover{text-decoration:underline}
+
+.topbar{position:sticky;top:0;z-index:50;backdrop-filter:saturate(150%) blur(8px);
+  background:color-mix(in srgb,var(--surface) 88%,transparent);border-bottom:1px solid var(--line)}
+.topbar-inner{max-width:var(--maxw);margin:0 auto;padding:11px 22px;display:flex;align-items:center;gap:14px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:750;letter-spacing:.2px}
+.brand .logo{width:34px;height:34px;flex:none}
+.brand small{display:block;font-weight:500;color:var(--muted);font-size:12px;letter-spacing:.3px;margin-top:1px}
+.spacer{flex:1}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink-soft);padding:8px 13px;border-radius:11px;
+  font-size:13.5px;cursor:pointer;font-weight:650;display:inline-flex;align-items:center;gap:7px;transition:.15s}
+.btn:hover{border-color:var(--accent);color:var(--accent-ink)}
+.progress-wrap{height:4px;background:transparent}
+.progress-bar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),#a855f7);transition:width .08s linear}
+
+.layout{max-width:var(--maxw);margin:0 auto;padding:30px 22px 80px;display:grid;
+  grid-template-columns:248px minmax(0,1fr);gap:34px;align-items:start}
+nav.toc{position:sticky;top:78px;align-self:start;font-size:14px;max-height:calc(100vh - 100px);overflow:auto}
+nav.toc .toc-title{font-size:11px;text-transform:uppercase;letter-spacing:.13em;color:var(--muted);font-weight:700;margin:0 0 10px 6px}
+nav.toc a{display:block;color:var(--ink-soft);padding:7px 11px;border-radius:9px;border-left:2px solid transparent;line-height:1.35}
+nav.toc a:hover{background:var(--surface);text-decoration:none}
+nav.toc a.active{background:var(--surface);border-left-color:var(--accent);color:var(--accent-ink);font-weight:650}
+nav.toc a .n{display:inline-block;width:20px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+main{min-width:0}
+.hero{background:linear-gradient(150deg,var(--surface),var(--surface-2));border:1px solid var(--line);
+  border-radius:var(--radius);box-shadow:var(--shadow);padding:34px 34px 30px;margin-bottom:26px;position:relative;overflow:hidden}
+.hero .kicker{font-size:12.5px;text-transform:uppercase;letter-spacing:.16em;color:var(--accent-ink);font-weight:750}
+.hero h1{margin:.35em 0 .25em;font-size:31px;line-height:1.16;letter-spacing:-.4px}
+.hero p.lead{margin:.2em 0 0;color:var(--ink-soft);font-size:16.5px;max-width:64ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{font-size:12.5px;font-weight:600;color:var(--ink-soft);background:var(--surface-2);border:1px solid var(--line);
+  padding:5px 11px;border-radius:999px}
+
+section.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:30px 34px;margin:22px 0;scroll-margin-top:80px}
+section.card>h2{margin:0 0 4px;font-size:23px;letter-spacing:-.3px;display:flex;align-items:center;gap:13px}
+.h2num{flex:none;width:34px;height:34px;border-radius:10px;background:var(--accent-soft);color:var(--accent-ink);
+  display:inline-flex;align-items:center;justify-content:center;font-size:15px;font-weight:750}
+.slidetag{font-size:12px;font-weight:600;color:var(--muted);margin:0 0 18px 47px}
+h3.sub{font-size:17.5px;margin:26px 0 9px;letter-spacing:-.2px;color:var(--ink);
+  padding-bottom:6px;border-bottom:1px solid var(--line)}
+p{margin:11px 0}
+ul,ol{margin:11px 0;padding-left:22px}
+li{margin:5px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em;
+  background:var(--surface-2);border:1px solid var(--line);padding:1px 6px;border-radius:6px;color:var(--accent-ink)}
+strong{font-weight:680}
+
+.box{border:1px solid var(--line);border-left-width:4px;border-radius:12px;padding:13px 16px;margin:15px 0;background:var(--surface-2)}
+.box .tag{display:inline-block;font-size:10.5px;font-weight:750;text-transform:uppercase;letter-spacing:.1em;
+  padding:2px 9px;border-radius:999px;margin-bottom:7px}
+.box p{margin:4px 0 0}
+.box.def{border-left-color:var(--def);background:var(--def-bg)} .box.def .tag{background:var(--def);color:#fff}
+.box.key{border-left-color:var(--key);background:var(--key-bg)} .box.key .tag{background:var(--key);color:#fff}
+.box.analogy{border-left-color:var(--ana);background:var(--ana-bg)} .box.analogy .tag{background:var(--ana);color:#fff}
+.box.why{border-left-color:var(--why);background:var(--why-bg)} .box.why .tag{background:var(--why);color:#fff}
+.box.watch{border-left-color:var(--watch);background:var(--watch-bg)} .box.watch .tag{background:var(--watch);color:#fff}
+.box.link{border-left-color:var(--link);background:var(--link-bg)} .box.link .tag{background:var(--link);color:#fff}
+
+table.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;display:block;overflow-x:auto}
+table.tbl thead th{background:var(--surface-2);text-align:left;font-weight:700;color:var(--ink);
+  padding:10px 12px;border-bottom:2px solid var(--line);white-space:nowrap}
+table.tbl td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+table.tbl tbody tr:hover{background:var(--surface-2)}
+
+.diagram{background:#ffffff;border:1px solid var(--line);border-radius:12px;padding:18px;margin:20px 0;text-align:center}
+.diagram .mermaid{display:flex;justify-content:center}
+.caption{font-size:13px;color:var(--muted);margin:10px 4px 0;text-align:center}
+
+footer{max-width:var(--maxw);margin:0 auto;padding:26px 22px 60px;color:var(--muted);font-size:13px;text-align:center}
+
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr;gap:18px}
+  nav.toc{position:static;max-height:none;order:-1;background:var(--surface);border:1px solid var(--line);
+    border-radius:12px;padding:14px}
+  nav.toc{display:flex;flex-wrap:wrap;gap:4px}
+  nav.toc .toc-title{width:100%}
+  nav.toc a{border-left:none}
+  section.card{padding:22px 18px}
+  .hero{padding:24px 20px}
+  .hero h1{font-size:25px}
+}
+</style>
+<link rel="stylesheet" href="mobile.css">
+</head>
+<body>
+<div class="topbar"><div class="topbar-inner"><span class="brand"><svg class="logo" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="48" height="48" rx="11" fill="#2563eb"/><path d="M33.5 28.5a5.5 5.5 0 0 0-1.06-10.9 8 8 0 0 0-15.2 2.2A6 6 0 0 0 17 31.5h16a3 3 0 0 0 .5-3z" fill="#fff"/></svg><span>Cloud Computing<small>Chapter 3 &middot; Compute Virtualization, Part 2</small></span></span><span class="spacer"></span><button class="btn" id="themeBtn">Dark</button></div><div class="progress-wrap"><div class="progress-bar" id="bar"></div></div></div>
+<div class="layout">
+<nav class="toc"><div class="toc-title">On this page</div><a href="#intro"><span class="n">&bull;</span>Overview &amp; objectives</a><a href="#s1"><span class="n">1</span>I/O virtualization</a><a href="#s2"><span class="n">2</span>Virtualization &amp; cloud computing</a><a href="#s3"><span class="n">3</span>KVM</a><a href="#s4"><span class="n">4</span>Xen</a><a href="#s5"><span class="n">5</span>Xen vs. KVM</a><a href="#s6"><span class="n">6</span>How it all connects</a></nav>
+<main>
+
+<div class="hero" id="intro">
+  <div class="kicker">Cloud Computing &middot; Chapter 3</div>
+  <h1>Introduction to Compute Virtualization &mdash; Part 2</h1>
+  <p class="lead">A full conceptual walk-through of Lecture 3 (48 slides) &mdash; how a hypervisor lets many VMs share a host's few physical I/O devices, how virtualization relates to cloud computing, and how the two leading open-source hypervisors, KVM and Xen, actually work inside. Built for deep understanding, not memorization.</p>
+  <div class="chips">
+    <span class="chip">5 sections</span><span class="chip">48 slides covered</span>
+    <span class="chip">I/O virtualization</span><span class="chip">KVM &amp; QEMU</span>
+    <span class="chip">Virtio</span><span class="chip">Xen Dom0/DomU</span>
+  </div>
+</div>
+
+<section class="card" id="obj">
+  <h2><span class="h2num">&#9733;</span>What this lecture covers</h2>
+  <p class="slidetag">Slides 1&ndash;4 &middot; framing &amp; objectives</p>
+  <p>Cloud computing 1.0 was built on virtualization, and this chapter focuses on the <em>architecture and technologies</em> of <strong>compute virtualization</strong>. It is &ldquo;Part 2&rdquo;: the previous lecture covered <strong>CPU virtualization</strong> and <strong>memory virtualization</strong>; this one completes the compute-virtualization picture with <strong>I/O virtualization</strong>, then steps up to ask how virtualization relates to cloud computing and how real hypervisors (KVM and Xen) implement it.</p>
+  <div class="box key"><span class="tag">Learning objectives</span><p>By the end of the chapter you should be able to: (1) describe what <strong>I/O virtualization</strong> is and how its three implementation methods differ; (2) understand the <strong>differences between virtualization and cloud computing</strong>; and (3) understand <strong>KVM</strong> technology (and, alongside it, Xen).</p></div>
+  <p>The lecture is organized into five parts, which are also the five stops in the navigation on this page:</p>
+  <ol>
+    <li><strong>I/O virtualization</strong> &mdash; how the VMM shares a host's limited I/O devices among many VMs, via full virtualization (emulation), paravirtualization, and hardware-assisted pass-through.</li>
+    <li><strong>Virtualization and cloud computing</strong> &mdash; the technical means vs. the business model, and the open- vs. closed-source hypervisor landscape.</li>
+    <li><strong>KVM</strong> &mdash; the Linux-kernel hypervisor: its execution modes, QEMU's role, and the default vs. Virtio I/O paths.</li>
+    <li><strong>Xen</strong> &mdash; the bare-metal Type-1 hypervisor and its privileged-domain (Dom0/DomU) model.</li>
+    <li><strong>Xen vs. KVM</strong> &mdash; two open-source architectures compared side by side.</li>
+  </ol>
+</section>
+
+<section class="card" id="s1"><h2><span class="h2num">1</span>I/O Virtualization</h2><p class="slidetag">Slides 5&ndash;15 &middot; sharing limited I/O devices among many VMs</p>
+
+<h3 class="sub">The Core Problem</h3>
+
+<p>Compute virtualization places many virtual machines on a single physical host, but the host has a fixed, finite set of I/O devices &mdash; network interface cards (<code>NIC</code>s), storage controllers, USB controllers, and so on. Each guest OS expects to own and directly operate its own devices, yet the physical devices are shared. Something must stand in between: the <strong>Virtual Machine Monitor</strong> (<code>VMM</code>, or hypervisor).</p>
+
+<div class="box def"><span class="tag">Definition</span><p><strong>I/O Virtualization</strong> is the set of techniques by which the <code>VMM</code> intercepts, mediates, and fulfils I/O requests from multiple guest VMs, so that each guest perceives exclusive access to its own devices while actually sharing the underlying physical hardware.</p></div>
+
+<p><strong>Intuition.</strong> Think of a hotel with one kitchen serving dozens of rooms. Guests do not cook on their own stove &mdash; a concierge (the <code>VMM</code>) takes their orders, processes them through the kitchen (the real device), and delivers the result. The question of <em>how</em> that concierge works &mdash; full simulation, cooperative shortcut, or handing you a private key to your own stovetop &mdash; is exactly what the three methods of I/O virtualization are about.</p>
+
+<div class="diagram"><pre class="mermaid">
+flowchart TD
+  VM1["VM 1<br/>(Guest OS)"] & VM2["VM 2<br/>(Guest OS)"] & VM3["VM 3<br/>(Guest OS)"] --> VMM["VMM / Hypervisor<br/>(intercepts all I/O requests)"]
+  VMM --> HW["Physical I/O Devices<br/>(NIC, Disk, USB …)"]
+</pre><p class="caption">All guest I/O requests converge at the VMM before reaching the physical device.</p></div>
+
+<h3 class="sub">The Three Methods &mdash; Overview</h3>
+
+<p>I/O virtualization is implemented by three broad strategies, each making a different trade-off among <em>compatibility</em>, <em>performance</em>, and <em>hardware requirements</em>:</p>
+
+<ol>
+  <li><strong>Full Virtualization (Emulation)</strong> &mdash; the <code>VMM</code> impersonates a real device entirely in software.</li>
+  <li><strong>Paravirtualization</strong> &mdash; the guest OS is modified to cooperate with the <code>VMM</code> via a split driver model.</li>
+  <li><strong>Hardware-Assisted Virtualization (IO-through)</strong> &mdash; the physical device is assigned directly to the VM, bypassing the <code>VMM</code> for data-plane traffic.</li>
+</ol>
+
+<div class="diagram"><pre class="mermaid">
+flowchart LR
+  subgraph EMU["① Emulation (Full Virt)"]
+    direction LR
+    G1["Guest OS<br/>(unmodified driver)"] -->|I/O trap| V1["VMM<br/>(software emulation)"] -->|real request| P1["Physical HW"]
+  end
+  subgraph PARA["② Paravirtualization"]
+    direction LR
+    G2["Guest OS<br/>frontend driver"] -->|shared ring/queue| V2["Privileged VM<br/>backend driver"] -->|native call| P2["Physical HW"]
+  end
+  subgraph PASS["③ IO-through (Passthrough)"]
+    direction LR
+    G3["Guest OS<br/>native driver"] -->|direct MMIO / DMA| P3["Physical HW<br/>(dedicated)"]
+  end
+</pre><p class="caption">How an I/O request travels from guest to hardware under each of the three methods.</p></div>
+
+<h3 class="sub">Method 1 &mdash; Full Virtualization (Emulation)</h3>
+
+<p><strong>Mechanism &mdash; why it works.</strong> The <code>VMM</code> presents each guest with a fully simulated device &mdash; for example, an emulated IDE disk controller or an emulated RTL8139 network card. The guest OS loads its standard, unmodified driver for that device. When the guest driver issues an I/O instruction (e.g., writes to a hardware port or an MMIO register), the CPU traps the privileged operation and transfers control to the <code>VMM</code>. The <code>VMM</code> then interprets the instruction, performs the equivalent real operation on the actual physical device, and returns the result to the guest as if the emulated device had responded. The guest never knows a real hardware transaction happened on its behalf &mdash; it only sees the fiction the <code>VMM</code> constructed.</p>
+
+<p><strong>Why performance suffers.</strong> Every single I/O instruction triggers a trap-and-emulate cycle. Traps are expensive: they flush the CPU pipeline, save and restore register state, and execute <code>VMM</code> handler code &mdash; all in software, all on the CPU, for every I/O operation. For low-frequency operations (e.g., keyboard input) this is imperceptible. For high-throughput workloads such as network or storage I/O, the overhead is severe. QEMU's software emulation of devices like the e1000 NIC is a classic example of this cost.</p>
+
+<p><strong>Trade-off.</strong> The guest OS requires <em>zero modification</em> &mdash; any OS that has a driver for the emulated device works out of the box. Compatibility is maximised at the cost of performance. This makes emulation the right choice for running legacy or proprietary operating systems where no paravirtualized drivers exist.</p>
+
+<div class="box key"><span class="tag">Key idea</span><p>Emulation achieves compatibility by lying to the guest &mdash; the <code>VMM</code> constructs a believable fiction of a device that does not physically exist. The price of maintaining that fiction on every I/O call is high CPU overhead.</p></div>
+
+<h3 class="sub">Method 2 &mdash; Paravirtualization</h3>
+
+<p><strong>Mechanism &mdash; why it works.</strong> Rather than pretending to be a device the guest already knows, the <code>VMM</code> exposes an <em>idealized, hypervisor-friendly</em> virtual device interface. The guest OS is modified to load a <strong>frontend driver</strong> that understands this interface. When the guest needs to perform I/O, the frontend driver does not issue raw hardware port instructions &mdash; it places the request into a shared data structure (typically a ring buffer or queue) that it shares with the <strong>backend driver</strong> running in the privileged VM or directly in the hypervisor. The backend driver then issues the real I/O call to the physical device. The key insight is that this replaces many individual trap-causing instructions with a single, batched notification, drastically reducing trap frequency.</p>
+
+<p>The industry-standard implementation of this model for Linux/KVM is <strong>virtio</strong>, developed by Rusty Russell in 2007. Virtio defines the frontend/backend split precisely: the frontend (<code>virtio-net</code>, <code>virtio-blk</code>, etc.) runs in the guest; the backend runs in <code>QEMU</code> or the host kernel. Communication uses a shared ring buffer (<code>virtqueue</code> / <code>vring</code>), which allows I/O requests to be batched and processed together, further amortizing notification overhead.</p>
+
+<p><strong>Why performance is better than emulation.</strong> The guest driver is designed from the ground up to cooperate with the hypervisor, so it never issues the gratuitous hardware-port writes that emulation must trap one by one. The shared queue lets data move in bulk across the guest/host boundary. The result is I/O throughput close to native, with latency far below that of full emulation.</p>
+
+<p><strong>Trade-off.</strong> The guest OS <em>must be modified</em> to carry the frontend driver &mdash; it must be &ldquo;aware&rdquo; that it is virtualized. Historically this meant patching the kernel; today, Linux ships with virtio drivers built in, and Windows guests require installation of a virtio driver package. Paravirtualized I/O is commonly used for <code>NIC</code>s and disk controllers, not for exotic peripherals. A separate frontend driver must be written and maintained for each guest OS family, which represents ongoing engineering cost.</p>
+
+<div class="box analogy"><span class="tag">Analogy</span><p>Emulation is like a human translator listening to every word and re-speaking it. Paravirtualization is like giving both parties a shared notepad and a common shorthand &mdash; the conversation still goes through a mediator, but the overhead of translating every syllable is gone.</p></div>
+
+<div class="box watch"><span class="tag">Common confusion</span><p>The courseware uses the term <strong>&ldquo;paravirtualization&rdquo;</strong> for the frontend/backend split driver model. In the broader industry this is often called <strong>paravirtualized I/O</strong> or <strong>virtio</strong> (the dominant standard). Be aware that &ldquo;paravirtualization&rdquo; can also refer to the broader concept of modifying a guest OS to cooperate with the hypervisor across all operations (CPU, memory, I/O), as in the original Xen design &mdash; but in the I/O context specifically, the frontend/backend driver split is what is meant. You will see the terms <em>virtio</em>, <em>VirtIO</em>, and <em>paravirt drivers</em> used interchangeably in industry documentation.</p></div>
+
+<h3 class="sub">Method 3 &mdash; Hardware-Assisted Virtualization (IO-through / Passthrough)</h3>
+
+<p><strong>Mechanism &mdash; why it works.</strong> In the previous two methods, the <code>VMM</code> is always in the data path &mdash; either emulating the device or relaying through a backend driver. IO-through eliminates the <code>VMM</code> from the data path entirely. The physical device is assigned exclusively to a single VM. Using hardware features such as <strong>IOMMU</strong> (Intel VT-d, AMD-Vi), the platform ensures that the guest can issue DMA and MMIO operations that reach the physical device directly, while still being isolated from other guests. The guest OS loads its own native device driver &mdash; the same driver it would use on bare metal &mdash; and communicates with the hardware as if no hypervisor existed.</p>
+
+<p><strong>Why performance is best.</strong> There is no software emulation loop, no trap-and-emulate for I/O instructions, and no ring-buffer round-trip to a backend driver. The latency and throughput are essentially native. This is why IO-through is used for performance-critical workloads such as GPU compute, high-frequency trading network cards, and NVMe storage in latency-sensitive applications.</p>
+
+<p><strong>Trade-off.</strong> The device is <em>dedicated</em> to one VM &mdash; it cannot be concurrently shared with other VMs by default. This creates a 1:1 coupling between a physical device and a guest, which constrains VM density (you can run only as many VMs with passthrough as you have physical devices), complicates VM live migration (the device state is tied to hardware), and introduces tight coupling between the guest and the specific hardware model. Special hardware support &mdash; specifically IOMMU infrastructure and device-side support &mdash; is mandatory; this cannot be done on commodity hardware without these features.</p>
+
+<div class="box key"><span class="tag">Key idea</span><p>IO-through's performance gain comes from the same source as its constraint: the device belongs to the VM, not the platform. You get native speed because the intermediary is gone; you lose sharing and flexibility for the same reason.</p></div>
+
+<div class="box watch"><span class="tag">Common confusion</span><p>The courseware calls this method <strong>&ldquo;IO-through&rdquo;</strong> &mdash; this is Huawei HCIA courseware terminology. In standard industry usage, the same concept is called <strong>PCI passthrough</strong>, <strong>direct device assignment</strong>, or <strong>VT-d passthrough</strong>. The &ldquo;each device limited to one VM&rdquo; limitation described in the slides is the defining constraint of plain passthrough. The industry has developed <strong>SR-IOV (Single Root I/O Virtualization)</strong> &mdash; a PCIe hardware standard &mdash; to address exactly this limitation: an SR-IOV-capable NIC can present itself as multiple independent <em>Virtual Functions</em> (VFs), each assignable to a different VM, achieving near-passthrough performance with sharing. SR-IOV is an extension beyond what the courseware covers here; you will not be tested on it, but knowing it exists explains why &ldquo;one device, one VM&rdquo; is not an absolute ceiling in practice.</p></div>
+
+<div class="box link"><span class="tag">Connections</span><p>IOMMU (Intel VT-d / AMD-Vi) is to I/O what EPT/NPT is to memory virtualization &mdash; it allows the hardware to enforce guest-to-host address translation and DMA isolation without software intervention on every access. IO-through depends entirely on a correctly configured IOMMU to prevent a guest from using DMA to access memory outside its allocation.</p></div>
+
+<h3 class="sub">Summary Comparison</h3>
+
+<table class="tbl">
+  <thead>
+    <tr>
+      <th>Method</th>
+      <th>How the I/O request travels</th>
+      <th>Guest OS modification?</th>
+      <th>Performance</th>
+      <th>Key trade-off</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Full Virtualization (Emulation)</strong></td>
+      <td>Guest driver &rarr; CPU trap &rarr; <code>VMM</code> software emulation &rarr; physical device</td>
+      <td>None &mdash; any unmodified OS works</td>
+      <td>Lowest &mdash; every I/O instruction causes a trap handled entirely in software</td>
+      <td>Maximum compatibility; severe performance overhead for high-throughput I/O</td>
+    </tr>
+    <tr>
+      <td><strong>Paravirtualization</strong></td>
+      <td>Guest frontend driver &rarr; shared queue &rarr; backend driver in privileged VM &rarr; physical device</td>
+      <td>Yes &mdash; guest must carry a paravirt frontend driver (e.g., <code>virtio</code>)</td>
+      <td>High &mdash; batched requests, few traps, cooperative interface eliminates redundant work</td>
+      <td>Better performance but guest must be &ldquo;virtualization-aware&rdquo;; drivers needed per OS</td>
+    </tr>
+    <tr>
+      <td><strong>IO-through (Hardware-Assisted / Passthrough)</strong></td>
+      <td>Guest native driver &rarr; IOMMU &rarr; physical device directly (VMM bypassed for data path)</td>
+      <td>None &mdash; guest uses its native bare-metal driver unchanged</td>
+      <td>Highest &mdash; essentially native; no emulation or backend overhead</td>
+      <td>Device dedicated to one VM; requires IOMMU hardware; inhibits live migration and sharing</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="box why"><span class="tag">Why it matters</span><p>Choosing the right I/O virtualization method is a first-order decision in cloud infrastructure design. General-purpose cloud VMs typically use paravirtualized drivers (<code>virtio</code>) because they balance performance with flexibility and live migration support. High-performance computing, GPU workloads, and latency-critical networking may justify IO-through at the cost of reduced flexibility. Full emulation survives wherever compatibility with an old or proprietary guest OS matters more than speed.</p></div>
+
+</section>
+
+<section class="card" id="s2"><h2><span class="h2num">2</span>Virtualization and Cloud Computing</h2><p class="slidetag">Slides 16&ndash;20 &middot; technical means vs business model, and the hypervisor landscape</p>
+
+<h3 class="sub">The Central Distinction: Technology vs Delivery Model</h3>
+
+<p>It is tempting to treat &ldquo;virtualization&rdquo; and &ldquo;cloud computing&rdquo; as synonyms &mdash; both involve running workloads that are somehow decoupled from physical hardware. That conflation is a mistake, and correcting it is one of the most important conceptual moves in this course.</p>
+
+<div class="box def"><span class="tag">Definition</span><p><strong>Virtualization</strong> is a <em>technical mechanism</em>: the act of abstracting physical compute resources (CPU, memory, I/O) so that multiple isolated virtual environments can share them simultaneously. It is a property of a software layer &mdash; the hypervisor &mdash; and says nothing about how those environments are packaged, priced, or delivered to a user.</p></div>
+
+<div class="box def"><span class="tag">Definition</span><p><strong>Cloud computing</strong> is a <em>business and service-delivery model</em>: on-demand, self-service access to a shared pool of configurable IT resources, delivered over a network, provisioned and released with minimal management effort. The defining characteristics (per NIST) are: on-demand self-service, broad network access, resource pooling, rapid elasticity, and measured service (pay-per-use metering).</p></div>
+
+<p><strong>Intuition.</strong> Think of virtualization as the engine inside a car, and cloud computing as the ride-sharing platform built around it. The engine makes the service physically possible, but &ldquo;ride-sharing&rdquo; also implies a business model, a pricing structure, availability guarantees, and the ability for any paying user to summon a car on demand. You can run an engine without ride-sharing (a private car), and &mdash; at least in principle &mdash; you can imagine a cloud-like delivery model backed by containers or bare-metal servers rather than a hypervisor. The engine is the means; the platform is the model.</p>
+
+<div class="box watch"><span class="tag">Common confusion</span><p><strong>Virtualization &ne; Cloud Computing &mdash; a classic exam trap.</strong> A data centre running VMware on every server is <em>not</em> a cloud unless it also provides on-demand self-service, elasticity, and metered billing. Conversely, modern cloud providers increasingly use container runtimes (for PaaS) and bare-metal instances alongside VMs &mdash; cloud computing does not <em>require</em> a hypervisor by definition. The course framing is precise: virtualization is an <em>important technical means</em> for implementing cloud, not a definition of it. Always distinguish the <em>capability</em> (virtualization) from the <em>delivery model</em> (cloud).</p></div>
+
+<h3 class="sub">How Virtualization Enables IaaS &mdash; and Reaches PaaS/SaaS</h3>
+
+<p>The three pillars of compute virtualization &mdash; CPU virtualization, memory virtualization, and I/O virtualization &mdash; combine to create a complete virtual machine: an isolated execution environment that looks to the guest operating system exactly like a physical server. Once that abstraction exists, many such VMs can be packed onto a single physical host, each running different workloads and different operating systems simultaneously. <strong>Hardware utilisation rises sharply</strong> because idle cycles on one workload can serve another, instead of sitting wasted on a dedicated physical machine.</p>
+
+<p>In the cloud service stack this capability maps most directly onto <strong>IaaS (Infrastructure as a Service)</strong>: the provider exposes raw virtual machines &mdash; complete with virtual CPUs, RAM, and network interfaces &mdash; and the tenant installs whatever OS and software they choose. PaaS and SaaS sit above IaaS; they often <em>run on top of</em> virtualised infrastructure (a PaaS platform may itself be a cluster of VMs) but expose higher-level abstractions (runtime environments, databases, finished applications) so the tenant never sees the hypervisor layer.</p>
+
+<div class="diagram"><pre class="mermaid">
+flowchart TB
+    subgraph HOST["Physical Host"]
+        CPU["CPU Virtualization"]
+        MEM["Memory Virtualization"]
+        IO["I/O Virtualization"]
+    end
+    HOST --> IAAS["IaaS — Virtual Machines exposed directly to tenant"]
+    IAAS --> PAAS["PaaS — Runtime / middleware layer<br/>(may run atop IaaS VMs)"]
+    IAAS --> SAAS["SaaS — Finished applications<br/>(may run atop IaaS VMs)"]
+</pre><p class="caption">The three compute-virtualization components underpin IaaS; PaaS and SaaS are higher-level service models that are often &mdash; though not always &mdash; layered above virtualised infrastructure.</p></div>
+
+<div class="box key"><span class="tag">Key idea</span><p>Virtualization is the <em>primary</em> technical enabler of IaaS. PaaS and SaaS are <em>partially</em> enabled by virtualization &mdash; they frequently rely on virtualised infrastructure underneath them, but their defining characteristic is the abstraction they expose to the user, not the hypervisor hidden below.</p></div>
+
+<h3 class="sub">The Hypervisor Landscape: Open-Source vs Closed-Source</h3>
+
+<p>Mainstream compute hypervisors divide cleanly into two camps along the dimension of source-code access. The trade-offs between them are practical and strategic, not purely technical.</p>
+
+<table class="tbl">
+  <thead>
+    <tr>
+      <th>Aspect</th>
+      <th>Open-Source</th>
+      <th>Closed-Source</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Cost</strong></td>
+      <td>Free of charge; no licence fee</td>
+      <td>Generally requires a commercial licence; ongoing subscription costs common</td>
+    </tr>
+    <tr>
+      <td><strong>Source access &amp; customisation</strong></td>
+      <td>Full source available; organisations can modify and extend for special requirements</td>
+      <td>Source is proprietary; users cannot inspect or alter the codebase</td>
+    </tr>
+    <tr>
+      <td><strong>Time-to-use</strong></td>
+      <td>Available immediately; no procurement cycle</td>
+      <td>Usable &ldquo;out of the box&rdquo; once licence is acquired; vendor handles installation complexity</td>
+    </tr>
+    <tr>
+      <td><strong>Support when problems occur</strong></td>
+      <td>Recovery relies heavily on the administrator's skill and experience; community forums, mailing lists, and optional paid support contracts</td>
+      <td>Vendor provides comprehensive, all-round professional support; clear escalation paths and SLAs</td>
+    </tr>
+    <tr>
+      <td><strong>Example products</strong></td>
+      <td>KVM, Xen</td>
+      <td>Microsoft Hyper-V, VMware vSphere (ESXi), Huawei FusionSphere</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="box analogy"><span class="tag">Analogy</span><p>Open-source hypervisors are like building your own high-performance racing bicycle from published blueprints &mdash; free, endlessly customisable, but if the chain snaps mid-race you need the mechanical knowledge to fix it yourself. Closed-source hypervisors are like leasing a manufacturer-supported fleet vehicle &mdash; you pay a fee, cannot open the engine bay, but the manufacturer sends a mechanic the moment anything breaks.</p></div>
+
+<h3 class="sub">A Brief Gloss of Each Named Product</h3>
+
+<p><strong>KVM (Kernel-based Virtual Machine) &mdash; Open-source.</strong> A hypervisor module built directly into the Linux kernel mainline since 2007. Because KVM converts the Linux kernel itself into a hypervisor, it benefits from the full Linux scheduler, memory manager, and device driver ecosystem. Its classification is genuinely debated: superficially it resembles a Type-2 hypervisor (it runs inside a host OS), yet because the host OS <em>is</em> the hypervisor kernel once KVM is loaded, many authorities treat it as functionally Type-1-like or &ldquo;hybrid.&rdquo; The HCIA courseware later classifies it as Type-II &mdash; that label is accepted for exam purposes, but the nuance is worth retaining.</p>
+
+<p><strong>Xen &mdash; Open-source.</strong> A bare-metal Type-1 hypervisor that runs directly beneath all guest operating systems, including a privileged management VM called <em>Dom0</em>. Xen predates KVM and was the hypervisor of choice for the first generation of public cloud providers (including early Amazon EC2).</p>
+
+<p><strong>Microsoft Hyper-V &mdash; Closed-source.</strong> A Type-1 bare-metal hypervisor embedded in Windows Server and available as a standalone Hyper-V Server. Like Xen it uses a thin hypervisor layer with a privileged management partition (the &ldquo;parent partition&rdquo;) running above it.</p>
+
+<p><strong>VMware vSphere / ESXi &mdash; Closed-source.</strong> A precision worth making: <code>ESXi</code> is the actual bare-metal Type-1 hypervisor &mdash; a purpose-built micro-kernel (VMkernel) that installs directly on server hardware with no general-purpose OS underneath. <code>vSphere</code> is VMware's broader commercial <em>platform and product suite</em> that bundles ESXi together with vCenter Server (centralised management), vMotion (live migration), HA, and other enterprise features. When the slides list both names, they are referring to the same commercial stack &mdash; ESXi is the hypervisor component; vSphere is the umbrella product it belongs to.</p>
+
+<p><strong>Huawei FusionSphere &mdash; Closed-source.</strong> Huawei's enterprise cloud and virtualization platform. Its compute virtualization component is <strong>FusionCompute</strong>, which uses a KVM-based, bare-metal architecture to virtualise server CPUs, memory, and I/O &mdash; meaning FusionSphere's hypervisor lineage is open-source KVM, even though the surrounding management platform and tooling are proprietary. FusionSphere also includes FusionManager, backup, and disaster-recovery components.</p>
+
+<div class="box why"><span class="tag">Why it matters</span><p>The open- vs closed-source split is not merely a licensing question &mdash; it is an architectural choice about <em>who bears the operational risk</em>. Organisations with strong in-house engineering teams (hyperscale cloud providers, large telcos) often choose open-source to maximise control and avoid vendor lock-in. Enterprises without deep virtualisation expertise typically prefer closed-source for the vendor SLA backstop. Both paths lead to the same IaaS outcome; the difference is in TCO structure, flexibility, and risk allocation.</p></div>
+
+<div class="box link"><span class="tag">Connections</span><p>This section names KVM and Xen as the two dominant open-source hypervisors without fully unpacking how they work internally. <strong>Section 3</strong> dives into KVM in depth &mdash; its kernel module architecture, QEMU pairing, hardware-assisted virtualisation (Intel VT-x / AMD-V), and why its Linux integration is both a strength and the source of its type-classification ambiguity. <strong>Section 4</strong> does the same for Xen &mdash; the Dom0/DomU split, paravirtualisation vs hardware-assisted modes, and its historical significance. Reading those two sections immediately after this one will transform the names on the comparison table into fully understood architectures.</p></div>
+
+</section>
+
+<section class="card" id="s3"><h2><span class="h2num">3</span>KVM &mdash; Kernel-based Virtual Machine</h2><p class="slidetag">Slides 21&ndash;35 &middot; the open-source Linux hypervisor, QEMU, and the I/O path</p>
+
+<h3 class="sub">What KVM Is &mdash; and What Makes It Unusual</h3>
+
+<div class="box def"><span class="tag">Definition</span><p><strong>KVM (Kernel-based Virtual Machine)</strong> is a full virtualization solution implemented as a loadable Linux kernel module. Once the module is inserted, the Linux kernel itself becomes capable of acting as a hypervisor &mdash; hosting guest virtual machines while simultaneously running ordinary Linux processes and applications on the same host.</p></div>
+
+<p>The courseware classifies KVM as a <strong>Type-II hypervisor</strong> because it is installed on top of an already-running general-purpose operating system (Linux). That framing is worth knowing for your exam, but it is also worth knowing why it is debated.</p>
+
+<div class="box watch"><span class="tag">Common confusion</span><p><strong>Type-I or Type-II?</strong> The Huawei HCIA courseware calls KVM a Type-II hypervisor because it is a module loaded into a general-purpose Linux OS. In industry and academic literature, however, KVM is widely treated as a <em>hybrid</em> or Type-I-like system. The reasoning: once the KVM module is loaded, the Linux kernel &mdash; which already has direct, privileged access to all hardware &mdash; <em>becomes</em> the hypervisor layer. Guest VMs do not run &ldquo;on top of&rdquo; a separate host OS in the same way VMware Workstation does; they run inside the same kernel address space that owns the hardware. Many engineers and vendors (Red Hat, IBM, the Linux Kernel documentation itself) therefore describe KVM as Type-I in practice. For exam purposes, use the courseware's Type-II label; conceptually, understand that the classification is genuinely ambiguous.</p></div>
+
+<p>Critically, KVM does <strong>not</strong> displace other applications. A Linux system running KVM continues to serve normal workloads &mdash; web servers, databases, shell sessions &mdash; right alongside its guest VMs. Each virtual machine is represented to the Linux scheduler as <strong>one or more ordinary OS processes</strong>. This has a striking operational implication: you can send a signal with the familiar <code>kill</code> command to terminate a VM, exactly as you would kill any misbehaving process. The kernel's existing process isolation, scheduling, and memory management machinery &mdash; decades of hardening &mdash; applies to VMs automatically.</p>
+
+<div class="box key"><span class="tag">Key idea</span><p>KVM does not re-implement an operating system from scratch. It adds a small, focused kernel module that teaches Linux one new skill: running guest machines in a hardware-enforced isolated CPU mode. Everything else &mdash; scheduling, memory management, device drivers &mdash; is inherited from Linux for free.</p></div>
+
+<h3 class="sub">Hardware Foundation &mdash; Intel VT-x and AMD-V</h3>
+
+<p>KVM's full-virtualization promise &mdash; that an unmodified guest OS runs without knowing it is a guest &mdash; rests entirely on <strong>hardware-assisted virtualization extensions</strong>. On Intel processors this is called <strong>VT-x</strong> (Virtualization Technology, exposing the VMX instruction set); on AMD processors it is called <strong>AMD-V</strong> (exposing the SVM instruction set). Without one of these extensions present and enabled in firmware, KVM will not load.</p>
+
+<p>Intel VT-x introduces two new CPU operating modes: <strong>VMX root mode</strong> (where the hypervisor &mdash; the KVM-extended Linux kernel &mdash; runs) and <strong>VMX non-root mode</strong> (where guest virtual machines run). The guest OS believes it is executing on bare metal, but it is confined to VMX non-root mode. Whenever the guest attempts an instruction that is sensitive &mdash; a privileged instruction, or an I/O operation &mdash; the hardware automatically performs a <strong>VM exit</strong>, transferring control back to VMX root mode (the KVM module) without the guest's knowledge or cooperation. KVM handles the event and then issues a <strong>VM entry</strong> to resume the guest. This hardware trap-and-resume loop is the foundation of transparent full virtualization.</p>
+
+<div class="box analogy"><span class="tag">Analogy</span><p>Think of VMX non-root mode as a sandbox room with one-way glass. The guest OS moves around freely and believes it owns the room. The moment it reaches for a light switch (a privileged instruction), a trapdoor opens and a security guard (KVM in VMX root) intercepts the action, handles it safely, and drops the guest back in the room &mdash; often before the guest even realizes anything happened.</p></div>
+
+<h3 class="sub">KVM Architecture &mdash; Kernel Space, User Space, and QEMU</h3>
+
+<p>Understanding KVM's architecture requires clearly separating two execution domains that Linux has always maintained: <strong>kernel space</strong> (where the kernel and its modules run with full hardware privilege) and <strong>user space</strong> (where applications run under the kernel's supervision, with restricted privilege). KVM adds a third logical domain &mdash; <strong>guest mode</strong> &mdash; implemented via the VMX non-root hardware feature described above.</p>
+
+<div class="diagram"><pre class="mermaid">
+flowchart TB
+    HW["Physical Hardware (CPU with VT-x / AMD-V, RAM, NIC, Disk)"]
+    subgraph KS["Kernel Space"]
+        LK["Linux Kernel<br/>(Scheduler · MM · FS)"]
+        KVM["KVM Module<br/>(VMX control · I/O trap · vCPU run loop)"]
+        DRV["Hardware Device Drivers"]
+        LK --- KVM
+        LK --- DRV
+    end
+    subgraph US["User Space"]
+        direction TB
+        subgraph VM1["VM 1 (a process group)"]
+            Q1["QEMU process<br/>(device emulation)"]
+            G1["Guest OS + apps<br/>(runs in VMX non-root via KVM)"]
+        end
+        subgraph VM2["VM 2 (a process group)"]
+            Q2["QEMU process"]
+            G2["Guest OS + apps"]
+        end
+        OA["Other Linux<br/>applications"]
+    end
+    HW --> KS
+    KS --> US
+    Q1 -- "ioctl() on /dev/kvm" --> KVM
+    Q2 -- "ioctl() on /dev/kvm" --> KVM
+    KVM -- "VM exits / VM entries<br/>(hardware transitions)" --> G1
+    KVM -- "VM exits / VM entries" --> G2
+</pre><p class="caption">KVM system architecture. The KVM module lives in kernel space; QEMU and the guest OS together form user-space process groups. QEMU controls KVM through the <code>/dev/kvm</code> character device via <code>ioctl()</code> calls.</p></div>
+
+<p><strong>The <code>/dev/kvm</code> interface.</strong> QEMU is the user-space program that orchestrates each VM. It opens the <code>/dev/kvm</code> character device and issues <code>ioctl()</code> system calls to create VMs (<code>KVM_CREATE_VM</code>), create virtual CPUs (<code>KVM_CREATE_VCPU</code>), configure memory, and run the guest (<code>KVM_RUN</code>). Every time a guest's vCPU encounters an event it cannot handle itself (an I/O trap, a hypercall, or a device access), control returns to QEMU through a VM exit. QEMU inspects the exit reason, emulates the appropriate device behavior, and calls <code>KVM_RUN</code> again to resume the guest. This tight loop is the heartbeat of a running KVM virtual machine.</p>
+
+<h3 class="sub">The Three CPU Execution Modes After KVM Is Loaded</h3>
+
+<p>Before KVM, a Linux system had two execution domains: kernel mode and user mode. Installing the KVM module introduces a third, and understanding how control flows among all three is essential to understanding KVM's I/O path.</p>
+
+<div class="diagram"><pre class="mermaid">
+flowchart TD
+    GM(["Guest Mode<br/>(VMX non-root)<br/>Guest OS + vCPU runs here<br/>Normal guest instructions execute at<br/>near-native speed"])
+    UM(["User Mode<br/>(VMX root, user privilege)<br/>QEMU runs here<br/>Emulates I/O devices<br/>Orchestrates VM lifecycle"])
+    KM(["Kernel Mode<br/>(VMX root, kernel privilege)<br/>Linux kernel + KVM module run here<br/>Operates physical hardware<br/>Handles VM exits"])
+
+    GM -->|"Guest executes privileged<br/>instruction or I/O → VM exit<br/>(hardware trap to KVM)"| KM
+    KM -->|"I/O request → notify QEMU<br/>(KVM wakes QEMU via signal<br/>or shared page)"| UM
+    UM -->|"QEMU calls kernel-mode<br/>device driver to do real I/O"| KM
+    KM -->|"Driver completes I/O<br/>on physical hardware"| KM
+    KM -->|"Result ready → VM entry<br/>(hardware resume to guest)"| GM
+    UM -->|"QEMU calls KVM_RUN<br/>(ioctl on /dev/kvm)"| KM
+</pre><p class="caption">The three execution modes introduced by KVM. Normal guest code runs in Guest Mode at near-native speed. Sensitive operations cause a VM exit into Kernel Mode (KVM), which may further delegate device emulation to User Mode (QEMU).</p></div>
+
+<table class="tbl">
+  <thead><tr><th>Mode</th><th>Who runs here</th><th>CPU privilege</th><th>What triggers entry</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Guest Mode</strong></td><td>Guest OS and guest applications</td><td>VMX non-root (restricted)</td><td>VM entry issued by KVM via hardware instruction</td></tr>
+    <tr><td><strong>User Mode</strong></td><td>QEMU process (and all other Linux processes)</td><td>VMX root, user ring</td><td>KVM wakes QEMU after capturing an I/O event; QEMU also calls back with <code>ioctl()</code></td></tr>
+    <tr><td><strong>Kernel Mode</strong></td><td>Linux kernel, KVM module, device drivers</td><td>VMX root, kernel ring</td><td>System calls, hardware interrupts, VM exits</td></tr>
+  </tbody>
+</table>
+
+<h3 class="sub">QEMU &mdash; The Device Emulation Layer</h3>
+
+<p>QEMU (Quick EMUlator) was an independent project before it was paired with KVM. On its own, QEMU is a <strong>pure-software</strong> universal emulator: it simulates a complete machine &mdash; CPU, memory, storage controllers, network adapters, display &mdash; entirely in software. A guest OS running inside standalone QEMU believes it is talking to real hardware; in truth, every instruction the guest executes is interpreted by QEMU's software CPU model. This makes standalone QEMU correct but extremely slow: there is no hardware acceleration, and every guest instruction pays a software-interpretation tax.</p>
+
+<p>When QEMU is paired with KVM, the division of labor changes fundamentally. <strong>KVM takes over CPU and memory virtualization</strong>, running guest CPU code directly on the physical CPU in VMX non-root mode &mdash; no interpretation needed. QEMU's role shrinks to what it is uniquely suited for: <strong>emulating I/O devices</strong> (network cards, disk controllers, USB buses, display adapters). The guest OS's device driver issues I/O requests; those requests trap into KVM; KVM routes them to QEMU; QEMU does the software emulation and calls real kernel drivers to touch real hardware. The combination gives you near-native CPU performance from KVM and correct, flexible device support from QEMU.</p>
+
+<div class="box key"><span class="tag">Key idea</span><p>KVM kernel module + QEMU = a complete virtual machine. Neither is sufficient alone for practical use. KVM without QEMU has no device model; QEMU without KVM has no hardware-accelerated CPU execution. They are complementary: KVM handles the fast path (CPU, memory), QEMU handles the slow path (device I/O).</p></div>
+
+<h3 class="sub">KVM I/O Process &mdash; Default (QEMU Emulation), Steps 1&ndash;10</h3>
+
+<p>Understanding how a disk read by a guest application ultimately touches physical storage requires tracing a path through four distinct software layers. The default I/O path uses a <strong>shared memory page</strong> as the handoff point between the KVM module (kernel space) and QEMU (user space).</p>
+
+<div class="diagram"><pre class="mermaid">
+flowchart TD
+    APP["Guest Application<br/>(initiates I/O)"]
+    GDD["Guest Device Driver<br/>(in Guest OS)"]
+    TRAP["KVM Module — I/O Trap Code<br/>(kernel space)"]
+    SHM["I/O Shared Page<br/>(kernel↔user handoff buffer)"]
+    QEMU["QEMU I/O Emulation Code<br/>(user space)"]
+    KDD["Host Kernel Device Driver<br/>(kernel space)"]
+    PHW["Physical Hardware"]
+
+    APP -->|"① Guest app requests I/O<br/>(e.g. disk read)"| GDD
+    GDD -->|"① I/O operation issued<br/>by guest device driver"| TRAP
+    TRAP -->|"② I/O Trap Code captures request,<br/>processes it, writes to shared page"| SHM
+    TRAP -->|"③ KVM notifies QEMU:<br/>new I/O request pending"| QEMU
+    SHM -->|"④ QEMU reads detailed<br/>I/O request from shared page"| QEMU
+    QEMU -->|"⑤ QEMU simulates request,<br/>calls host kernel device driver"| KDD
+    KDD -->|"⑥ Driver performs real<br/>I/O on physical hardware"| PHW
+    PHW -->|"⑦ Hardware completes;<br/>QEMU writes result to shared page,<br/>notifies KVM module"| SHM
+    SHM -->|"⑧ I/O Trap Code reads<br/>result from shared page"| TRAP
+    TRAP -->|"⑨ Trap Code returns<br/>result to the VM (VM entry)"| GDD
+    GDD -->|"⑩ Result returned to<br/>guest application"| APP
+</pre><p class="caption">KVM default I/O path (10 steps). Every request passes through the I/O Trap Code and the I/O Shared Page &mdash; two extra hops that Virtio eliminates.</p></div>
+
+<ol>
+  <li>A virtual disk device inside the guest VM initiates an I/O operation (for example, the guest's filesystem driver issues a block read). The request is generated by the <strong>guest device driver</strong> running inside the guest OS.</li>
+  <li>The <strong>I/O Trap Code</strong> in the KVM module captures this request via a VM exit. It processes and reformats the request, then places the structured request data into the <strong>I/O Shared Page</strong> &mdash; a region of memory accessible to both KVM (kernel space) and QEMU (user space).</li>
+  <li>The KVM module <strong>notifies QEMU</strong> that a new I/O request is waiting in the shared page (this notification is typically delivered by waking QEMU's event loop from the kernel side).</li>
+  <li>QEMU, now awake, reads the detailed I/O request information from the shared page &mdash; device type, operation type, block address, data length, etc.</li>
+  <li>QEMU <strong>simulates the I/O request</strong>: it acts as the emulated device (e.g., a virtual SATA controller) and calls the real <strong>host kernel device driver</strong> to perform the actual operation on physical hardware.</li>
+  <li>The host kernel device driver executes the I/O operation on <strong>physical hardware</strong> (the real disk).</li>
+  <li>The hardware completes the operation. QEMU receives the result, writes it back to the <strong>I/O Shared Page</strong>, and notifies the KVM module that the operation is complete.</li>
+  <li>The KVM module's <strong>I/O Trap Code</strong> reads the result from the shared page.</li>
+  <li>The Trap Code returns the result <strong>to the VM</strong> via a VM entry, delivering it to the guest device driver.</li>
+  <li>The guest device driver returns the result <strong>to the application</strong> that originally initiated the I/O &mdash; completing the round trip.</li>
+</ol>
+
+<div class="box why"><span class="tag">Why it matters</span><p>Steps 2, 3, and 7 reveal the cost: every single I/O operation requires a VM exit (expensive hardware transition), a copy into the shared page (memory write), a cross-privilege-level notification to QEMU (scheduling overhead), and a second shared-page copy back (steps 7&ndash;8). For high-throughput workloads like databases or network-heavy services, this overhead becomes a measurable bottleneck. Virtio was designed specifically to attack this bottleneck.</p></div>
+
+<h3 class="sub">KVM I/O Process &mdash; Virtio (Paravirtualized I/O), Steps 1&ndash;8</h3>
+
+<p>Virtio is the standard <strong>paravirtualized I/O framework</strong> for KVM (and other hypervisors). &ldquo;Paravirtualized&rdquo; means the guest OS is no longer completely unaware that it is a guest: a special <strong>Virtio frontend driver</strong> is installed in the guest OS, and it knows how to communicate efficiently with a <strong>Virtio backend driver</strong> running inside QEMU. The two sides share a data structure called a <strong><code>vring</code></strong> (virtqueue ring buffer) that lives in guest physical memory, visible to both the guest and the host.</p>
+
+<p><strong>Why performance improves.</strong> Look at what Virtio removes from the critical path. In the default flow, steps 2 and 3 require the KVM trap code to intercept the request, reformat it, copy it into the shared page, and wake QEMU &mdash; all serialized, one request at a time. Virtio eliminates the intercept entirely: the guest's frontend driver writes the I/O request directly into the <code>vring</code> ring buffer in shared memory and then sends a single lightweight notification to the backend. The <code>vring</code> is a classic producer-consumer ring buffer, so multiple requests can be <strong>batched</strong> and enqueued before the backend is even notified &mdash; amortizing the notification cost across many operations. The trap (VM exit), the shared-page copy, and the redundant notification in the return path (default step 7) are all gone from the hot path. The result is dramatically fewer privilege transitions per unit of I/O throughput.</p>
+
+<div class="diagram"><pre class="mermaid">
+flowchart TD
+    APP2["Guest Application<br/>(initiates I/O)"]
+    VFE["Virtio Frontend Driver<br/>(in Guest OS — paravirtual driver)"]
+    VRING["vring — Virtqueue Ring Buffer<br/>(shared memory: guest-visible + host-visible)"]
+    KVM2["KVM Module<br/>(delivers notification only — no trap/copy)"]
+    VBE["Virtio Backend Driver<br/>(inside QEMU, user space)"]
+    KDD2["Host Kernel Device Driver<br/>(kernel space)"]
+    PHW2["Physical Hardware"]
+
+    APP2 -->|"① Guest app initiates I/O"| VFE
+    VFE -->|"② Frontend writes request<br/>directly into vring;<br/>KVM notifies backend"| VRING
+    VRING -->|"③ Backend reads request<br/>from vring"| VBE
+    VRING --> KVM2
+    KVM2 -->|"② notification to backend"| VBE
+    VBE -->|"④ Backend calls real<br/>host device driver directly"| KDD2
+    KDD2 -->|"⑤ Driver executes I/O<br/>on physical hardware"| PHW2
+    PHW2 -->|"⑥ Result returned; QEMU writes<br/>result to vring; KVM notifies frontend"| VRING
+    VRING -->|"⑦ Frontend reads<br/>result from vring"| VFE
+    VFE -->|"⑧ Frontend returns<br/>result to application"| APP2
+</pre><p class="caption">KVM Virtio I/O path (8 steps). The <code>vring</code> replaces the shared page and eliminates the VM-exit trap in the request direction. Requests are batched in the ring buffer; notification cost is amortized.</p></div>
+
+<ol>
+  <li>The VM's application initiates an I/O operation.</li>
+  <li>The request is <strong>not captured by the I/O trap code</strong>. Instead, the <strong>Virtio frontend driver</strong> in the guest OS writes the I/O request directly into the <strong><code>vring</code></strong> (ring buffer) in shared memory. The KVM module then notifies the Virtio backend driver (in QEMU) that a new request is available &mdash; a lightweight signal rather than a full trap-and-copy cycle.</li>
+  <li>QEMU's <strong>Virtio backend driver</strong> reads the detailed request information directly from the <code>vring</code> &mdash; no intermediate shared page, no reformatting by KVM.</li>
+  <li>The backend driver <strong>calls the actual physical device driver directly</strong> to perform the I/O operation, without any further emulation layer.</li>
+  <li>The host kernel device driver executes the I/O operation on physical hardware.</li>
+  <li>The hardware completes the operation. QEMU writes the result back into the <code>vring</code>, and the KVM module notifies the frontend driver that the result is ready.</li>
+  <li>The <strong>frontend driver</strong> reads the result from the <code>vring</code>.</li>
+  <li>The frontend driver returns the result to the application that initiated the I/O &mdash; completing the round trip.</li>
+</ol>
+
+<h3 class="sub">Default I/O vs. Virtio &mdash; Head-to-Head Comparison</h3>
+
+<table class="tbl">
+  <thead>
+    <tr>
+      <th>Dimension</th>
+      <th>Default (QEMU Emulation)</th>
+      <th>Virtio (Paravirtualized)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Step count</strong></td>
+      <td>10 steps</td>
+      <td>8 steps</td>
+    </tr>
+    <tr>
+      <td><strong>How the request is captured</strong></td>
+      <td>VM exit trap &mdash; I/O Trap Code in KVM module intercepts every request</td>
+      <td>No trap &mdash; guest frontend driver writes directly into the <code>vring</code></td>
+    </tr>
+    <tr>
+      <td><strong>Handoff mechanism</strong></td>
+      <td>I/O Shared Page (copy in, copy out) + explicit notification both ways</td>
+      <td><code>vring</code> ring buffer in shared memory (zero-copy, batch-capable) + single notification each way</td>
+    </tr>
+    <tr>
+      <td><strong>Privilege transitions (VM exits)</strong></td>
+      <td>At least one VM exit per I/O request (step 2); return also through KVM trap</td>
+      <td>Notification only &mdash; no full VM exit in the request path; KVM is a pass-through signaller</td>
+    </tr>
+    <tr>
+      <td><strong>Batching</strong></td>
+      <td>None &mdash; one request, one trap, one wake-up of QEMU</td>
+      <td>Yes &mdash; multiple requests can be enqueued in the <code>vring</code> before the backend is notified</td>
+    </tr>
+    <tr>
+      <td><strong>Guest OS awareness</strong></td>
+      <td>Zero &mdash; guest uses any standard driver, believes it talks to real hardware</td>
+      <td>Partial &mdash; guest must have the Virtio frontend driver installed (paravirtual)</td>
+    </tr>
+    <tr>
+      <td><strong>Performance</strong></td>
+      <td>Lower &mdash; overhead from trap, copy, cross-privilege notification on every I/O</td>
+      <td>Higher &mdash; fewer transitions, batching, eliminated shared-page copies</td>
+    </tr>
+    <tr>
+      <td><strong>Hardware resource cost</strong></td>
+      <td>Higher &mdash; QEMU emulates the full device, consuming CPU and memory</td>
+      <td>Lower &mdash; backend is a thin driver, not a full device emulator</td>
+    </tr>
+    <tr>
+      <td><strong>When it is used</strong></td>
+      <td>Legacy, uncommon, or proprietary guest OSes that lack Virtio drivers; maximum hardware compatibility</td>
+      <td>Modern Linux, Windows (with guest drivers), and cloud-optimized guest images &mdash; the default for performance-sensitive workloads</td>
+    </tr>
+    <tr>
+      <td><strong>Disadvantage</strong></td>
+      <td>I/O performance bottleneck at high throughput</td>
+      <td>Not all devices have Virtio driver support; old or uncommon OSes cannot use it</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="box link"><span class="tag">Connections</span><p>Virtio connects directly to the paravirtualization concept from Section 1. Full virtualization (the default QEMU path) keeps the guest OS completely unaware &mdash; maximum compatibility, lower performance. Paravirtualization (Virtio) asks the guest to cooperate slightly &mdash; it needs the right driver &mdash; in exchange for substantially better I/O throughput. The <code>vring</code> ring buffer is conceptually identical to the lock-free ring buffers used in high-performance networking (DPDK, io_uring) &mdash; a pattern that appears whenever producer and consumer need to exchange data without a serializing lock or a syscall per item.</p></div>
+
+<h3 class="sub">The Complete KVM System &mdash; Three Components</h3>
+
+<p>A production KVM deployment is not just the kernel module and QEMU. The Huawei courseware identifies <strong>three required components</strong>:</p>
+
+<ol>
+  <li><strong>KVM kernel module</strong> &mdash; the VMX/SVM control loop, I/O trap machinery, and vCPU scheduling. The core of hardware-level isolation and CPU virtualization.</li>
+  <li><strong>QEMU</strong> &mdash; the user-space device model. Emulates NICs, disk controllers, display, USB, and all other I/O devices (via the default path or Virtio backend drivers). Manages VM lifecycle on behalf of management tools.</li>
+  <li><strong>Management tools</strong> &mdash; a set of user-facing interfaces, unified under the <code>libvirt</code> API layer.</li>
+</ol>
+
+<div class="diagram"><pre class="mermaid">
+flowchart TB
+    subgraph MT["Management Tools (user-facing)"]
+        VS["virsh<br/>(CLI)"]
+        VTM["virt-manager<br/>(GUI)"]
+        VV["virt-viewer<br/>(console)"]
+        VI["virt-install<br/>(provisioning)"]
+    end
+    LV["libvirt API<br/>(unified management library)"]
+    subgraph STACK["Managed Stack"]
+        QE["QEMU<br/>(device emulation)"]
+        GO["Guest OS"]
+        KM2["Linux Kernel + KVM Module"]
+    end
+    VS --> LV
+    VTM --> LV
+    VV --> LV
+    VI --> LV
+    LV --> QE
+    LV --> GO
+    LV --> KM2
+</pre><p class="caption">The KVM management stack. <code>libvirt</code> is the standard API that decouples management tools from the specifics of QEMU and the KVM module. <code>virsh</code>, <code>virt-manager</code>, and <code>virt-install</code> are all <code>libvirt</code> clients.</p></div>
+
+<p><strong><code>libvirt</code></strong> is the linchpin of this layer. It is an open-source C library and daemon (<code>libvirtd</code>) that exposes a stable, hypervisor-agnostic API for creating, starting, stopping, migrating, and monitoring virtual machines. By targeting <code>libvirt</code>, a management tool like <code>virt-manager</code> can work equally well with KVM, Xen, or even VMware ESXi backends &mdash; the tool does not need to know the specifics of how QEMU is invoked or how the KVM module is configured.</p>
+
+<table class="tbl">
+  <thead><tr><th>Tool</th><th>Interface</th><th>Primary use</th></tr></thead>
+  <tbody>
+    <tr><td><code>virsh</code></td><td>Command-line shell</td><td>Scripted VM management: start, stop, list, snapshot, migrate</td></tr>
+    <tr><td><code>virt-manager</code></td><td>Graphical desktop UI</td><td>Visual VM lifecycle management, resource monitoring</td></tr>
+    <tr><td><code>virt-viewer</code></td><td>Graphical console viewer</td><td>Connect to a running VM's display (VNC / SPICE protocol)</td></tr>
+    <tr><td><code>virt-install</code></td><td>Command-line provisioner</td><td>Create and configure new VMs from the command line or scripts</td></tr>
+  </tbody>
+</table>
+
+<div class="box why"><span class="tag">Why it matters</span><p>The three-component separation &mdash; kernel module, QEMU, management tools &mdash; is architecturally clean and consequential. The KVM module is stable and minimal (it does one thing: CPU/memory virtualization). QEMU is independently maintained and can be updated to support new virtual device types without touching the kernel. Management tools can be swapped out or layered (OpenStack Nova, for instance, calls <code>libvirt</code> to drive KVM at cloud scale) without touching either of the lower layers. This separation of concerns is a major reason KVM became the dominant open-source hypervisor in cloud infrastructure.</p></div>
+
+</section>
+
+<section class="card" id="s4"><h2><span class="h2num">4</span>Xen</h2><p class="slidetag">Slides 36&ndash;44 &middot; the bare-metal Type-1 hypervisor and the Dom0/DomU model</p>
+
+<h3 class="sub">Origins and Core Identity</h3>
+<p>Xen began as a research project at the <strong>University of Cambridge Computer Laboratory</strong>, introduced to the world in the landmark 2003 SOSP paper <em>&ldquo;Xen and the Art of Virtualization&rdquo;</em> by Barham, Fraser, and colleagues. It is a <strong>Type-1 (bare-metal) hypervisor</strong>: the Xen software layer sits <em>directly on the physical hardware</em>, below any guest operating system. There is no host OS underneath it &mdash; the hardware is Xen's alone to manage. From that privileged position, Xen creates logical pools of CPU, memory, and I/O resources and dynamically allocates them to the virtual machines running on top. Guest OSes interact with those logical resources as though they were physical hardware &mdash; they are insulated from the real metal entirely.</p>
+
+<div class="box def"><span class="tag">Definition</span><p>A <strong>Type-1 hypervisor</strong> runs directly on the host hardware without a conventional OS underneath it. It is contrasted with a Type-2 hypervisor (e.g., VirtualBox, VMware Workstation), which runs as an application on top of an existing OS. Type-1 designs eliminate an entire software layer, giving the hypervisor lower latency, a smaller attack surface, and direct control over hardware resources.</p></div>
+
+<h3 class="sub">Paravirtualization &mdash; the Core Mechanism</h3>
+<p>Xen's defining architectural choice, at least historically, is <strong>paravirtualization (PV)</strong>. In full virtualization, the hypervisor must <em>emulate</em> the hardware &mdash; the guest OS thinks it is talking to real physical devices and issues instructions accordingly, unaware it is virtualized. The hypervisor must intercept every privileged instruction and translate it on the fly, which is expensive. Xen takes a different approach: the guest OS is <em>modified</em> to know it is running inside a hypervisor. Instead of issuing privileged hardware instructions that must be trapped and emulated, the modified guest OS calls the hypervisor directly via a defined interface called <strong>hypercalls</strong>. The guest says, in effect, &ldquo;I need you to do this privileged thing for me&rdquo; &mdash; and the hypervisor obliges without any binary translation or full emulation overhead.</p>
+
+<div class="box key"><span class="tag">Key idea</span><p><strong>Cooperation replaces deception.</strong> Full virtualization tricks the guest into thinking it owns the hardware. Paravirtualization tells the guest the truth and gives it an efficient API to request privileged operations. The result is a hypervisor that can be extraordinarily lightweight: it does not need to simulate hardware &mdash; it just arbitrates requests between cooperating guests.</p></div>
+
+<div class="box analogy"><span class="tag">Analogy</span><p>Think of full virtualization as a theme-park facade: the guest sees a convincing fake hardware storefront, and behind the scenes the hypervisor works frantically to maintain the illusion. Paravirtualization is like giving each tenant in an apartment building a buzzer that reaches the building manager directly &mdash; the tenant knows they're renting and simply asks for what they need. Much less staging; much faster service.</p></div>
+
+<p>For I/O specifically, PV guests do not load the actual hardware drivers (NIC driver, disk driver). Instead, they load <strong>paravirtualized (PV) frontend drivers</strong> that know how to talk to the hypervisor abstraction layer. On the other side, the hypervisor side provides <strong>PV backend drivers</strong> that bridge those calls to real hardware. This split-driver architecture is central to how Xen works and is explored in full below.</p>
+
+<h3 class="sub">The Domain Model &mdash; Dom0 and DomU</h3>
+<p>Xen refers to every virtual machine it runs as a <strong>domain</strong>. When Xen boots, it automatically creates the very first domain before any user VM is launched. This domain is <code>Dom0</code> &mdash; the <em>management domain</em> &mdash; and it is unlike any other VM on the system.</p>
+
+<p><strong>Why Dom0 is privileged.</strong> The Xen hypervisor is intentionally kept small and does not contain device drivers. This is a deliberate design decision: device drivers are notoriously complex, buggy, and hardware-specific. Shipping them inside the hypervisor would bloat it and introduce instability at the most privileged layer of the system. Instead, the hypervisor delegates all device access to <code>Dom0</code>. <code>Dom0</code> runs a full, real OS (almost always a Linux distribution) and through that OS it has access to the full ecosystem of Linux hardware drivers. <code>Dom0</code> thus owns the real NIC, the real storage controller, the real USB subsystem &mdash; and it shares those resources with the guest domains on behalf of the hypervisor. This design reuses Linux's enormous and battle-tested driver ecosystem while keeping the hypervisor itself minimal and auditable.</p>
+
+<div class="box why"><span class="tag">Why it matters</span><p>Keeping the hypervisor driver-free means the trusted computing base (TCB) &mdash; the code that must be correct for the whole system to be secure &mdash; is very small. A bug in a NIC driver in Linux harms only the domain running that driver; it cannot directly compromise the hypervisor. This is one of Xen's key security advantages over designs that bundle drivers into the hypervisor.</p></div>
+
+<p>Every other VM is a <code>DomU</code> domain &mdash; &ldquo;U&rdquo; for <em>unprivileged</em>. <code>DomU</code> domains cannot directly access hardware, cannot speak to the hypervisor's control interface, and cannot start or stop other domains. They are pure compute tenants. All their I/O must be routed through <code>Dom0</code>. Critically, <strong><code>Dom0</code> must be started before any <code>DomU</code> can be created</strong> &mdash; it is the prerequisite for the entire VM lifecycle on a Xen host.</p>
+
+<div class="box watch"><span class="tag">Common confusion</span><p><code>Dom0</code> is itself a virtual machine managed by the Xen hypervisor &mdash; it is not &ldquo;the host OS&rdquo; in the traditional sense. Xen runs below <code>Dom0</code> just as it runs below every <code>DomU</code>. The difference is that <code>Dom0</code> has been granted special privileges to access hardware and manage the system. Calling <code>Dom0</code> the &ldquo;host&rdquo; is a common shorthand, but strictly speaking the <em>hypervisor</em> is the host and <code>Dom0</code> is a privileged guest.</p></div>
+
+<h3 class="sub">The Split-Driver Architecture</h3>
+<p>Every paravirtualized I/O path in Xen is implemented as a <strong>split driver</strong> &mdash; half in <code>Dom0</code>, half in the <code>DomU</code> guest:</p>
+<ul>
+  <li><strong>Frontend driver</strong> &mdash; lives inside the <code>DomU</code> guest kernel. It presents a virtual device to the guest (e.g., a virtual NIC or virtual disk). The guest OS loads this driver instead of a real hardware driver.</li>
+  <li><strong>Backend driver</strong> &mdash; lives in <code>Dom0</code>. It receives the <code>DomU</code>'s I/O requests and fulfills them using the real hardware drivers that <code>Dom0</code> owns.</li>
+</ul>
+<p>The frontend and backend communicate via a <strong>shared-memory ring buffer</strong> &mdash; a high-speed in-memory channel that both domains can read and write without going through the hypervisor on the critical data path. The frontend places I/O requests into the ring; the backend picks them up, performs the real hardware operation, and writes the response back. This mechanism avoids expensive context switches through the hypervisor for every I/O request, making the data path highly efficient despite involving two domains.</p>
+
+<div class="box watch"><span class="tag">Common confusion</span><p>The trade-off of the Dom0 model is real and worth understanding: <code>Dom0</code> is both a <strong>single point of failure</strong> and a potential <strong>I/O bottleneck</strong>. If <code>Dom0</code> becomes overloaded, crashes, or is compromised, all guest I/O stops and the entire host may become unmanageable. Xen mitigates this somewhat by allowing &ldquo;driver domains&rdquo; &mdash; dedicated <code>DomU</code> VMs that own a device and act as backends for other guests &mdash; but in the common configuration, <code>Dom0</code> bears the full I/O load for all guests.</p></div>
+
+<h3 class="sub">Xen Architecture Diagram</h3>
+<div class="diagram"><pre class="mermaid">
+flowchart TB
+  HW["Physical Hardware (CPU · RAM · NIC · Disk)"]
+  XEN["Xen Hypervisor (Type-1, bare-metal — no device drivers)"]
+  subgraph DOM0["Dom0 — Privileged Management Domain"]
+    direction TB
+    D0OS["Linux Guest OS"]
+    HWDRV["Real HW Drivers<br/>(NIC, disk, USB …)"]
+    PVBE["PV Backend Drivers<br/>(netback, blkback …)"]
+    D0OS --> HWDRV
+    D0OS --> PVBE
+  end
+  subgraph DOMU1["DomU — Guest A"]
+    PVFE1["PV Frontend Driver<br/>(netfront, blkfront)"]
+    GOS1["Modified Guest OS<br/>(Linux / FreeBSD …)"]
+    GOS1 --> PVFE1
+  end
+  subgraph DOMU2["DomU — Guest B"]
+    PVFE2["PV Frontend Driver"]
+    GOS2["Modified Guest OS"]
+    GOS2 --> PVFE2
+  end
+  HW --> XEN
+  XEN --> DOM0
+  XEN --> DOMU1
+  XEN --> DOMU2
+  PVFE1 -- "Shared-memory<br/>ring buffer" --> PVBE
+  PVFE2 -- "Shared-memory<br/>ring buffer" --> PVBE
+  PVBE -- "Real I/O via<br/>HW Drivers" --> HW
+</pre><p class="caption">Xen architecture. The hypervisor has no device drivers; all real hardware access flows through Dom0's backend drivers. DomU guests send I/O requests via PV frontend drivers across a shared-memory ring buffer to Dom0's backends, which fulfill the request using real drivers and return results.</p></div>
+
+<h3 class="sub">Terminology Glossary</h3>
+<table class="tbl">
+  <thead>
+    <tr>
+      <th>Term</th>
+      <th>What it means</th>
+      <th>Key properties</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Domain</strong></td>
+      <td>Xen's name for any virtual machine instance running on the hypervisor</td>
+      <td>Every VM &mdash; privileged or not &mdash; is a domain; the hypervisor manages CPU time, memory, and event channels for each</td>
+    </tr>
+    <tr>
+      <td><code>Dom0</code></td>
+      <td>The first domain created at boot; the privileged management domain</td>
+      <td>Direct hardware access; owns real device drivers; can create, destroy, save, and restore <code>DomU</code> domains; must start before any <code>DomU</code></td>
+    </tr>
+    <tr>
+      <td><code>DomU</code></td>
+      <td>Any non-privileged guest domain (&ldquo;U&rdquo; = unprivileged)</td>
+      <td>No direct hardware access; all I/O forwarded to <code>Dom0</code> via split-driver ring buffers; cannot manage the hypervisor</td>
+    </tr>
+    <tr>
+      <td><strong>Host</strong></td>
+      <td>The physical machine providing the environment in which VMs run</td>
+      <td>Runs the Xen hypervisor; supplies the real CPU, RAM, and I/O devices</td>
+    </tr>
+    <tr>
+      <td><strong>Guest</strong></td>
+      <td>The VM instance running on the host (any domain, including <code>Dom0</code>)</td>
+      <td>Isolated from the physical hardware; interacts with logical (virtualized) resources</td>
+    </tr>
+    <tr>
+      <td><code>PVM</code></td>
+      <td>Paravirtualized Virtual Machine</td>
+      <td>Runs a <em>modified</em> OS (Linux, FreeBSD, NetBSD) that knows it is virtualized; uses hypercalls and PV frontend drivers; works without hardware virtualization extensions; highest cooperation, lowest overhead</td>
+    </tr>
+    <tr>
+      <td><code>HVM</code></td>
+      <td>Hardware Virtual Machine</td>
+      <td>Runs an <em>unmodified</em> OS (e.g., Microsoft Windows) using hardware virtualization extensions (Intel VT-x / AMD-V) to trap and handle privileged instructions; QEMU provides device emulation; a hybrid mode called PVHVM adds PV drivers for I/O, combining hardware-assisted CPU virtualization with paravirtualized device drivers for best-of-both-worlds performance</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="box link"><span class="tag">Connections</span><p>The <code>HVM</code> mode is what allows Xen to run unmodified Windows guests despite being built on a paravirtualization foundation. When Intel VT-x and AMD-V became widespread in the mid-2000s, Xen added HVM support so that OS vendors who could not (or would not) modify their kernels for Xen PV could still run as guests. Today, the recommended mode for most workloads is <strong>PVHVM</strong>: hardware-assisted CPU virtualization (so the OS needs no modification) combined with PV frontend drivers for network and disk (so I/O avoids the slower full-emulation path). This is analogous to how KVM uses <em>virtio</em> &mdash; paravirtualized I/O &mdash; even though it is classified as a full-virtualization hypervisor.</p></div>
+
+</section>
+
+<section class="card" id="s5"><h2><span class="h2num">5</span>Xen vs. KVM</h2><p class="slidetag">Slides 45&ndash;46 &middot; two open-source architectures compared</p>
+
+<h3 class="sub">Two Philosophies, Same Goal</h3>
+<p>Xen and KVM are the two dominant open-source hypervisors, and they represent genuinely different architectural philosophies for solving the same problem &mdash; running multiple isolated OSes on one physical machine. Understanding how they differ forces you to think clearly about <em>where</em> virtualization logic lives and <em>who</em> owns the hardware.</p>
+
+<p><strong>KVM's architecture in brief.</strong> KVM (Kernel-based Virtual Machine) is a <strong>Linux kernel module</strong> that turns the Linux kernel itself into a hypervisor. It does not replace or sit below Linux &mdash; it <em>is part of</em> Linux. When KVM is loaded, every Linux process on the host can in principle create VMs via the <code>/dev/kvm</code> interface. In practice, a user-space process called <strong>QEMU</strong> does this: QEMU uses KVM to run the guest's CPU instructions at near-native speed (via Intel VT-x or AMD-V), while QEMU itself handles device emulation in user space. The guest VM is, from the Linux scheduler's perspective, an ordinary process &mdash; it competes for CPU time like any other, and the Linux kernel handles all real hardware access through its normal driver stack.</p>
+
+<p><strong>Xen's architecture in brief.</strong> Xen runs <em>below</em> Linux. Linux (as <code>Dom0</code>) is the first guest started after the hypervisor boots. Xen, not Linux, controls the hardware at the lowest level. Linux in <code>Dom0</code> gets access to hardware through the hypervisor's grant, and then uses its drivers to service both its own needs and the I/O of every <code>DomU</code> guest. VMs on Xen are not Linux processes &mdash; they are independent domains managed by the hypervisor, not by any OS scheduler above it.</p>
+
+<div class="box key"><span class="tag">Key idea</span><p>In KVM, <strong>Linux is the hypervisor</strong> &mdash; the kernel module extends Linux to acquire that capability. In Xen, <strong>Linux is a privileged guest</strong> &mdash; the hypervisor existed before Linux booted. This is the deepest architectural distinction and it flows into every other difference in the table below.</p></div>
+
+<h3 class="sub">Side-by-Side Comparison</h3>
+<table class="tbl">
+  <thead>
+    <tr>
+      <th>Dimension</th>
+      <th>Xen</th>
+      <th>KVM</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Hypervisor type</strong></td>
+      <td>Type-1 (bare-metal) &mdash; Xen runs directly on hardware, below any OS</td>
+      <td>Type-1 in effect (Linux + KVM together form the hypervisor), though sometimes called Type-2 because it runs as a kernel module inside a host OS</td>
+    </tr>
+    <tr>
+      <td><strong>Where it runs</strong></td>
+      <td>Below <code>Dom0</code> and all guests; the lowest software layer on the machine</td>
+      <td>Inside the Linux kernel as a loadable module (<code>kvm.ko</code> + <code>kvm-intel.ko</code> / <code>kvm-amd.ko</code>); KVM VMs are Linux processes managed by the host OS scheduler</td>
+    </tr>
+    <tr>
+      <td><strong>Primary virtualization approach</strong></td>
+      <td>Paravirtualization (PV) historically; also supports hardware-assisted HVM and hybrid PVHVM</td>
+      <td>Full virtualization via hardware extensions (Intel VT-x / AMD-V); also uses paravirtualized I/O via <em>virtio</em> for network and disk</td>
+    </tr>
+    <tr>
+      <td><strong>Privileged component</strong></td>
+      <td><code>Dom0</code> &mdash; a dedicated privileged VM that owns real device drivers and manages all other guests</td>
+      <td>The host Linux OS itself &mdash; it owns all device drivers natively; no separate management VM is needed</td>
+    </tr>
+    <tr>
+      <td><strong>How guest I/O reaches hardware</strong></td>
+      <td><code>DomU</code> PV frontend driver &rarr; shared-memory ring buffer &rarr; <code>Dom0</code> PV backend driver &rarr; real driver in <code>Dom0</code> Linux &rarr; hardware</td>
+      <td>Guest virtio frontend driver &rarr; shared-memory virtqueue (vring) &rarr; QEMU virtio backend (user space) &rarr; KVM kernel module &rarr; Linux host driver &rarr; hardware; <em>vhost</em> optimisation can bypass QEMU and go kernel-to-kernel</td>
+    </tr>
+    <tr>
+      <td><strong>OS modification required?</strong></td>
+      <td>Yes for PV guests; no for HVM / PVHVM guests (uses hardware assist)</td>
+      <td>No for the guest kernel (runs unmodified via VT-x/AMD-V); virtio drivers are optional but strongly recommended for performance</td>
+    </tr>
+    <tr>
+      <td><strong>Device driver location</strong></td>
+      <td>Real drivers live in <code>Dom0</code>; hypervisor itself has none</td>
+      <td>Real drivers live in the host Linux kernel; QEMU provides emulated or virtio device backends in user space</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 class="sub">The I/O Paths Contrasted</h3>
+<div class="diagram"><pre class="mermaid">
+flowchart LR
+  subgraph XEN_SIDE["Xen I/O Path"]
+    direction TB
+    XDU["DomU Guest<br/>PV Frontend Driver<br/>(netfront/blkfront)"]
+    XRING["Shared-Memory<br/>Ring Buffer<br/>(grant table)"]
+    XD0["Dom0<br/>PV Backend Driver<br/>(netback/blkback)"]
+    XHW["Real HW Driver<br/>in Dom0 Linux"]
+    XPHYS["Physical Device"]
+    XDU -->|"I/O request"| XRING
+    XRING -->|"request consumed"| XD0
+    XD0 --> XHW
+    XHW --> XPHYS
+    XPHYS -->|"result"| XHW
+    XHW -->|"response"| XRING
+    XRING -->|"response"| XDU
+  end
+  subgraph KVM_SIDE["KVM I/O Path"]
+    direction TB
+    KG["Guest VM<br/>virtio Frontend Driver<br/>(virtio-net/virtio-blk)"]
+    KVRING["Shared-Memory<br/>Virtqueue (vring)"]
+    KQEMU["QEMU Process<br/>virtio Backend<br/>(user space)"]
+    KKVM["KVM Kernel Module<br/>+ Host Linux Driver"]
+    KPHYS["Physical Device"]
+    KG -->|"I/O request"| KVRING
+    KVRING -->|"notified via KVM"| KQEMU
+    KQEMU -->|"syscall"| KKVM
+    KKVM --> KPHYS
+    KPHYS -->|"result"| KKVM
+    KKVM -->|"response"| KQEMU
+    KQEMU -->|"updates virtqueue"| KG
+  end
+</pre><p class="caption">Xen I/O (left): every guest request crosses from DomU through the shared-memory ring into Dom0, which owns the real drivers. KVM I/O (right): guest virtio frontend communicates via shared-memory virtqueue with a QEMU backend process in host user space; KVM and the host Linux driver complete the hardware access. Both paths use shared memory to avoid expensive data copies, but Xen's critical path crosses a domain boundary into Dom0 while KVM's crosses a privilege-level boundary into QEMU/kernel.</p></div>
+
+<h3 class="sub">Trade-offs and Where Each Excels</h3>
+<p><strong>Xen's strengths.</strong> Because the hypervisor is tiny and Dom0 isolates driver failures from the hypervisor itself, Xen has historically been favored in high-security and high-isolation environments. The Xen Security Module (XSM) and its strong domain isolation made it the hypervisor of choice for many defense and cloud infrastructure deployments (notably early AWS). The split-driver model also allows &ldquo;driver domains&rdquo; &mdash; a faulty network driver can be restarted in its own isolated domain without taking down the hypervisor or other guests.</p>
+
+<p><strong>KVM's strengths.</strong> Because KVM is part of the Linux kernel, it benefits from every improvement to Linux scheduling, memory management, and driver support instantly. It has a vastly larger developer community, is simpler to deploy (no separate Dom0 to maintain), and integrates naturally with Linux tooling (libvirt, QEMU, OpenStack). Distributions like Red Hat Enterprise Linux use KVM as their default hypervisor. The management overhead that Xen's Dom0 introduces is absent &mdash; the host Linux kernel itself is already the management layer.</p>
+
+<div class="box watch"><span class="tag">Common confusion</span><p>The courseware states that &ldquo;KVM is full virtualization while Xen supports paravirtualization&rdquo; &mdash; this is a useful simplification for introductory purposes, but the real picture is more nuanced. <strong>Both hypervisors support both approaches today.</strong> KVM uses <em>virtio</em>, which is paravirtualized I/O &mdash; the guest must load a virtio-aware driver for efficient disk and network performance, exactly as a PV Xen guest loads PV frontend drivers. Xen, conversely, supports HVM mode (full hardware-assisted virtualization) and runs unmodified Windows guests routinely. The historical distinction is that Xen was <em>founded</em> on paravirtualization (it predates widespread Intel VT-x support) while KVM was built from the start on hardware-assisted full virtualization. For exam purposes: Xen's signature mechanism is PV with Dom0; KVM's is the kernel module + QEMU model. But in production, both use a hybrid of techniques.</p></div>
+
+<div class="box link"><span class="tag">Connections</span><p>The shared-memory ring buffer in Xen's split-driver model and the virtqueue (vring) in KVM/virtio solve the same fundamental problem &mdash; avoiding expensive data copies and hypervisor round-trips on the hot I/O path &mdash; using very similar techniques. Both use producer-consumer ring structures in shared memory, with lightweight notification mechanisms (event channels in Xen; ioeventfd/irqfd in KVM) to signal the other side. The architectural difference is <em>who</em> sits on the other end: in Xen it is a privileged domain; in KVM it is a user-space process (QEMU) or, with vhost optimization, a kernel thread.</p></div>
+
+</section>
+
+<section class="card" id="s6">
+  <h2><span class="h2num">6</span>How it all connects</h2>
+  <p class="slidetag">Synthesis across the whole chapter</p>
+  <p>The five sections are one argument, not five topics. The chapter starts at the <em>hardware-sharing problem</em> (how do many VMs share a few I/O devices?), extracts the <em>three general answers</em> (emulate, paravirtualize, pass through), shows <em>why that machinery matters</em> for cloud, and then watches two real hypervisors &mdash; KVM and Xen &mdash; make those same three choices in concrete form.</p>
+  <div class="box key"><span class="tag">The through-line</span><p>One trade-off runs through the entire lecture: <strong>transparency vs. performance</strong>. Full virtualization keeps the guest unmodified but pays a trap-and-emulate tax; paravirtualization asks the guest to cooperate (a front-end/back-end split over shared memory) and wins most of the performance back; hardware-assisted pass-through gives native speed but couples a device to one VM. Every architecture in the chapter is just a different point on that one curve.</p></div>
+  <h3 class="sub">The relationships worth memorizing</h3>
+  <ul>
+    <li><strong>The three I/O methods reappear as products.</strong> Paravirtualization is not an abstract idea &mdash; it is exactly what <code>virtio</code> is in KVM and what the <code>PV</code> front-end/back-end drivers are in Xen. The &ldquo;privileged VM&rdquo; that slide 9 describes in the abstract <em>is</em> Xen's <code>Dom0</code>.</li>
+    <li><strong>Front-end/back-end is the same pattern twice.</strong> A driver split across a shared-memory ring buffer &mdash; front-end in the guest, back-end in a privileged context &mdash; shows up as KVM's <code>vring</code> and as Xen's split drivers in <code>Dom0</code>. Learn it once and you have understood both.</li>
+    <li><strong>Virtualization enables cloud, but is not cloud.</strong> CPU + memory + I/O virtualization make IaaS possible by pooling one host into many servers; cloud adds the business model (on-demand, metered, networked). Virtualization is the means, not the definition.</li>
+    <li><strong>KVM and Xen split the design space.</strong> KVM makes Linux <em>become</em> the hypervisor (full virtualization + virtio I/O, VMs as processes); Xen runs <em>beneath</em> Linux (a thin Type-1 layer + a driver-owning Dom0). Same goal, opposite placement of the OS.</li>
+  </ul>
+  <div class="diagram"><pre class="mermaid">
+flowchart TB
+  PROB["Problem: many VMs,<br/>few physical I/O devices"] --> M["Three I/O methods"]
+  M --> EMU["Full virtualization<br/>(emulation)"]
+  M --> PV["Paravirtualization<br/>(front-end / back-end)"]
+  M --> PT["Hardware-assisted<br/>pass-through"]
+  EMU --> ENABLE["Compute virtualization<br/>(CPU + memory + I/O)"]
+  PV --> ENABLE
+  PT --> ENABLE
+  ENABLE --> IAAS["Enables IaaS / cloud"]
+  PV --> KVMN["KVM: virtio (vring),<br/>QEMU back-end"]
+  PV --> XENN["Xen: PV drivers,<br/>Dom0 back-end"]
+  KVMN --> OSS["Open-source hypervisors"]
+  XENN --> OSS
+</pre><p class="caption">The chapter in one picture: the sharing problem &rarr; three methods &rarr; compute virtualization &rarr; cloud; and paravirtualization &rarr; the concrete KVM and Xen designs.</p></div>
+  <div class="box link"><span class="tag">One-sentence summary</span><p>I/O virtualization lets one host's few devices serve many VMs by trading transparency against performance across three methods; those methods are the foundation of compute virtualization (and therefore IaaS), and they take concrete shape in the two open-source hypervisors &mdash; <strong>KVM</strong>, which turns Linux into the hypervisor with <code>virtio</code> I/O, and <strong>Xen</strong>, a thin Type-1 layer whose privileged <code>Dom0</code> owns the drivers.</p></div>
+</section>
+
+</main>
+</div>
+<footer>Generated as a study companion to Lecture 3 &middot; concept-depth explanation of all 48 slides. Diagrams render with Mermaid; everything else is self-contained.</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script>try{mermaid.initialize({startOnLoad:true,theme:"neutral",securityLevel:"loose",flowchart:{htmlLabels:true,curve:"basis"}});}catch(e){}</script>
+<script>
+(function(){
+  var root=document.documentElement;
+  if(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches){root.setAttribute('data-theme','dark');}
+  var tbtn=document.getElementById('themeBtn');
+  function lbl(){tbtn.textContent = root.getAttribute('data-theme')==='dark' ? '☀️ Light' : '☽ Dark';}
+  lbl();
+  tbtn.addEventListener('click',function(){
+    root.setAttribute('data-theme', root.getAttribute('data-theme')==='dark'?'light':'dark'); lbl();
+  });
+  var bar=document.getElementById('bar');
+  window.addEventListener('scroll',function(){
+    var h=document.documentElement, sc=h.scrollTop||document.body.scrollTop;
+    var mx=(h.scrollHeight-h.clientHeight)||1; bar.style.width=(sc/mx*100)+'%';
+  },{passive:true});
+  var links=[].slice.call(document.querySelectorAll('nav.toc a'));
+  var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'));});
+  function onscroll(){
+    var y=(window.scrollY||window.pageYOffset)+120, idx=0;
+    for(var i=0;i<secs.length;i++){ if(secs[i] && secs[i].offsetTop<=y) idx=i; }
+    links.forEach(function(a,i){a.classList.toggle('active',i===idx);});
+  }
+  window.addEventListener('scroll',onscroll,{passive:true}); onscroll();
+})();
+</script>
+</body>
+</html>

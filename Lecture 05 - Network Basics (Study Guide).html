@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lecture 5 — Network Basics for Cloud Computing | Study Guide</title>
+<style>
+  :root{
+    --bg:#f1f5f9; --panel:#ffffff; --ink:#0f172a; --muted:#475569; --line:#e2e8f0;
+    --brand:#2563eb; --brand-2:#1e40af; --accent:#0891b2;
+    --good:#059669; --good-bg:#ecfdf5; --good-line:#a7f3d0;
+    --warn:#b45309; --warn-bg:#fffbeb; --warn-line:#fde68a;
+    --info:#4338ca; --info-bg:#eef2ff; --info-line:#c7d2fe;
+    --vm:#dbeafe; --vmline:#2563eb; --srv:#eef2f7; --srvline:#94a3b8;
+    --store:#fef3c7; --storeline:#d97706; --user:#ede9fe; --userline:#7c3aed;
+    --sw:#1e40af; --diagbg:#f8fafc; --diagink:#0f172a; --diagmuted:#64748b;
+    --shadow:0 1px 2px rgba(15,23,42,.06),0 8px 24px rgba(15,23,42,.06);
+    --radius:14px;
+  }
+  html.dark{
+    --bg:#0b1220; --panel:#0f172a; --ink:#e6edf6; --muted:#9fb0c6; --line:#1e2a3d;
+    --brand:#60a5fa; --brand-2:#93c5fd; --accent:#22d3ee;
+    --good:#34d399; --good-bg:#06281f; --good-line:#115e45;
+    --warn:#fbbf24; --warn-bg:#2a2206; --warn-line:#6b520f;
+    --info:#a5b4fc; --info-bg:#13183a; --info-line:#2b347a;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.65; font-size:16.5px;
+  }
+  a{color:var(--brand); text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1180px; margin:0 auto; padding:0 20px}
+  .layout{display:grid; grid-template-columns:262px 1fr; gap:34px; align-items:start}
+
+  /* Header */
+  header.top{
+    background:linear-gradient(135deg,var(--brand-2),var(--brand)); color:#fff;
+    padding:46px 0 40px; position:relative; overflow:hidden;
+  }
+  header.top:after{content:""; position:absolute; inset:0;
+    background:radial-gradient(900px 300px at 85% -20%,rgba(255,255,255,.18),transparent);}
+  header.top .wrap{position:relative}
+  .eyebrow{font-size:13px; letter-spacing:.16em; text-transform:uppercase; opacity:.9; font-weight:600}
+  header.top h1{margin:.25em 0 .15em; font-size:clamp(26px,4vw,40px); line-height:1.15; letter-spacing:-.01em}
+  header.top p.sub{margin:0; font-size:17px; max-width:760px; opacity:.96}
+  .badges{margin-top:18px; display:flex; gap:10px; flex-wrap:wrap}
+  .badge{background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.28);
+    padding:6px 12px; border-radius:999px; font-size:13px; font-weight:600; backdrop-filter:blur(4px)}
+
+  /* TOC */
+  nav.toc{position:sticky; top:18px; align-self:start; background:var(--panel);
+    border:1px solid var(--line); border-radius:var(--radius); padding:16px 14px; box-shadow:var(--shadow)}
+  nav.toc h2{font-size:12px; text-transform:uppercase; letter-spacing:.12em; color:var(--muted); margin:4px 8px 12px}
+  nav.toc ol{list-style:none; margin:0; padding:0; counter-reset:s}
+  nav.toc li{counter-increment:s}
+  nav.toc a{display:flex; gap:10px; align-items:flex-start; padding:8px 9px; border-radius:9px;
+    color:var(--ink); font-size:14.5px; line-height:1.35}
+  nav.toc a:before{content:counter(s); flex:0 0 22px; height:22px; border-radius:7px; background:var(--bg);
+    border:1px solid var(--line); color:var(--brand); font-weight:700; font-size:12.5px;
+    display:flex; align-items:center; justify-content:center; margin-top:1px}
+  nav.toc a:hover{background:var(--bg); text-decoration:none}
+  nav.toc a.sub{font-size:13.5px; color:var(--muted); padding-left:14px}
+  nav.toc a.sub:before{display:none}
+
+  main{min-width:0; padding-bottom:60px}
+  section.card{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+    padding:30px 32px; margin:26px 0; box-shadow:var(--shadow); scroll-margin-top:18px}
+  section.card>h2{font-size:24px; margin:0 0 4px; letter-spacing:-.01em; display:flex; align-items:center; gap:12px}
+  .sec-num{flex:0 0 38px; height:38px; border-radius:11px; background:linear-gradient(135deg,var(--brand),var(--accent));
+    color:#fff; font-weight:800; display:flex; align-items:center; justify-content:center; font-size:18px}
+  .slidetag{font-size:12.5px; color:var(--muted); font-weight:600; background:var(--bg);
+    border:1px solid var(--line); padding:3px 9px; border-radius:999px; margin-left:auto}
+  section.card h3{font-size:18.5px; margin:26px 0 8px; color:var(--ink)}
+  section.card h3:first-of-type{margin-top:18px}
+  p{margin:10px 0}
+  strong{color:var(--ink); font-weight:700}
+  .lead{color:var(--muted); font-size:16.5px; border-left:3px solid var(--brand); padding-left:14px; margin:6px 0 4px}
+
+  /* Tables */
+  .tbl-wrap{overflow-x:auto; margin:16px 0; border:1px solid var(--line); border-radius:12px}
+  table{border-collapse:collapse; width:100%; font-size:14.8px; min-width:540px}
+  caption{caption-side:top; text-align:left; font-weight:700; color:var(--muted);
+    font-size:13.5px; padding:10px 14px 0}
+  th,td{padding:11px 14px; text-align:left; vertical-align:top; border-bottom:1px solid var(--line)}
+  thead th{background:var(--bg); color:var(--ink); font-weight:700; position:sticky; top:0}
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr:nth-child(even){background:color-mix(in srgb,var(--bg) 55%,transparent)}
+  td:first-child,th:first-child{font-weight:600}
+
+  /* Callouts */
+  .call{border-radius:12px; padding:14px 16px 14px 16px; margin:18px 0; border:1px solid}
+  .call h4{margin:0 0 6px; font-size:14px; text-transform:uppercase; letter-spacing:.08em; display:flex; align-items:center; gap:8px}
+  .call.exam{background:var(--good-bg); border-color:var(--good-line)}
+  .call.exam h4{color:var(--good)}
+  .call.note{background:var(--info-bg); border-color:var(--info-line)}
+  .call.note h4{color:var(--info)}
+  .call.key{background:var(--warn-bg); border-color:var(--warn-line)}
+  .call.key h4{color:var(--warn)}
+  .call ul{margin:6px 0 2px; padding-left:20px}
+  .call li{margin:5px 0}
+
+  /* Diagram */
+  figure.diagram{margin:20px 0; background:var(--diagbg); border:1px solid var(--line);
+    border-radius:12px; padding:14px 12px 8px; text-align:center}
+  figure.diagram svg{max-width:100%; height:auto}
+  figcaption{font-size:13px; color:var(--muted); margin-top:6px; font-style:italic}
+
+  /* Glossary */
+  .glossary{display:grid; grid-template-columns:1fr 1fr; gap:0 30px}
+  .glossary dt{font-weight:700; color:var(--brand-2); margin-top:14px; font-size:15px}
+  html.dark .glossary dt{color:var(--brand)}
+  .glossary dd{margin:2px 0 0; color:var(--muted); font-size:14.5px}
+
+  /* Toggle */
+  .theme-btn{position:fixed; right:16px; bottom:16px; z-index:50; width:46px; height:46px; border-radius:50%;
+    border:1px solid var(--line); background:var(--panel); color:var(--ink); cursor:pointer;
+    box-shadow:var(--shadow); font-size:20px; display:flex; align-items:center; justify-content:center}
+  .theme-btn:hover{transform:translateY(-1px)}
+
+  footer{color:var(--muted); font-size:13.5px; text-align:center; padding:30px 0 50px}
+  hr.soft{border:none; border-top:1px dashed var(--line); margin:22px 0}
+
+  /* SVG shared text */
+  svg text{font-family:inherit; fill:var(--diagink)}
+  .mut{fill:var(--diagmuted)!important}
+
+  @media (max-width:900px){
+    .layout{grid-template-columns:1fr}
+    nav.toc{position:static; order:-1; margin-top:22px}
+    .glossary{grid-template-columns:1fr}
+    section.card{padding:22px 18px}
+  }
+</style>
+<link rel="stylesheet" href="mobile.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="eyebrow">Cloud Computing &nbsp;•&nbsp; Midterm Revision</div>
+    <h1>Lecture 5 — Network Basics for Cloud Computing</h1>
+    <p class="sub">A full, slide-by-slide explanation of the physical and virtual networks that make virtualization and the cloud work — devices, the TCP/IP model, data-center architecture, traffic types, bridged vs NAT, and the Distributed Virtual Switch.</p>
+    <div class="badges">
+      <span class="badge">37 slides covered</span>
+      <span class="badge">8 redrawn diagrams</span>
+      <span class="badge">8 comparison tables</span>
+      <span class="badge">Glossary included</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+<div class="layout">
+
+  <nav class="toc">
+    <h2>Contents</h2>
+    <ol>
+      <li><a href="#s1">Two networks: the big picture</a></li>
+      <li><a href="#s2">Physical devices &amp; the TCP/IP model</a></li>
+      <li><a href="#s3">Data-center network architecture</a></li>
+      <li><a href="#s4">Traffic &amp; switching in virtualization</a></li>
+      <li><a href="#s5">Virtual network: bridged vs NAT</a></li>
+      <li><a href="#s6">Distributed Virtual Switch (DVS)</a></li>
+      <li><a href="#gloss">Glossary</a></li>
+    </ol>
+  </nav>
+
+  <main>
+
+  <!-- ============ SECTION 1 ============ -->
+  <section class="card" id="s1">
+    <h2><span class="sec-num">1</span> Two networks: the big picture <span class="slidetag">Slides 1–5</span></h2>
+    <p class="lead">A virtualized environment runs <strong>two</strong> networks at once: the traditional physical network of cables and boxes, and an <em>invisible</em> software network living inside each server. You must understand both, and you must wire up the physical server <em>before</em> a VM can talk to anything.</p>
+
+    <h3>Two kinds of networks</h3>
+    <p>Traditional networking is all physical hardware — cables, switches, routers, and the NIC on each machine. Virtualization keeps all of that but adds a second layer that lives entirely inside the server. These <strong>invisible networks</strong> are invisible because they carry no physical cable and emit no signal you could trace on a patch panel: they are software constructs managed by the hypervisor's <strong>virtual switch (vSwitch)</strong>. The vSwitch behaves exactly like a physical switch for the VMs it serves, forwarding frames between VMs on the same host without those frames ever leaving the server chassis.</p>
+
+    <h3>The big picture: physical vs virtual network</h3>
+    <p>The full architecture splits cleanly into two branches. The <strong>physical network for virtualization</strong> is the traditional infrastructure (routers, Layer-3 switches, Layer-2 switches, server NICs) that interconnects physical servers. The <strong>virtual network for virtualization</strong> is the software-defined network <em>inside</em> each server — vSwitches and virtual NICs (vNICs) connecting VMs to one another and to the physical NIC. The two branches meet at the <strong>server NIC</strong>: think of it as the border crossing between the software world inside the host and the hardware world outside it.</p>
+
+    <figure class="diagram">
+      <svg viewBox="0 0 760 196" role="img" aria-label="Network architecture for virtualization splits into a physical network branch and a virtual network branch">
+        <rect x="250" y="14" width="260" height="46" rx="10" fill="var(--brand)"/>
+        <text x="380" y="42" text-anchor="middle" fill="#fff" font-weight="700" font-size="15">Network Architecture for Virtualization</text>
+        <path d="M380 60 V82 M210 100 H560 M210 100 V116 M550 100 V116" stroke="var(--srvline)" stroke-width="2" fill="none"/>
+        <path d="M380 82 V100" stroke="var(--srvline)" stroke-width="2"/>
+        <rect x="70" y="116" width="290" height="64" rx="10" fill="var(--panel)" stroke="var(--vmline)" stroke-width="2"/>
+        <text x="215" y="142" text-anchor="middle" font-weight="700" font-size="14.5">Physical Network</text>
+        <text x="215" y="162" text-anchor="middle" class="mut" font-size="12.5">Routers · L3 switches · L2 switches · NICs</text>
+        <rect x="400" y="116" width="290" height="64" rx="10" fill="var(--panel)" stroke="var(--storeline)" stroke-width="2"/>
+        <text x="545" y="142" text-anchor="middle" font-weight="700" font-size="14.5">Virtual Network</text>
+        <text x="545" y="162" text-anchor="middle" class="mut" font-size="12.5">vSwitch / DVS · virtual NICs · inside the host</text>
+      </svg>
+      <figcaption>The architecture has two branches that meet at the physical server's NIC.</figcaption>
+    </figure>
+
+    <h3>What you need to connect physical servers</h3>
+    <p>Because VMs rely on the host for all external communication, the physical server must be networked <strong>before</strong> any VM can reach the outside world. A VM that needs to reach another VM on a different host — or the Internet — must push its traffic through the host's NIC, out onto the physical network, and across physical switching and routing. If the physical server isn't connected, that path simply doesn't exist. The required devices are <strong>routers</strong> (interconnect different IP networks / reach external networks), <strong>Layer-3 switches</strong> (line-rate IP routing inside the data center), <strong>Layer-2 switches</strong> (forward Ethernet frames within a subnet/VLAN — the access tier servers plug into), and <strong>server NICs</strong> (the bridge from the host's virtual network to the physical network).</p>
+
+    <figure class="diagram">
+      <svg viewBox="0 0 720 250" role="img" aria-label="Three physical servers each hosting two VMs, connected up through a switch to the physical network">
+        <!-- physical network cloud -->
+        <ellipse cx="360" cy="36" rx="120" ry="26" fill="var(--info-bg)" stroke="var(--info-line)" stroke-width="2"/>
+        <text x="360" y="41" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--info)">Physical Network</text>
+        <!-- switch -->
+        <rect x="285" y="92" width="150" height="34" rx="8" fill="var(--sw)"/>
+        <text x="360" y="114" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">Switch</text>
+        <path d="M360 62 V92" stroke="var(--srvline)" stroke-width="2"/>
+        <!-- three servers -->
+        <g>
+          <!-- server template positions -->
+          <g transform="translate(40,158)">
+            <rect width="180" height="74" rx="9" fill="var(--srv)" stroke="var(--srvline)" stroke-width="1.5"/>
+            <text x="90" y="18" text-anchor="middle" font-size="12.5" font-weight="700" class="mut">Physical Server 1</text>
+            <rect x="14" y="28" width="70" height="34" rx="6" fill="var(--vm)" stroke="var(--vmline)" stroke-width="1.5"/>
+            <text x="49" y="50" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--vmline)">VM</text>
+            <rect x="96" y="28" width="70" height="34" rx="6" fill="var(--vm)" stroke="var(--vmline)" stroke-width="1.5"/>
+            <text x="131" y="50" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--vmline)">VM</text>
+          </g>
+          <g transform="translate(270,158)">
+            <rect width="180" height="74" rx="9" fill="var(--srv)" stroke="var(--srvline)" stroke-width="1.5"/>
+            <text x="90" y="18" text-anchor="middle" font-size="12.5" font-weight="700" class="mut">Physical Server 2</text>
+            <rect x="14" y="28" width="70" height="34" rx="6" fill="var(--vm)" stroke="var(--vmline)" stroke-width="1.5"/>
+            <text x="49" y="50" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--vmline)">VM</text>
+            <rect x="96" y="28" width="70" height="34" rx="6" fill="var(--vm)" stroke="var(--vmline)" stroke-width="1.5"/>
+            <text x="131" y="50" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--vmline)">VM</text>
+          </g>
+          <g transform="translate(500,158)">
+            <rect width="180" height="74" rx="9" fill="var(--srv)" stroke="var(--srvline)" stroke-width="1.5"/>
+            <text x="90" y="18" text-anchor="middle" font-size="12.5" font-weight="700" class="mut">Physical Server 3</text>
+            <rect x="14" y="28" width="70" height="34" rx="6" fill="var(--vm)" stroke="var(--vmline)" stroke-width="1.5"/>
+            <text x="49" y="50" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--vmline)">VM</text>
+            <rect x="96" y="28" width="70" height="34" rx="6" fill="var(--vm)" stroke="var(--vmline)" stroke-width="1.5"/>
+            <text x="131" y="50" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--vmline)">VM</text>
+          </g>
+        </g>
+        <path d="M130 158 V140 H360 V126 M360 158 V126 M590 158 V140 H360" stroke="var(--srvline)" stroke-width="2" fill="none"/>
+      </svg>
+      <figcaption>Recap: VMs run on physical servers; servers connect up through switches to the physical network.</figcaption>
+    </figure>
+
+    <div class="call exam">
+      <h4>✅ Exam takeaways</h4>
+      <ul>
+        <li>A virtualized environment has <strong>two network layers</strong>: the physical network (real hardware) and the virtual network (software inside the hypervisor).</li>
+        <li>The "invisible network inside servers" is the <strong>virtual switch (vSwitch)</strong>; it switches traffic between VMs on the same host without touching the physical network.</li>
+        <li><strong>Connect the physical server first</strong> — VMs have no independent path out; they depend on the host's physical NIC.</li>
+        <li>Four physical components are required: <strong>routers, Layer-3 switches, Layer-2 switches, and server NICs</strong>.</li>
+        <li>The <strong>server NIC is the handoff point</strong> where the virtual network meets the physical network.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 2 ============ -->
+  <section class="card" id="s2">
+    <h2><span class="sec-num">2</span> Physical devices &amp; the TCP/IP model <span class="slidetag">Slides 6–13</span></h2>
+    <p class="lead">Four devices, five layers. A device's "layer" is defined by <strong>what it reads to make a forwarding decision</strong> — bits, MAC addresses, or IP addresses. Master that and most of this lecture falls into place.</p>
+
+    <h3>The four physical devices</h3>
+    <p>A <strong>Layer-2 switch</strong> operates purely on MAC addresses: it learns which MAC sits on which port and forwards Ethernet frames accordingly — entirely in hardware, within a single LAN. It has no concept of IP or subnets. A <strong>Layer-3 switch</strong> is a switch given routing intelligence: it connects devices on the same subnet/VLAN (acting as a switch) <em>and</em> routes between subnets (acting as a router), but it does this in dedicated hardware — the key to its speed. A <strong>router</strong> routes packets between networks using IP and a routing table, via a software engine with a microprocessor — flexible, but slower for high-volume LAN traffic. A <strong>NIC</strong> is the hardware component (circuit board or chip) that physically connects a machine to the network at the lowest level.</p>
+
+    <h3>The TCP/IP layer model (4 vs 5 layers)</h3>
+    <p>TCP/IP is the foundational protocol stack of the Internet. The original model has <strong>four layers</strong>; the updated version splits the bottom into two for <strong>five layers</strong>. Each layer solves exactly one problem and trusts the layer below it: the Application layer doesn't care whether the medium is copper or fiber, and the Physical layer doesn't care what the data means.</p>
+
+    <figure class="diagram">
+      <svg viewBox="0 0 820 470" role="img" aria-label="TCP/IP five-layer model with encapsulation, showing data units from Data to Bits">
+        <text x="250" y="22" text-anchor="middle" font-size="13" font-weight="700" class="mut">Encapsulation — each layer adds its own header (going down)</text>
+        <text x="690" y="22" text-anchor="middle" font-size="13" font-weight="700" class="mut">TCP/IP Stack</text>
+        <!-- downward arrow -->
+        <defs>
+          <marker id="arr" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="var(--diagmuted)"/></marker>
+        </defs>
+        <line x1="30" y1="40" x2="30" y2="430" stroke="var(--diagmuted)" stroke-width="1.5" marker-end="url(#arr)" stroke-dasharray="4 4"/>
+
+        <!-- rows -->
+        <!-- Application -->
+        <g transform="translate(0,40)">
+          <rect x="600" y="0" width="190" height="70" rx="8" fill="var(--brand)"/>
+          <text x="695" y="40" text-anchor="middle" fill="#fff" font-weight="700" font-size="15">Application</text>
+          <rect x="300" y="18" width="120" height="34" rx="6" fill="var(--panel)" stroke="var(--srvline)" stroke-width="1.5"/>
+          <text x="360" y="40" text-anchor="middle" font-size="12.5" font-weight="700">Data</text>
+          <text x="120" y="40" text-anchor="middle" font-size="13" font-weight="700" fill="var(--brand-2)">Data</text>
+        </g>
+        <!-- Transport -->
+        <g transform="translate(0,120)">
+          <rect x="600" y="0" width="190" height="70" rx="8" fill="var(--accent)"/>
+          <text x="695" y="34" text-anchor="middle" fill="#fff" font-weight="700" font-size="15">Transport</text>
+          <text x="695" y="54" text-anchor="middle" fill="#fff" font-size="11" opacity=".9">connections · error check</text>
+          <rect x="270" y="18" width="55" height="34" rx="6" fill="#c7d2fe" stroke="var(--vmline)" stroke-width="1.2"/>
+          <text x="297" y="40" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">TCP</text>
+          <rect x="325" y="18" width="95" height="34" rx="6" fill="var(--panel)" stroke="var(--srvline)" stroke-width="1.2"/>
+          <text x="372" y="40" text-anchor="middle" font-size="12" font-weight="700">Data</text>
+          <text x="120" y="40" text-anchor="middle" font-size="13" font-weight="700" fill="var(--brand-2)">Segment</text>
+        </g>
+        <!-- Network -->
+        <g transform="translate(0,200)">
+          <rect x="600" y="0" width="190" height="70" rx="8" fill="#2563eb"/>
+          <text x="695" y="34" text-anchor="middle" fill="#fff" font-weight="700" font-size="15">Network</text>
+          <text x="695" y="54" text-anchor="middle" fill="#fff" font-size="11" opacity=".9">route between networks</text>
+          <rect x="230" y="18" width="50" height="34" rx="6" fill="#bbf7d0" stroke="#16a34a" stroke-width="1.2"/>
+          <text x="255" y="40" text-anchor="middle" font-size="12" font-weight="700" fill="#14532d">IP</text>
+          <rect x="280" y="18" width="50" height="34" rx="6" fill="#c7d2fe" stroke="var(--vmline)" stroke-width="1.2"/>
+          <text x="305" y="40" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">TCP</text>
+          <rect x="330" y="18" width="90" height="34" rx="6" fill="var(--panel)" stroke="var(--srvline)" stroke-width="1.2"/>
+          <text x="375" y="40" text-anchor="middle" font-size="12" font-weight="700">Data</text>
+          <text x="120" y="40" text-anchor="middle" font-size="13" font-weight="700" fill="var(--brand-2)">Packet</text>
+        </g>
+        <!-- Data link -->
+        <g transform="translate(0,280)">
+          <rect x="600" y="0" width="190" height="70" rx="8" fill="#1e40af"/>
+          <text x="695" y="34" text-anchor="middle" fill="#fff" font-weight="700" font-size="15">Data Link</text>
+          <text x="695" y="54" text-anchor="middle" fill="#fff" font-size="11" opacity=".9">within the LAN (MAC)</text>
+          <rect x="170" y="18" width="62" height="34" rx="6" fill="#fde68a" stroke="#d97706" stroke-width="1.2"/>
+          <text x="201" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="#7c2d12">DL hdr</text>
+          <rect x="232" y="18" width="40" height="34" rx="6" fill="#bbf7d0" stroke="#16a34a" stroke-width="1.2"/>
+          <text x="252" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="#14532d">IP</text>
+          <rect x="272" y="18" width="46" height="34" rx="6" fill="#c7d2fe" stroke="var(--vmline)" stroke-width="1.2"/>
+          <text x="295" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="#1e3a8a">TCP</text>
+          <rect x="318" y="18" width="70" height="34" rx="6" fill="var(--panel)" stroke="var(--srvline)" stroke-width="1.2"/>
+          <text x="353" y="40" text-anchor="middle" font-size="11" font-weight="700">Data</text>
+          <rect x="388" y="18" width="62" height="34" rx="6" fill="#fde68a" stroke="#d97706" stroke-width="1.2"/>
+          <text x="419" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="#7c2d12">DL trl</text>
+          <text x="120" y="40" text-anchor="middle" font-size="13" font-weight="700" fill="var(--brand-2)">Frame</text>
+        </g>
+        <!-- Physical -->
+        <g transform="translate(0,360)">
+          <rect x="600" y="0" width="190" height="70" rx="8" fill="#0f172a"/>
+          <text x="695" y="34" text-anchor="middle" fill="#fff" font-weight="700" font-size="15">Physical</text>
+          <text x="695" y="54" text-anchor="middle" fill="#fff" font-size="11" opacity=".9">medium · 0s and 1s</text>
+          <text x="300" y="42" text-anchor="middle" font-size="15" font-weight="700" letter-spacing="3" class="mut">0101 0110 1001</text>
+          <text x="120" y="40" text-anchor="middle" font-size="13" font-weight="700" fill="var(--brand-2)">Bits</text>
+        </g>
+      </svg>
+      <figcaption>Going down the stack, each layer wraps the payload in its own header (and the Data-Link layer adds a trailer). The receiver strips them in reverse.</figcaption>
+    </figure>
+
+    <h3>Encapsulation: Data → Segment → Packet → Frame → Bits</h3>
+    <p>As data travels <strong>down</strong> the stack, each layer prepends its own header. The Application layer produces raw <strong>Data</strong>; Transport adds a TCP header to make a <strong>Segment</strong>; Network adds an IP header to make a <strong>Packet</strong>; Data Link adds a header <em>and</em> trailer to make a <strong>Frame</strong>; Physical sends it as <strong>Bits</strong>. On receipt, each layer strips only its own header. Crucially, no layer reads another layer's header — TCP needs ports, IP needs IP addresses, the link layer needs MACs, and each minds its own business.</p>
+
+    <div class="tbl-wrap">
+      <table>
+        <caption>Table 2.1 — The five layers: role, data unit, and which devices live there</caption>
+        <thead><tr><th>Layer</th><th>Name</th><th>Main role</th><th>Data unit (PDU)</th><th>Devices here</th></tr></thead>
+        <tbody>
+          <tr><td>5</td><td>Application</td><td>Useful work: web pages, file copy, email</td><td>Data</td><td class="mut">—</td></tr>
+          <tr><td>4</td><td>Transport</td><td>Client–server connections, error checking, flow control</td><td>Segment</td><td class="mut">—</td></tr>
+          <tr><td>3</td><td>Network / Internet</td><td>Route data <em>between</em> networks</td><td>Packet</td><td>Router, L3 switch</td></tr>
+          <tr><td>2</td><td>Data Link</td><td>Move data <em>within</em> the LAN (MAC)</td><td>Frame</td><td>L2 switch, VLAN</td></tr>
+          <tr><td>1</td><td>Physical</td><td>The medium; how 0s and 1s are signaled</td><td>Bits</td><td>NIC, cables, fiber</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Which device lives at which layer</h3>
+    <p>A device's layer is whatever it reads to forward. <strong>NICs, cables and fiber → Layer 1</strong> (raw bits and signal encoding). <strong>L2 switches → Layer 2</strong> (read MAC, forward within one LAN, one broadcast domain). <strong>Routers and L3 switches → Layer 3</strong> (read IP, consult a routing table, forward between networks). The slide states the rule plainly: any device that "has the routing function and can look up the routing table is a Layer-3 device."</p>
+
+    <div class="tbl-wrap">
+      <table>
+        <caption>Table 2.2 — Layer-2 switch vs Layer-3 switch (from the lecture's comparison slide)</caption>
+        <thead><tr><th>Aspect</th><th>Layer 2 switch</th><th>Layer 3 switch</th></tr></thead>
+        <tbody>
+          <tr><td>Operating layer</td><td>Data Link (L2)</td><td>Network (L3)</td></tr>
+          <tr><td>Addressing / learning</td><td>MAC address learning</td><td>MAC <em>and</em> IP learning</td></tr>
+          <tr><td>Broadcast domains</td><td>Single broadcast domain</td><td>Multiple broadcast domains</td></tr>
+          <tr><td>Reach</td><td>Same network only</td><td>Within <em>or</em> outside networks (routes between subnets/VLANs)</td></tr>
+          <tr><td>Core function</td><td>Hardware switching by MAC</td><td>Switching + built-in IP routing</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Layer-3 switch vs router (LAN vs WAN, performance)</h3>
+    <p>Both work at Layer 3 but are tuned for different worlds. <strong>Switches are built for LANs</strong> — frequent, high-volume exchange, a uniform interface type (RJ45 or fiber), and many ports — handled by dedicated hardware ASICs that forward at line rate without involving the CPU. <strong>Routers are built for WANs</strong> — connecting heterogeneous networks (LAN↔Internet, varied link types) where interface variety and routing protocols matter more than raw throughput. The key performance idea is <strong>"route once, switch many"</strong>: an L3 switch does a full route lookup on the <em>first</em> packet of a flow, caches the MAC↔IP mapping, then hardware-forwards every subsequent packet with no lookup. A router runs its software forwarding decision on <em>every</em> packet — more flexible, but with more latency.</p>
+
+    <div class="tbl-wrap">
+      <table>
+        <caption>Table 2.3 — Router vs Layer-3 switch</caption>
+        <thead><tr><th>Aspect</th><th>Router</th><th>Layer-3 switch</th></tr></thead>
+        <tbody>
+          <tr><td>Forwarding engine</td><td>Software engine + microprocessor</td><td>Hardware (ASIC)</td></tr>
+          <tr><td>Method</td><td>Longest-match lookup on every packet</td><td>Route once → switch by cached MAC↔IP mapping</td></tr>
+          <tr><td>Best for</td><td>Connecting different network types (LAN↔Internet), WAN, infrequent exchange</td><td>LAN with frequent data exchange</td></tr>
+          <tr><td>Performance / cost</td><td>Lower throughput; richer interface variety</td><td>Higher throughput; lower cost per port</td></tr>
+          <tr><td>Typical placement</td><td>Network edge / WAN</td><td>Data-center core &amp; inter-VLAN routing</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="call exam">
+      <h4>✅ Exam takeaways</h4>
+      <ul>
+        <li><strong>Data unit per layer:</strong> Application = Data · Transport = Segment · Network = Packet · Data Link = Frame · Physical = Bits.</li>
+        <li><strong>Device → layer:</strong> NIC &amp; cables = L1 · L2 switch = L2 · Router &amp; L3 switch = L3.</li>
+        <li><strong>L2 switch</strong> = MAC only, one broadcast domain, LAN only — cannot route between subnets.</li>
+        <li><strong>L3 switch</strong> = MAC + IP, multiple broadcast domains, routes between subnets — but still LAN-optimized.</li>
+        <li><strong>Router</strong> = software/microprocessor forwarding, longest-match, flexible for WAN — slower than an L3 switch on heavy LAN traffic.</li>
+        <li><strong>"Route once, switch many":</strong> the L3 switch caches the flow's MAC↔IP mapping after packet #1; the rest skip the route lookup.</li>
+        <li>Encapsulation <strong>adds</strong> headers going down, <strong>strips</strong> them going up; each layer reads only its own header.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 3 ============ -->
+  <section class="card" id="s3">
+    <h2><span class="sec-num">3</span> Data-center network architecture <span class="slidetag">Slides 14–19</span></h2>
+    <p class="lead">The classic three-tier design assumed traffic mostly went in and out of the data center (north–south). Virtualization flipped that: most cloud traffic now flows <em>between</em> servers (east–west), which broke the old model and pushed designs flatter.</p>
+
+    <h3>The classic three-tier design (core / distribution / access)</h3>
+    <p>Three tiers, each with a job. The <strong>core layer</strong> is large modular chassis switches with very high throughput and full L3 routing — the expensive backbone. The <strong>distribution layer</strong> is mid-tier switches focused on fast uplinks, aggregating traffic upward. The <strong>access layer</strong> is the <strong>top-of-rack (TOR)</strong> switches — typically 24–48 ports at 1 or 10 Gbps — that servers physically plug into. It was the recommended design for large enterprises: clean, with each tier independently upgradeable, and every path covered in three hops (core → distribution → access).</p>
+
+    <figure class="diagram">
+      <svg viewBox="0 0 860 300" role="img" aria-label="Three-tier architecture compared with two-tier collapsed-core architecture">
+        <!-- LEFT: 3-tier -->
+        <text x="215" y="20" text-anchor="middle" font-size="14" font-weight="700">3-Tier Architecture</text>
+        <text x="20" y="62" font-size="11.5" font-weight="700" class="mut">Core</text>
+        <text x="20" y="160" font-size="11.5" font-weight="700" class="mut">Distrib.</text>
+        <text x="20" y="252" font-size="11.5" font-weight="700" class="mut">Access</text>
+        <!-- core nodes -->
+        <g fill="var(--sw)">
+          <rect x="150" y="46" width="50" height="28" rx="6"/><rect x="270" y="46" width="50" height="28" rx="6"/>
+        </g>
+        <!-- distribution nodes -->
+        <g fill="#2563eb">
+          <rect x="95" y="138" width="46" height="26" rx="6"/><rect x="170" y="138" width="46" height="26" rx="6"/>
+          <rect x="245" y="138" width="46" height="26" rx="6"/><rect x="320" y="138" width="46" height="26" rx="6"/>
+        </g>
+        <!-- access nodes -->
+        <g fill="#64748b">
+          <rect x="95" y="230" width="46" height="24" rx="5"/><rect x="170" y="230" width="46" height="24" rx="5"/>
+          <rect x="245" y="230" width="46" height="24" rx="5"/><rect x="320" y="230" width="46" height="24" rx="5"/>
+        </g>
+        <g stroke="var(--srvline)" stroke-width="1.3" opacity=".8">
+          <path d="M175 74 L118 138 M175 74 L193 138 M175 74 L268 138 M175 74 L343 138"/>
+          <path d="M295 74 L118 138 M295 74 L193 138 M295 74 L268 138 M295 74 L343 138"/>
+          <path d="M118 164 L118 230 M118 164 L193 230 M193 164 L193 230 M268 164 L268 230 M268 164 L343 230 M343 164 L343 230"/>
+        </g>
+        <text x="215" y="280" text-anchor="middle" font-size="11.5" class="mut">Servers / Users</text>
+        <!-- divider -->
+        <line x1="430" y1="30" x2="430" y2="270" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <!-- RIGHT: 2-tier -->
+        <text x="650" y="20" text-anchor="middle" font-size="14" font-weight="700">2-Tier (Collapsed Core)</text>
+        <text x="455" y="100" font-size="11.5" font-weight="700" class="mut">Collapse</text>
+        <text x="455" y="114" font-size="11.5" font-weight="700" class="mut">Core</text>
+        <text x="455" y="252" font-size="11.5" font-weight="700" class="mut">Access</text>
+        <g fill="var(--sw)">
+          <rect x="560" y="86" width="50" height="28" rx="6"/><rect x="690" y="86" width="50" height="28" rx="6"/>
+        </g>
+        <g fill="#64748b">
+          <rect x="540" y="230" width="46" height="24" rx="5"/><rect x="615" y="230" width="46" height="24" rx="5"/>
+          <rect x="690" y="230" width="46" height="24" rx="5"/><rect x="765" y="230" width="46" height="24" rx="5"/>
+        </g>
+        <g stroke="var(--srvline)" stroke-width="1.3" opacity=".8">
+          <path d="M585 114 L563 230 M585 114 L638 230 M585 114 L713 230 M585 114 L788 230"/>
+          <path d="M715 114 L563 230 M715 114 L638 230 M715 114 L713 230 M715 114 L788 230"/>
+        </g>
+        <text x="675" y="280" text-anchor="middle" font-size="11.5" class="mut">Servers / Users</text>
+      </svg>
+      <figcaption>Three-tier (left) keeps core and distribution separate; two-tier (right) collapses them into one layer, shortening server-to-server paths.</figcaption>
+    </figure>
+
+    <h3>North–south vs east–west traffic (why cloud broke three-tier)</h3>
+    <p><strong>North–south</strong> traffic crosses the data-center boundary: a request arriving from the Internet, a response leaving, a user hitting a hosted service. In traditional data centers this dominated. <strong>East–west</strong> traffic stays <em>inside</em> the data center: server-to-server, VM-to-VM, compute querying storage, or a VM migrating between hosts. Cloud and virtualization changed the ratio dramatically — one user request now triggers dozens of internal calls (microservices, database replication, networked storage, VM moves), so <strong>east–west now dominates</strong>. That's where three-tier struggles: two VMs on different racks must go <em>up</em> to distribution/core and back <em>down</em>, adding latency and bottlenecks. Flatter large-Layer-2 fabrics handle this far better.</p>
+
+    <figure class="diagram">
+      <svg viewBox="0 0 720 280" role="img" aria-label="North-south traffic flows vertically in and out of the data center; east-west traffic flows horizontally between servers">
+        <!-- Internet -->
+        <ellipse cx="360" cy="34" rx="92" ry="24" fill="var(--info-bg)" stroke="var(--info-line)" stroke-width="2"/>
+        <text x="360" y="39" text-anchor="middle" font-size="13" font-weight="700" fill="var(--info)">Internet / Users</text>
+        <!-- core -->
+        <rect x="295" y="92" width="130" height="32" rx="8" fill="var(--sw)"/>
+        <text x="360" y="113" text-anchor="middle" fill="#fff" font-size="12.5" font-weight="700">Core (L3)</text>
+        <!-- two racks -->
+        <g>
+          <rect x="120" y="186" width="180" height="64" rx="9" fill="var(--srv)" stroke="var(--srvline)" stroke-width="1.5"/>
+          <text x="210" y="206" text-anchor="middle" font-size="12" font-weight="700" class="mut">Server / Rack A</text>
+          <rect x="146" y="214" width="50" height="26" rx="5" fill="var(--vm)" stroke="var(--vmline)" stroke-width="1.3"/><text x="171" y="231" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--vmline)">VM</text>
+          <rect x="224" y="214" width="50" height="26" rx="5" fill="var(--vm)" stroke="var(--vmline)" stroke-width="1.3"/><text x="249" y="231" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--vmline)">VM</text>
+        </g>
+        <g>
+          <rect x="420" y="186" width="180" height="64" rx="9" fill="var(--srv)" stroke="var(--srvline)" stroke-width="1.5"/>
+          <text x="510" y="206" text-anchor="middle" font-size="12" font-weight="700" class="mut">Server / Rack B</text>
+          <rect x="446" y="214" width="50" height="26" rx="5" fill="var(--vm)" stroke="var(--vmline)" stroke-width="1.3"/><text x="471" y="231" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--vmline)">VM</text>
+          <rect x="524" y="214" width="50" height="26" rx="5" fill="var(--vm)" stroke="var(--vmline)" stroke-width="1.3"/><text x="549" y="231" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--vmline)">VM</text>
+        </g>
+        <defs>
+          <marker id="ns" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto"><path d="M1,1 L9,5 L1,9 Z" fill="#2563eb"/></marker>
+          <marker id="ew" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto"><path d="M1,1 L9,5 L1,9 Z" fill="#d97706"/></marker>
+        </defs>
+        <!-- north-south arrows -->
+        <line x1="360" y1="58" x2="360" y2="90" stroke="#2563eb" stroke-width="2.5" marker-end="url(#ns)"/>
+        <line x1="330" y1="124" x2="240" y2="184" stroke="#2563eb" stroke-width="2.5" marker-end="url(#ns)"/>
+        <line x1="390" y1="124" x2="480" y2="184" stroke="#2563eb" stroke-width="2.5" marker-end="url(#ns)"/>
+        <text x="372" y="78" font-size="12" font-weight="700" fill="#2563eb">North–South ↕</text>
+        <!-- east-west arrow -->
+        <line x1="300" y1="232" x2="420" y2="232" stroke="#d97706" stroke-width="2.6" marker-end="url(#ew)" marker-start="url(#ew)"/>
+        <text x="360" y="272" text-anchor="middle" font-size="12" font-weight="700" fill="#d97706">East–West ↔ (VM ↔ VM, storage, migration)</text>
+      </svg>
+      <figcaption>North–south = in/out of the DC (≈3 hops in three-tier). East–west = server-to-server inside the DC — now the bulk of cloud traffic.</figcaption>
+    </figure>
+
+    <h3>Two-tier / collapsed-core</h3>
+    <p>The two-tier model — also the <strong>collapsed-core</strong> or <strong>two-layered hierarchical</strong> model — merges core and distribution into one layer, leaving a collapsed core plus an access layer. Smaller enterprises adopted it to avoid the cost and complexity of full three-tier; the same idea underpins cloud-scale designs because fewer tiers means shorter server-to-server paths, lower latency, and less contention. The trade-off: the collapsed core must be powerful enough to absorb the work of two former tiers.</p>
+
+    <h3>Why a high-end L3 switch is the cloud core</h3>
+    <p>In a cloud data center, a high-end Layer-3 switch is the core for two concrete reasons: it has the <strong>forwarding performance</strong> to handle the aggregate traffic of the whole network without bottlenecking (essential when east–west traffic is heavy and constant), and it has a <strong>modular structure</strong> giving fault tolerance (swap a failed module without downing the device) and scalability (add modules as you grow).</p>
+
+    <h3>Three types of traffic: service, management, storage</h3>
+    <p>Once servers are on the network, traffic falls into three buckets. <strong>Service traffic</strong> is produced when users access a target service — the application traffic the data center exists to deliver. <strong>Management traffic</strong> is the control-plane activity that operates and monitors the infrastructure (monitoring, restore, backup). <strong>Storage traffic</strong> is produced when a server reaches data on a dedicated external storage device instead of local disk — substantial in the cloud, where shared/networked storage is common. Service and storage traffic are described as vital to users.</p>
+
+    <div class="tbl-wrap">
+      <table>
+        <caption>Table 3.1 — Three-tier vs two-tier (collapsed core)</caption>
+        <thead><tr><th>Aspect</th><th>Three-tier</th><th>Two-tier (collapsed core)</th></tr></thead>
+        <tbody>
+          <tr><td>Layers</td><td>Core + Distribution + Access</td><td>Collapsed core (core+distribution) + Access</td></tr>
+          <tr><td>Optimized for</td><td>North–south traffic</td><td>East–west traffic</td></tr>
+          <tr><td>Server↔server hops</td><td>≈ 3 physical hops</td><td>Fewer hops, lower latency</td></tr>
+          <tr><td>Cost / complexity</td><td>Higher (more tiers &amp; devices)</td><td>Lower</td></tr>
+          <tr><td>Typical user</td><td>Large enterprises</td><td>Small enterprises / cloud-style fabrics</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="call exam">
+      <h4>✅ Exam takeaways</h4>
+      <ul>
+        <li><strong>Core</strong> = modular, high-throughput, advanced routing · <strong>Distribution</strong> = uplink speed/aggregation · <strong>Access</strong> = TOR, 24–48 ports at 1/10 Gbps.</li>
+        <li><strong>Three-tier ↔ north–south</strong>; handles east–west poorly (extra hops).</li>
+        <li><strong>Two-tier / collapsed-core ↔ east–west</strong>; merges core+distribution, fewer hops.</li>
+        <li><strong>Cloud core = high-end L3 switch</strong> → high forwarding performance + modular fault-tolerance/scalability.</li>
+        <li><strong>Three traffic types:</strong> service (user-facing), management (monitor/restore/backup), storage (server↔external storage).</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 4 ============ -->
+  <section class="card" id="s4">
+    <h2><span class="sec-num">4</span> Traffic &amp; switching in virtualization <span class="slidetag">Slides 20–23</span></h2>
+    <p class="lead">All traffic hits a Layer-2 access switch first, then the Layer-3 core. The three traffic types can be split onto dedicated switches (physical isolation) or onto one switch with VLANs (logical isolation) — and management can ride its own line (out-of-band) or share the service line (in-band).</p>
+
+    <h3>How traffic flows: access (L2) switch, then core (L3) switch</h3>
+    <p>Traffic from VMs, storage devices, and users first reaches an <strong>access-layer (L2) switch</strong>, where classification and isolation happen, before being forwarded to the <strong>core (L3) switch</strong> that routes between segments (VMs↔storage, users↔VMs). Keeping switching local and routing central keeps broadcast domains small and is easier to scale than collapsing everything onto one device. A single L3 switch <em>can</em> carry every traffic type at once (simplest topology), but it becomes a bottleneck and a single point of failure as traffic grows — hence splitting access switches by traffic type.</p>
+
+    <figure class="diagram">
+      <svg viewBox="0 0 720 300" role="img" aria-label="Core L3 switch above three access switches dedicated to management, storage and service traffic">
+        <rect x="285" y="16" width="150" height="34" rx="8" fill="var(--sw)"/>
+        <text x="360" y="38" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">Core switch (L3)</text>
+        <!-- access switches -->
+        <rect x="60" y="104" width="170" height="32" rx="7" fill="#4338ca"/><text x="145" y="125" text-anchor="middle" fill="#fff" font-size="12.5" font-weight="700">Management Switch</text>
+        <rect x="275" y="104" width="170" height="32" rx="7" fill="#d97706"/><text x="360" y="125" text-anchor="middle" fill="#fff" font-size="12.5" font-weight="700">Storage Switch</text>
+        <rect x="490" y="104" width="170" height="32" rx="7" fill="#059669"/><text x="575" y="125" text-anchor="middle" fill="#fff" font-size="12.5" font-weight="700">Service Switch</text>
+        <g stroke="var(--srvline)" stroke-width="1.6" fill="none">
+          <path d="M330 50 L145 104"/><path d="M360 50 L360 104"/><path d="M390 50 L575 104"/>
+        </g>
+        <!-- endpoints -->
+        <rect x="70" y="200" width="150" height="70" rx="9" fill="var(--srv)" stroke="var(--srvline)" stroke-width="1.5"/>
+        <text x="145" y="222" text-anchor="middle" font-size="12" font-weight="700" class="mut">Servers + VMs</text>
+        <rect x="92" y="232" width="46" height="26" rx="5" fill="var(--vm)" stroke="var(--vmline)" stroke-width="1.3"/><text x="115" y="249" text-anchor="middle" font-size="11" font-weight="700" fill="var(--vmline)">VM</text>
+        <rect x="150" y="232" width="46" height="26" rx="5" fill="var(--vm)" stroke="var(--vmline)" stroke-width="1.3"/><text x="173" y="249" text-anchor="middle" font-size="11" font-weight="700" fill="var(--vmline)">VM</text>
+
+        <rect x="285" y="200" width="150" height="70" rx="9" fill="var(--store)" stroke="var(--storeline)" stroke-width="1.5"/>
+        <text x="360" y="232" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400e">Storage</text>
+        <text x="360" y="250" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400e">Devices</text>
+
+        <rect x="500" y="200" width="150" height="70" rx="9" fill="var(--user)" stroke="var(--userline)" stroke-width="1.5"/>
+        <text x="575" y="240" text-anchor="middle" font-size="13" font-weight="700" fill="#5b21b6">Users</text>
+
+        <g stroke="var(--srvline)" stroke-width="1.6" fill="none">
+          <path d="M145 136 L145 200"/><path d="M360 136 L360 200"/><path d="M575 136 L575 200"/>
+        </g>
+        <text x="360" y="292" text-anchor="middle" font-size="11.5" class="mut">Average-traffic option: one physical switch carries all three types, isolated by VLANs.</text>
+      </svg>
+      <figcaption>High-volume DCs use a dedicated access switch per traffic type; smaller DCs collapse them onto one switch and separate traffic with VLANs.</figcaption>
+    </figure>
+
+    <h3>Dedicated switches vs VLAN-isolated shared switches</h3>
+    <p>The design rule is explicit. <strong>High traffic volume → a dedicated physical switch per traffic type</strong> (an independent device for management, for storage, for service). This is <em>physical</em> isolation: a storm or failure on one cannot touch the others, and bandwidth is predictable — at the cost of more hardware and cabling. <strong>Average traffic volume → one shared switch with VLANs</strong>. This is <em>logical</em> isolation: a VLAN tag keeps streams from seeing each other at L2, but they still share the same fabric and uplinks — cheaper, but a misconfig or broadcast storm on one VLAN can degrade all. The trade-off is fundamentally cost vs strength of isolation; physical isolation is the only way to guarantee one domain's failure can't reach another (important for latency-sensitive storage I/O).</p>
+
+    <div class="tbl-wrap">
+      <table>
+        <caption>Table 4.1 — Dedicated switches vs shared switch with VLANs</caption>
+        <thead><tr><th>Aspect</th><th>Dedicated physical switch / type</th><th>Shared switch + VLANs</th></tr></thead>
+        <tbody>
+          <tr><td>Isolation</td><td>Physical</td><td>Logical (VLAN tags)</td></tr>
+          <tr><td>Use when</td><td>Huge traffic volume</td><td>Average traffic volume</td></tr>
+          <tr><td>Cost</td><td>Higher (more hardware/cabling)</td><td>Lower</td></tr>
+          <tr><td>Failure containment</td><td>Strong (independent devices)</td><td>Weaker (shared fabric &amp; uplinks)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>In-band vs out-of-band management</h3>
+    <p>Management traffic (monitoring, backup, restore) needs to reach admins regardless of what the production network is doing. <strong>Out-of-band</strong> management runs on a <em>separate</em> physical line and interface — independent of the data plane, so if the service network is congested, failing, or misconfigured, management access still works. That's why it's preferred in serious data centers: you can always reach a device to fix it, even when the device is the problem. <strong>In-band</strong> management shares the <em>same</em> physical channel as service traffic — simpler and cheaper, but management is lost exactly when the service network fails.</p>
+
+    <div class="tbl-wrap">
+      <table>
+        <caption>Table 4.2 — Out-of-band vs in-band management</caption>
+        <thead><tr><th>Aspect</th><th>Out-of-band</th><th>In-band</th></tr></thead>
+        <tbody>
+          <tr><td>Physical path</td><td>Separate line/interface for management</td><td>Same channel as service traffic</td></tr>
+          <tr><td>Survives service-network failure?</td><td>Yes</td><td>No</td></tr>
+          <tr><td>Cost / complexity</td><td>Higher</td><td>Lower</td></tr>
+          <tr><td>Best for</td><td>Monitoring, restore, backup; critical infra</td><td>Simple / cost-sensitive setups</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="call exam">
+      <h4>✅ Exam takeaways</h4>
+      <ul>
+        <li>Traffic hits the <strong>L2 access switch first</strong>, then the <strong>L3 core</strong> — never the core directly.</li>
+        <li>The three traffic types are <strong>service, storage, management</strong>.</li>
+        <li><strong>High volume → dedicated physical switch per type</strong> (physical isolation, higher cost).</li>
+        <li><strong>Average volume → one shared switch + VLANs</strong> (logical isolation, lower cost, shared-bandwidth risk).</li>
+        <li><strong>Out-of-band</strong> = separate line, survives production failures (preferred). <strong>In-band</strong> = shares the service channel, cheaper.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 5 ============ -->
+  <section class="card" id="s5">
+    <h2><span class="sec-num">5</span> Virtual network: bridged vs NAT <span class="slidetag">Slides 24–31</span></h2>
+    <p class="lead">VMs have no physical NIC, so the host provides a software equivalent. The central exam point: a <strong>bridge acts as a Layer-2 switch</strong> (VM on the same subnet as the LAN), while <strong>NAT acts as a Layer-3 router</strong> (VM on a hidden private subnet).</p>
+
+    <h3>Mainstream virtual network architecture (guest, host, vSwitch)</h3>
+    <p>One host runs several guest machines simultaneously; each guest has its own Guest OS, applications, and binaries/libraries, but all guests share the host's physical hardware including its NIC. The virtual-network layer sits between the guest NICs and the physical NIC. The choice of implementation splits along scale: <strong>personal/small-scale</strong> setups bind VMs to physical NICs using <strong>bridges or NAT</strong>; <strong>large-scale corporate</strong> systems connect VMs through <strong>virtual switches (vSwitches)</strong> built for high-density VM networking with central management.</p>
+
+    <h3>Three ways to connect a VM: bridged, NAT, virtual switch</h3>
+    <p>Traffic crosses from guest to host through a <strong>TAP interface</strong> — a software-only virtual NIC the host exposes; the hypervisor writes packets into the TAP as if it were a real Ethernet port. In <strong>bridged mode</strong>, each VM's TAP joins a software bridge that's also joined to the physical NIC, merging them into one L2 segment: the VM appears on the physical LAN as a first-class device, gets an IP in the host's subnet, and is directly reachable. In <strong>NAT mode</strong>, the VM sits on a private subnet the host creates; the host acts as a gateway, translating the VM's private IP to the host's IP on the way out. <strong>vSwitches</strong> are the large-scale option — managed software switches (with VLANs, QoS, central policy) connecting many VMs.</p>
+
+    <figure class="diagram">
+      <svg viewBox="0 0 760 330" role="img" aria-label="Bridged mode where the host acts as a Layer 2 switch, versus NAT mode where the host acts as a Layer 3 router">
+        <!-- LEFT bridged -->
+        <text x="190" y="20" text-anchor="middle" font-size="14" font-weight="700" fill="var(--brand-2)">Bridged — host acts as a switch (L2)</text>
+        <rect x="40" y="34" width="300" height="150" rx="11" fill="var(--srv)" stroke="var(--srvline)" stroke-width="1.6"/>
+        <text x="55" y="54" font-size="11.5" font-weight="700" class="mut">Host Machine</text>
+        <rect x="64" y="64" width="80" height="40" rx="7" fill="var(--vm)" stroke="var(--vmline)" stroke-width="1.4"/><text x="104" y="89" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--vmline)">VM</text>
+        <rect x="236" y="64" width="80" height="40" rx="7" fill="var(--vm)" stroke="var(--vmline)" stroke-width="1.4"/><text x="276" y="89" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--vmline)">VM</text>
+        <text x="104" y="120" text-anchor="middle" font-size="10.5" class="mut">TAP0</text>
+        <text x="276" y="120" text-anchor="middle" font-size="10.5" class="mut">TAP1</text>
+        <rect x="110" y="126" width="160" height="34" rx="7" fill="#1e40af"/><text x="190" y="148" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">Bridge (L2 switch)</text>
+        <g stroke="var(--srvline)" stroke-width="1.5"><path d="M104 104 V126"/><path d="M276 104 V126"/></g>
+        <line x1="190" y1="160" x2="190" y2="200" stroke="var(--srvline)" stroke-width="1.6"/>
+        <rect x="120" y="200" width="140" height="28" rx="6" fill="var(--panel)" stroke="var(--srvline)" stroke-width="1.4"/><text x="190" y="219" text-anchor="middle" font-size="11.5" font-weight="700">Physical NIC</text>
+        <ellipse cx="190" cy="270" rx="92" ry="22" fill="var(--info-bg)" stroke="var(--info-line)" stroke-width="1.6"/>
+        <text x="190" y="275" text-anchor="middle" font-size="12" font-weight="700" fill="var(--info)">Physical LAN</text>
+        <line x1="190" y1="228" x2="190" y2="248" stroke="var(--srvline)" stroke-width="1.6"/>
+        <text x="190" y="312" text-anchor="middle" font-size="11" class="mut">Same subnet as LAN · directly reachable · broadcast</text>
+
+        <line x1="380" y1="30" x2="380" y2="300" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="4 4"/>
+
+        <!-- RIGHT NAT -->
+        <text x="575" y="20" text-anchor="middle" font-size="14" font-weight="700" fill="#b45309">NAT — host acts as a router (L3)</text>
+        <rect x="420" y="34" width="300" height="150" rx="11" fill="var(--srv)" stroke="var(--srvline)" stroke-width="1.6"/>
+        <text x="435" y="54" font-size="11.5" font-weight="700" class="mut">Host Machine</text>
+        <rect x="444" y="64" width="80" height="40" rx="7" fill="var(--vm)" stroke="var(--vmline)" stroke-width="1.4"/><text x="484" y="89" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--vmline)">VM</text>
+        <rect x="616" y="64" width="80" height="40" rx="7" fill="var(--vm)" stroke="var(--vmline)" stroke-width="1.4"/><text x="656" y="89" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--vmline)">VM</text>
+        <text x="484" y="120" text-anchor="middle" font-size="10.5" class="mut">TAP0</text>
+        <text x="656" y="120" text-anchor="middle" font-size="10.5" class="mut">TAP1</text>
+        <rect x="486" y="126" width="168" height="34" rx="7" fill="#b45309"/><text x="570" y="148" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">NAT gateway (L3 router)</text>
+        <g stroke="var(--srvline)" stroke-width="1.5"><path d="M484 104 V126"/><path d="M656 104 V126"/></g>
+        <line x1="570" y1="160" x2="570" y2="200" stroke="var(--srvline)" stroke-width="1.6"/>
+        <rect x="500" y="200" width="140" height="28" rx="6" fill="var(--panel)" stroke="var(--srvline)" stroke-width="1.4"/><text x="570" y="219" text-anchor="middle" font-size="11.5" font-weight="700">Physical NIC</text>
+        <text x="570" y="244" text-anchor="middle" font-size="10" fill="#b45309" font-weight="700">src IP → host IP</text>
+        <ellipse cx="570" cy="270" rx="92" ry="22" fill="var(--info-bg)" stroke="var(--info-line)" stroke-width="1.6"/>
+        <text x="570" y="275" text-anchor="middle" font-size="12" font-weight="700" fill="var(--info)">External Network</text>
+        <line x1="570" y1="228" x2="570" y2="248" stroke="var(--srvline)" stroke-width="1.6"/>
+        <text x="570" y="312" text-anchor="middle" font-size="11" class="mut">Private subnet · VM IP hidden · address translation</text>
+      </svg>
+      <figcaption>Bridged puts the VM on the LAN as a peer; NAT hides the VM behind the host's IP and routes/translates its traffic.</figcaption>
+    </figure>
+
+    <h3>How a network bridge works (MAC learning + packet forwarding)</h3>
+    <p>A bridge interconnects ports so a packet received on one is forwarded to the correct other port — it's a software switch with two key functions. <strong>MAC learning:</strong> on every incoming frame it reads the <em>source</em> MAC and records which port it came from, building a MAC-address-to-port table (covering every VM's TAP). <strong>Packet forwarding:</strong> for each frame it reads the <em>destination</em> MAC, looks it up in that table, and sends the frame out only the matching port (flooding to all ports if the destination is unknown, then learning the reply). This is exactly how a physical Ethernet switch behaves.</p>
+
+    <h3>How NAT works (address translation + hiding the VM)</h3>
+    <p>When a VM on the private subnet sends to an external destination, the NAT gateway (the host) replaces the VM's private source IP with the host's physical IP and records the mapping. The external server replies to the host's IP; the gateway consults its records and forwards the reply to the right VM. The external network never learns the VM's real IP — that concealment is NAT's main security advantage. The trade-off: unsolicited <em>inbound</em> connections need an explicit record / port forwarding, since there's no automatic way in.</p>
+
+    <h3>The key distinction: bridge = switch (L2), NAT = router (L3)</h3>
+    <p>This is the central point. With a <strong>bridge</strong>, the host functions as a <strong>switch</strong>: Layer 2, all interfaces in the same IP subnet, broadcast-capable Ethernet — the VM's virtual NIC and the bridge share one broadcast domain, so the VM is effectively plugged into the host's LAN. With <strong>NAT</strong>, the host functions as a <strong>router</strong>: Layer 3, the VM's subnet differs from the physical network's, the system auto-generates an IP range, and all traffic crosses a routing boundary where address translation happens.</p>
+
+    <div class="tbl-wrap">
+      <table>
+        <caption>Table 5.1 — Bridged vs NAT</caption>
+        <thead><tr><th>Aspect</th><th>Bridged</th><th>NAT</th></tr></thead>
+        <tbody>
+          <tr><td>Host acts as</td><td>Layer-2 switch</td><td>Layer-3 router</td></tr>
+          <tr><td>VM subnet</td><td>Same as host / physical LAN</td><td>Different (private) subnet</td></tr>
+          <tr><td>Visibility on LAN</td><td>Directly reachable (first-class device)</td><td>Hidden behind host IP</td></tr>
+          <tr><td>Communication mode</td><td>Broadcast / L2</td><td>L3 routing + address translation</td></tr>
+          <tr><td>Inbound access</td><td>Direct</td><td>Needs record / port forwarding</td></tr>
+          <tr><td>Security</td><td>VM exposed on LAN</td><td>Source IP concealed (more secure)</td></tr>
+          <tr><td>Typical use</td><td>VM must appear on the LAN</td><td>Outbound access + isolation/security</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="call exam">
+      <h4>✅ Exam takeaways</h4>
+      <ul>
+        <li><strong>Bridge = L2 switch:</strong> VM shares the host's subnet, broadcast-mode Ethernet, directly visible on the physical LAN.</li>
+        <li><strong>NAT = L3 router:</strong> VM on a different/private subnet, IP routing + translation, VM's real IP hidden.</li>
+        <li><strong>Small-scale</strong> → bridged or NAT; <strong>large-scale</strong> → virtual switch (vSwitch).</li>
+        <li>A bridge has exactly two functions: <strong>MAC learning</strong> (source MAC → port table) and <strong>packet forwarding</strong> (dest MAC → lookup → correct port).</li>
+        <li>NAT creates a <strong>translation record</strong> per outbound session; inbound uses that record (so unsolicited inbound needs config).</li>
+        <li><strong>TAP interfaces</strong> are the virtual-NIC handoff points inside the host.</li>
+        <li>NAT's security benefit is <strong>IP concealment</strong> — outsiders see only the host's IP.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 6 ============ -->
+  <section class="card" id="s6">
+    <h2><span class="sec-num">6</span> Distributed Virtual Switch (DVS) <span class="slidetag">Slides 32–37</span></h2>
+    <p class="lead">A standard vSwitch is configured per host — tedious and error-prone at scale. A <strong>DVS is one logical switch that spans many hosts</strong>, managed centrally, so a VM can migrate between hosts and keep the exact same network settings.</p>
+
+    <h3>What is a Distributed Virtual Switch (DVS)?</h3>
+    <p>With a standard per-host vSwitch, every host has its own independent switch configured separately — fine at small scale, but at cloud scale (dozens or hundreds of hosts) you get mismatched VLAN IDs, inconsistent policies, and configuration drift. A DVS presents <strong>one logical switch spanning multiple physical hosts</strong>: you manage one object, while the switching logic runs locally on each host's hypervisor. The critical payoff is <strong>live migration</strong> — when a VM moves from Host 1 to Host 2 (e.g., vMotion), it stays attached to the same port group with the same VLAN and policies; its network identity follows it transparently.</p>
+
+    <h3>DVS characteristics (ports, port groups, VLANs, planes)</h3>
+    <p>A DVS exposes virtual switch ports with configurable attributes (such as rate). Rather than configure each port, ports that share attributes are collected into a <strong>port group</strong> — a configuration template that any connecting VM inherits — and all ports in the same port group get the <strong>same VLAN</strong>, providing L2 segmentation/isolation between groups. You're not limited to one DVS: <strong>multiple DVSs can coexist, each serving multiple VMs</strong>. And different physical ports can be assigned to different <strong>planes</strong> — <strong>management</strong>, <strong>storage</strong>, and <strong>service</strong> — so heavy storage traffic can't crowd out management traffic, and failure domains stay separate.</p>
+
+    <h3>Uplink ports</h3>
+    <p>A DVS is logical, so it still needs a path to the physical world. An <strong>uplink port</strong> is the interface that provides it: on a physical switch/router, an uplink port connects upstream to another switch, a router, or an Internet access device (home routers have one for the cable/DSL modem). Each DVS can be configured with an uplink port mapping to one or more host physical NICs, giving external connectivity to all the VMs the DVS serves. A key detail: an uplink port may support <strong>higher bandwidth</strong> than ordinary ports — sensible, since it aggregates many VMs' traffic.</p>
+
+    <figure class="diagram">
+      <svg viewBox="0 0 760 360" role="img" aria-label="One distributed virtual switch spanning two ESXi hosts with VLAN 10 and VLAN 12 port groups, uplinks to a physical Layer 2 switch, and a VM migrating between hosts">
+        <!-- hosts -->
+        <rect x="30" y="40" width="320" height="120" rx="11" fill="var(--srv)" stroke="var(--srvline)" stroke-width="1.6"/>
+        <text x="46" y="60" font-size="12" font-weight="700" class="mut">ESXi Host 1</text>
+        <rect x="410" y="40" width="320" height="120" rx="11" fill="var(--srv)" stroke="var(--srvline)" stroke-width="1.6"/>
+        <text x="426" y="60" font-size="12" font-weight="700" class="mut">ESXi Host 2</text>
+        <!-- VMs -->
+        <rect x="60" y="70" width="70" height="36" rx="6" fill="var(--vm)" stroke="var(--vmline)" stroke-width="1.4"/><text x="95" y="93" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--vmline)">VM</text>
+        <rect x="150" y="70" width="70" height="36" rx="6" fill="var(--vm)" stroke="var(--vmline)" stroke-width="1.4"/><text x="185" y="93" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--vmline)">VM</text>
+        <rect x="455" y="70" width="70" height="36" rx="6" fill="var(--vm)" stroke="var(--vmline)" stroke-width="1.4"/><text x="490" y="93" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--vmline)">VM</text>
+        <rect x="610" y="70" width="70" height="36" rx="6" fill="var(--vm)" stroke="var(--vmline)" stroke-width="1.4"/><text x="645" y="93" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--vmline)">VM</text>
+        <!-- migrating VM -->
+        <rect x="300" y="70" width="60" height="36" rx="6" fill="none" stroke="var(--vmline)" stroke-width="1.6" stroke-dasharray="5 4"/><text x="330" y="93" text-anchor="middle" font-size="11" font-weight="700" fill="var(--vmline)">VM</text>
+        <defs><marker id="mig" markerWidth="11" markerHeight="11" refX="6" refY="5" orient="auto"><path d="M1,1 L10,5 L1,9 Z" fill="var(--vmline)"/></marker></defs>
+        <path d="M222 88 H300 M360 88 H452" stroke="var(--vmline)" stroke-width="1.8" stroke-dasharray="5 4" fill="none" marker-end="url(#mig)"/>
+        <text x="330" y="124" text-anchor="middle" font-size="10.5" class="mut">live migration — keeps its VLAN</text>
+        <!-- DVS spanning band -->
+        <rect x="30" y="178" width="700" height="44" rx="9" fill="#1e40af"/>
+        <text x="60" y="205" font-size="14" font-weight="800" fill="#fff">One Distributed Virtual Switch (DVS)</text>
+        <rect x="430" y="186" width="120" height="28" rx="6" fill="#3b82f6"/><text x="490" y="205" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">Port group VLAN 10</text>
+        <rect x="560" y="186" width="120" height="28" rx="6" fill="#0891b2"/><text x="620" y="205" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">Port group VLAN 12</text>
+        <!-- VM to DVS lines -->
+        <g stroke="var(--srvline)" stroke-width="1.4"><path d="M95 106 V178"/><path d="M185 106 V178"/><path d="M490 106 V178"/><path d="M645 106 V178"/></g>
+        <!-- uplinks -->
+        <text x="200" y="250" text-anchor="middle" font-size="11" font-weight="700" class="mut">uplink (host NIC)</text>
+        <text x="560" y="250" text-anchor="middle" font-size="11" font-weight="700" class="mut">uplink (host NIC)</text>
+        <g stroke="var(--brand-2)" stroke-width="2.4"><path d="M200 222 V292"/><path d="M560 222 V292"/></g>
+        <!-- physical switch -->
+        <rect x="250" y="292" width="260" height="40" rx="9" fill="#0f172a"/>
+        <text x="380" y="317" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">Physical switch (L2)</text>
+        <path d="M200 292 H380 M560 292 H380" stroke="var(--brand-2)" stroke-width="2.4" fill="none"/>
+      </svg>
+      <figcaption>One DVS spans both ESXi hosts. VMs attach to VLAN-10/VLAN-12 port groups; host-NIC uplinks reach the physical L2 switch; a migrating VM keeps its VLAN.</figcaption>
+    </figure>
+
+    <h3>Worked example: a dvSwitch across two ESXi hosts</h3>
+    <p>Two ESXi hosts each run several VMs, and a single dvSwitch spans both. The admin defines two port groups: one on <strong>VLAN 10</strong>, one on <strong>VLAN 12</strong>. VMs on either host attach to whichever matches their role (say web-tier on VLAN 10, database on VLAN 12). Each host's physical NICs act as the dvSwitch's <strong>uplink ports</strong>, connecting down to a <strong>physical L2 switch</strong>. Now if a VLAN-10 VM migrates from Host 1 to Host 2 for load balancing, it arrives already configured for VLAN 10 with the same policies — because the port group is defined at the dvSwitch level, not per host. No manual reconfiguration; the move is transparent to the apps inside the VM.</p>
+
+    <div class="tbl-wrap">
+      <table>
+        <caption>Table 6.1 — Standard vSwitch vs Distributed Virtual Switch</caption>
+        <thead><tr><th>Aspect</th><th>Standard vSwitch (per host)</th><th>Distributed Virtual Switch (DVS)</th></tr></thead>
+        <tbody>
+          <tr><td>Scope</td><td>One physical host</td><td>Spans many hosts (one logical switch)</td></tr>
+          <tr><td>Management</td><td>Configured separately per host</td><td>Centralized, consistent</td></tr>
+          <tr><td>VM migration</td><td>Risk of network reconfig</td><td>Keeps port group / VLAN automatically</td></tr>
+          <tr><td>Constructs</td><td>Ports, port groups</td><td>Port groups, VLANs, planes, uplink ports</td></tr>
+          <tr><td>Best for</td><td>Small setups</td><td>Large-scale / cloud</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="call exam">
+      <h4>✅ Exam takeaways</h4>
+      <ul>
+        <li><strong>DVS = one logical switch spanning multiple hosts</strong>, managed centrally — kills per-host config drift.</li>
+        <li>Provides <strong>Layer-2 connectivity and isolation</strong> to all VMs it serves, on any host.</li>
+        <li><strong>Port group = shared port attributes</strong> (rate, security, VLAN); all ports in a group share the same VLAN — configure once, apply everywhere.</li>
+        <li><strong>Three planes</strong> — management, storage, service — can map to separate physical ports.</li>
+        <li><strong>Uplink port = the DVS's exit to the physical network</strong>; maps to host NICs and may carry higher bandwidth.</li>
+        <li>Enables <strong>seamless VM migration</strong>: VLAN/port-group membership lives on the DVS, so a moving VM keeps its network identity.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ GLOSSARY ============ -->
+  <section class="card" id="gloss">
+    <h2><span class="sec-num">★</span> Glossary</h2>
+    <p class="lead">Quick-reference definitions for every key term in Lecture 5.</p>
+    <dl class="glossary">
+      <div><dt>NIC (Network Interface Card)</dt><dd>Hardware (circuit board/chip) that connects a machine to the network; operates at Layer 1.</dd></div>
+      <div><dt>Layer-2 switch</dt><dd>Switches frames by MAC address within one LAN; single broadcast domain; hardware-based.</dd></div>
+      <div><dt>Layer-3 switch</dt><dd>Switch + router in hardware; connects same-subnet devices and routes between subnets/VLANs.</dd></div>
+      <div><dt>Router</dt><dd>Forwards packets between networks by IP using a software engine; longest-match; suited to WAN.</dd></div>
+      <div><dt>TCP/IP model</dt><dd>The Internet's protocol stack; 4 layers originally, 5 in the updated model.</dd></div>
+      <div><dt>PDU / Data unit</dt><dd>The name for data at each layer: Data, Segment, Packet, Frame, Bits.</dd></div>
+      <div><dt>Encapsulation</dt><dd>Adding a layer's header (and link-layer trailer) as data moves down the stack.</dd></div>
+      <div><dt>Segment / Packet / Frame</dt><dd>Transport-layer / Network-layer / Data-Link-layer data units respectively.</dd></div>
+      <div><dt>Broadcast domain</dt><dd>The set of devices that receive each other's broadcasts; L2 switch = one, L3 = many.</dd></div>
+      <div><dt>VLAN</dt><dd>Virtual LAN; logically isolates traffic on shared switch hardware; works at Layer 2.</dd></div>
+      <div><dt>Core / Distribution / Access</dt><dd>The three tiers: backbone routing / aggregation &amp; uplinks / server connection (TOR).</dd></div>
+      <div><dt>TOR (Top-of-Rack)</dt><dd>Access switch in each rack, typically 24–48 ports at 1/10 Gbps.</dd></div>
+      <div><dt>North–south traffic</dt><dd>Traffic in/out of the data center (client ↔ server); favored by three-tier.</dd></div>
+      <div><dt>East–west traffic</dt><dd>Server-to-server traffic inside the DC (VM↔VM, storage, migration); dominant in cloud.</dd></div>
+      <div><dt>Collapsed core (2-tier)</dt><dd>Core and distribution merged into one layer; fewer hops, lower cost.</dd></div>
+      <div><dt>Service traffic</dt><dd>Application traffic produced when users access a target service.</dd></div>
+      <div><dt>Management traffic</dt><dd>Control-plane traffic: monitoring, restore, backup.</dd></div>
+      <div><dt>Storage traffic</dt><dd>Produced when a server accesses a dedicated external storage device.</dd></div>
+      <div><dt>In-band management</dt><dd>Management shares the same physical channel as service traffic.</dd></div>
+      <div><dt>Out-of-band management</dt><dd>Management on a separate physical line; survives service-network failure.</dd></div>
+      <div><dt>Hypervisor</dt><dd>Software that runs VMs on a host and hosts the virtual switch.</dd></div>
+      <div><dt>Virtual switch (vSwitch)</dt><dd>Software switch inside the host connecting VMs to each other and the physical NIC.</dd></div>
+      <div><dt>Virtual NIC (vNIC)</dt><dd>A VM's emulated network card.</dd></div>
+      <div><dt>TAP interface</dt><dd>Software virtual-NIC handoff point where guest traffic enters the host stack.</dd></div>
+      <div><dt>Bridged mode</dt><dd>Host acts as an L2 switch; VM shares the LAN's subnet and is directly reachable.</dd></div>
+      <div><dt>NAT</dt><dd>Network Address Translation; host acts as L3 router, translating and hiding the VM's IP.</dd></div>
+      <div><dt>MAC learning</dt><dd>Bridge records source-MAC → port mappings to build its forwarding table.</dd></div>
+      <div><dt>NAT gateway</dt><dd>The host function that translates addresses and keeps session records.</dd></div>
+      <div><dt>DVS (Distributed Virtual Switch)</dt><dd>One logical switch spanning many hosts, centrally managed.</dd></div>
+      <div><dt>Port group</dt><dd>A template of shared port attributes; all its ports share one VLAN.</dd></div>
+      <div><dt>Uplink port</dt><dd>A switch/DVS port that connects upstream to the physical network; may carry more bandwidth.</dd></div>
+      <div><dt>Plane (mgmt/storage/service)</dt><dd>Traffic category that can be mapped to separate physical ports for isolation.</dd></div>
+      <div><dt>Live migration (vMotion)</dt><dd>Moving a running VM between hosts; a DVS keeps its network identity intact.</dd></div>
+      <div><dt>Longest-match</dt><dd>Routing rule: choose the most specific matching prefix in the routing table.</dd></div>
+      <div><dt>ASIC</dt><dd>Application-specific hardware that lets L3 switches forward at line rate.</dd></div>
+    </dl>
+  </section>
+
+  <footer>
+    Study guide generated from <strong>Lecture 05 — Network Basics for Cloud Computing</strong> (37 slides). Explanations expand on the slide content with standard networking context; verify any specific figure against your course materials before the exam.
+  </footer>
+
+  </main>
+</div>
+</div>
+
+<button class="theme-btn" id="themeBtn" title="Toggle light/dark" aria-label="Toggle light/dark theme">🌙</button>
+<script>
+  (function(){
+    var btn=document.getElementById('themeBtn');
+    var root=document.documentElement;
+    function set(dark){ root.classList.toggle('dark',dark); btn.textContent=dark?'☀️':'🌙'; }
+    // initial: respect OS preference
+    set(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    btn.addEventListener('click',function(){ set(!root.classList.contains('dark')); });
+    // smooth-scroll active highlight
+    var links=[].slice.call(document.querySelectorAll('nav.toc a'));
+    var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'));});
+    function onScroll(){
+      var y=window.scrollY+120, idx=0;
+      for(var i=0;i<secs.length;i++){ if(secs[i] && secs[i].offsetTop<=y) idx=i; }
+      links.forEach(function(a,i){ a.style.background = i===idx ? 'var(--bg)' : ''; });
+    }
+    window.addEventListener('scroll',onScroll); onScroll();
+  })();
+</script>
+</body>
+</html>

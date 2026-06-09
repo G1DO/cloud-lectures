@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lecture 4 — Network Basics for Cloud Computing (Study Guide)</title>
+<style>
+  :root{
+    --ink:#1f2733; --ink-soft:#46505e; --muted:#6b7682; --line:#e2e6ec;
+    --bg:#ffffff; --bg-soft:#f6f8fa; --accent:#2563c9; --accent-soft:#eaf1fc;
+    --vm:#e8f0fe; --vm-st:#4a7fd4; --sw:#eaeef3; --sw-st:#8a95a3;
+    --hyp:#d3dae3; --phys:#ece9fb; --phys-st:#7b6fc4; --net:#e9f8ef; --net-st:#3aa76d;
+    --teal:#0f9aab; --v1:#1ca7b6; --v2:#d94f66; --v3:#566270;
+    --warn-bg:#fff7e6; --warn-st:#e0a800; --tip-bg:#ecfaf1; --tip-st:#2e9e63;
+    --note-bg:#eef3fc; --note-st:#3b6fd0;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink); background:var(--bg); line-height:1.62;
+    margin:0; padding:0; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:900px; margin:0 auto; padding:48px 28px 80px;}
+  header.doc{border-bottom:3px solid var(--accent); padding-bottom:22px; margin-bottom:8px;}
+  header.doc .kicker{font-size:.82rem; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); font-weight:700; margin:0 0 6px;}
+  header.doc h1{font-size:2.05rem; line-height:1.18; margin:0 0 10px; letter-spacing:-.01em;}
+  header.doc .sub{color:var(--muted); font-size:1rem; margin:0;}
+  header.doc .meta{margin-top:14px; font-size:.86rem; color:var(--muted); display:flex; flex-wrap:wrap; gap:6px 18px;}
+  header.doc .meta b{color:var(--ink-soft); font-weight:600;}
+
+  h2.sec{font-size:1.5rem; margin:54px 0 6px; padding-top:14px; letter-spacing:-.01em; border-top:1px solid var(--line);}
+  h2.sec .num{color:var(--accent); font-weight:800; margin-right:.5rem;}
+  .sec-lead{color:var(--muted); font-size:.9rem; margin:0 0 20px;}
+  h3{font-size:1.16rem; margin:30px 0 8px; color:var(--ink);}
+  h4{font-size:1rem; margin:22px 0 6px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.05em; font-size:.82rem; font-weight:700;}
+  p{margin:12px 0;}
+  a{color:var(--accent); text-decoration:none;}
+  a:hover{text-decoration:underline;}
+  strong{color:var(--ink); font-weight:650;}
+  code{font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace; font-size:.86em; background:var(--bg-soft); border:1px solid var(--line); border-radius:5px; padding:1px 5px; color:#9a3b66;}
+  .term{font-weight:650; color:var(--accent);}
+
+  /* TOC */
+  nav.toc{background:var(--bg-soft); border:1px solid var(--line); border-radius:12px; padding:20px 26px; margin:26px 0 10px;}
+  nav.toc h2{font-size:.8rem; text-transform:uppercase; letter-spacing:.1em; color:var(--muted); margin:0 0 12px;}
+  nav.toc ol{margin:0; padding-left:20px; columns:2; column-gap:34px;}
+  nav.toc li{margin:5px 0; break-inside:avoid;}
+  nav.toc a{color:var(--ink-soft);}
+  nav.toc a:hover{color:var(--accent);}
+
+  /* tables */
+  .tbl-wrap{overflow-x:auto; margin:20px 0;}
+  table{border-collapse:collapse; width:100%; font-size:.92rem;}
+  caption{caption-side:top; text-align:left; font-size:.84rem; color:var(--muted); margin-bottom:8px; font-style:italic;}
+  th,td{border:1px solid var(--line); padding:9px 12px; text-align:left; vertical-align:top;}
+  thead th{background:var(--accent-soft); color:var(--ink); font-weight:650; font-size:.88rem;}
+  tbody tr:nth-child(even){background:var(--bg-soft);}
+  td code{white-space:nowrap;}
+
+  /* callouts */
+  .callout{border-left:4px solid var(--note-st); background:var(--note-bg); border-radius:0 8px 8px 0; padding:13px 18px; margin:20px 0; font-size:.93rem;}
+  .callout .lab{display:block; font-weight:700; font-size:.74rem; text-transform:uppercase; letter-spacing:.08em; margin-bottom:4px; color:var(--note-st);}
+  .callout.tip{border-color:var(--tip-st); background:var(--tip-bg);} .callout.tip .lab{color:var(--tip-st);}
+  .callout.warn{border-color:var(--warn-st); background:var(--warn-bg);} .callout.warn .lab{color:#b8860b;}
+  .callout p{margin:6px 0;}
+
+  /* figures */
+  figure{margin:26px 0; text-align:center;}
+  figure svg{max-width:100%; height:auto; border:1px solid var(--line); border-radius:10px; background:#fff; padding:10px;}
+  figcaption{font-size:.84rem; color:var(--muted); margin-top:9px; font-style:italic;}
+  .svg-label{font:600 13px -apple-system,"Segoe UI",Roboto,sans-serif;}
+  .svg-small{font:500 11px -apple-system,"Segoe UI",Roboto,sans-serif;}
+  .svg-tiny{font:500 9.5px -apple-system,"Segoe UI",Roboto,sans-serif;}
+  .svg-cap{font:700 14px -apple-system,"Segoe UI",Roboto,sans-serif;}
+
+  ul.clean{margin:12px 0; padding-left:22px;} ul.clean li{margin:7px 0;}
+  ol.steps{margin:12px 0; padding-left:22px;} ol.steps li{margin:9px 0; padding-left:4px;}
+
+  /* glossary */
+  .gloss{columns:1;}
+  dl.gloss-list{margin:16px 0;}
+  dl.gloss-list dt{font-weight:650; color:var(--accent); margin-top:14px; font-size:.96rem;}
+  dl.gloss-list dd{margin:2px 0 0; padding-left:0; color:var(--ink-soft); font-size:.93rem;}
+  .pill{display:inline-block; font-size:.7rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; padding:1px 7px; border-radius:20px; background:var(--accent-soft); color:var(--accent); vertical-align:middle; margin-left:6px;}
+  .pill.bg{background:#eef0f3; color:#7a838f;}
+
+  footer.doc{margin-top:60px; padding-top:20px; border-top:1px solid var(--line); font-size:.84rem; color:var(--muted);}
+
+  @media (max-width:680px){
+    nav.toc ol{columns:1;}
+    header.doc h1{font-size:1.6rem;}
+    .wrap{padding:30px 18px 60px;}
+  }
+  @media print{
+    body{font-size:11.5pt;} .wrap{max-width:none; padding:0 8mm;}
+    nav.toc{break-inside:avoid;} figure,table,.callout{break-inside:avoid;}
+    h2.sec{break-after:avoid;} a{color:var(--ink);}
+    header.doc{border-color:#000;}
+  }
+</style>
+<link rel="stylesheet" href="mobile.css">
+</head>
+<body>
+<div class="wrap">
+
+<header class="doc">
+  <p class="kicker">Cloud Computing &middot; Midterm Study Guide</p>
+  <h1>Network Basics for Cloud Computing</h1>
+  <p class="sub">A complete, slide-by-slide explanation of Lecture 4 — physical &amp; virtual switches, network virtualization, basic network concepts, VLANs, and virtual-network traffic.</p>
+  <div class="meta">
+    <span><b>Source:</b> Lecture 04.pptx (35 slides)</span>
+    <span><b>Scope:</b> Comprehensive — every concept explained</span>
+    <span><b>Includes:</b> Diagrams + key-terms glossary</span>
+  </div>
+</header>
+
+<nav class="toc">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#s0">Orientation: networking in the cloud</a></li>
+    <li><a href="#s1">Network virtualization</a></li>
+    <li><a href="#s2">Basic network concepts</a></li>
+    <li><a href="#s3">Virtual LANs (VLANs)</a></li>
+    <li><a href="#s4">Traffic on a virtual network</a></li>
+    <li><a href="#gloss">Key-terms glossary</a></li>
+  </ol>
+</nav>
+
+<p style="color:var(--muted); font-size:.92rem; margin-top:22px;">This lecture answers one question — <em>“How do VMs communicate?”</em> — and builds up the vocabulary and mechanisms needed to answer it: the two-layer network architecture, how a network is virtualized, the Layer-2/Layer-3 primitives (broadcast, unicast, gateway, router), how VLANs slice a LAN into isolated segments, and finally how traffic actually flows between virtual machines.</p>
+
+<!-- ===================== SECTION 0 ===================== -->
+<h2 class="sec" id="s0"><span class="num">0</span>Orientation: Networking in a Virtualized / Cloud Environment</h2>
+<p class="sec-lead">Slides 1–6 &middot; Why the network you can see is only half the picture.</p>
+
+<h3>Two networks, not one</h3>
+<p>In a <strong>traditional data center</strong>, “the network” is exactly what you can point at: physical switches, physical routers, network interface cards (NICs), and the copper or fiber cables between them. Every link is a tangible thing you can trace, and every forwarding decision happens inside a dedicated hardware chip. Want to know how traffic flows? Follow the wires.</p>
+<p>In a <strong>virtualized environment</strong>, one physical server (the <em>host</em>) runs a <span class="term">hypervisor</span> that hosts many <span class="term">virtual machines (VMs)</span>. Those VMs still need to talk — to each other and to the outside world — but they do <strong>not</strong> each get a private physical NIC and cable. Instead, the hypervisor builds networking components <em>in software, inside the server</em>: a <span class="term">virtual NIC (vNIC)</span> for each VM, a <span class="term">virtual switch (vSwitch)</span> the vNICs plug into, and sometimes virtual routers and firewalls. This is the lecture’s opening idea — alongside the traditional physical network there are <strong>“invisible” networks running inside servers</strong>.</p>
+
+<p>That network is invisible in two distinct senses:</p>
+<ul class="clean">
+  <li><strong>Physically invisible.</strong> There is no cable to trace and no blinking port LED. The “switch” is a software process running on the host’s own CPU and RAM; its “ports” are data structures, not metal jacks.</li>
+  <li><strong>Invisible to traditional monitoring.</strong> When two VMs on the <em>same host</em> communicate, their packets are switched entirely in the host’s memory and <strong>never reach the physical wire</strong>. The physical switch’s MAC table, a SPAN/mirror port, a hardware tap — none of them see this traffic. An entire layer of production traffic exists that the physical network has no idea about.</li>
+</ul>
+
+<figure>
+<svg viewBox="0 0 760 350" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram of the physical network and the invisible virtual network inside a server">
+  <defs>
+    <marker id="ah" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#0f9aab"/></marker>
+  </defs>
+  <!-- physical switch -->
+  <rect x="300" y="18" width="160" height="40" rx="7" fill="#ece9fb" stroke="#7b6fc4" stroke-width="1.5"/>
+  <text x="380" y="42" text-anchor="middle" class="svg-label" fill="#43388f">Physical switch</text>
+  <text x="380" y="76" text-anchor="middle" class="svg-small" fill="#6b7682">(the physical network — visible, cabled)</text>
+
+  <!-- host A -->
+  <rect x="40" y="118" width="320" height="210" rx="12" fill="#fbfcfe" stroke="#9aa6b4" stroke-width="1.5"/>
+  <text x="56" y="140" class="svg-small" fill="#46505e" font-weight="700">Physical server (host A)</text>
+
+  <!-- pNIC A -->
+  <rect x="170" y="150" width="60" height="26" rx="5" fill="#d3dae3" stroke="#8a95a3"/>
+  <text x="200" y="167" text-anchor="middle" class="svg-tiny" fill="#46505e">pNIC</text>
+  <line x1="200" y1="150" x2="320" y2="58" stroke="#7b6fc4" stroke-width="1.6"/>
+  <text x="270" y="108" class="svg-tiny" fill="#7b6fc4" transform="rotate(-37 270 108)">uplink (cable)</text>
+
+  <!-- vSwitch A -->
+  <rect x="70" y="196" width="260" height="30" rx="6" fill="#eaeef3" stroke="#8a95a3" stroke-width="1.3"/>
+  <text x="200" y="216" text-anchor="middle" class="svg-small" fill="#46505e">Virtual switch (in software)</text>
+  <line x1="200" y1="196" x2="200" y2="176" stroke="#8a95a3" stroke-width="1.3"/>
+
+  <!-- VMs A -->
+  <rect x="92" y="262" width="86" height="46" rx="7" fill="#e8f0fe" stroke="#4a7fd4" stroke-width="1.4"/>
+  <text x="135" y="282" text-anchor="middle" class="svg-small" fill="#28508f">VM 1</text>
+  <text x="135" y="297" text-anchor="middle" class="svg-tiny" fill="#6b7682">vNIC</text>
+  <rect x="222" y="262" width="86" height="46" rx="7" fill="#e8f0fe" stroke="#4a7fd4" stroke-width="1.4"/>
+  <text x="265" y="282" text-anchor="middle" class="svg-small" fill="#28508f">VM 2</text>
+  <text x="265" y="297" text-anchor="middle" class="svg-tiny" fill="#6b7682">vNIC</text>
+  <line x1="135" y1="262" x2="135" y2="226" stroke="#8a95a3" stroke-width="1.3"/>
+  <line x1="265" y1="262" x2="265" y2="226" stroke="#8a95a3" stroke-width="1.3"/>
+
+  <!-- intra-host arrow -->
+  <path d="M150,250 q50,-22 100,0" fill="none" stroke="#0f9aab" stroke-width="2.2" marker-end="url(#ah)"/>
+  <path d="M250,250 q-50,-22 -100,0" fill="none" stroke="#0f9aab" stroke-width="2.2" marker-end="url(#ah)" opacity="0"/>
+  <text x="200" y="244" text-anchor="middle" class="svg-tiny" fill="#0f9aab" font-weight="700">stays in memory — invisible</text>
+
+  <!-- host B (condensed) -->
+  <rect x="430" y="118" width="290" height="210" rx="12" fill="#fbfcfe" stroke="#9aa6b4" stroke-width="1.5"/>
+  <text x="446" y="140" class="svg-small" fill="#46505e" font-weight="700">Physical server (host B)</text>
+  <rect x="540" y="150" width="60" height="26" rx="5" fill="#d3dae3" stroke="#8a95a3"/>
+  <text x="570" y="167" text-anchor="middle" class="svg-tiny" fill="#46505e">pNIC</text>
+  <line x1="570" y1="150" x2="440" y2="58" stroke="#7b6fc4" stroke-width="1.6"/>
+  <rect x="450" y="196" width="250" height="30" rx="6" fill="#eaeef3" stroke="#8a95a3" stroke-width="1.3"/>
+  <text x="575" y="216" text-anchor="middle" class="svg-small" fill="#46505e">Virtual switch</text>
+  <line x1="575" y1="196" x2="575" y2="176" stroke="#8a95a3" stroke-width="1.3"/>
+  <rect x="480" y="262" width="86" height="46" rx="7" fill="#e8f0fe" stroke="#4a7fd4" stroke-width="1.4"/>
+  <text x="523" y="282" text-anchor="middle" class="svg-small" fill="#28508f">VM 3</text>
+  <text x="523" y="297" text-anchor="middle" class="svg-tiny" fill="#6b7682">vNIC</text>
+  <line x1="523" y1="262" x2="523" y2="226" stroke="#8a95a3" stroke-width="1.3"/>
+
+  <!-- cross-host path label -->
+  <text x="380" y="170" text-anchor="middle" class="svg-tiny" fill="#7b6fc4" font-weight="700">cross-host traffic</text>
+  <text x="380" y="184" text-anchor="middle" class="svg-tiny" fill="#7b6fc4">goes out the wire</text>
+</svg>
+<figcaption>The two networks. Same-host VM&#8596;VM traffic (VM 1&#8596;VM 2) is switched in software and never touches a cable; VM&#8596;VM across hosts must exit through the physical NIC (“uplink”) onto the physical switch. The seam between virtual and physical is the pNIC.</figcaption>
+</figure>
+
+<p><strong>Concrete example.</strong> Host A runs <code>VM-Web</code> and <code>VM-DB</code> on the same vSwitch. A query from Web to DB leaves Web’s vNIC, hits the vSwitch, is copied to DB’s port — all in RAM. The top-of-rack switch never sees a bit. Now live-migrate <code>VM-DB</code> to Host B: the same query must leave the vSwitch through the host’s physical NIC, cross a real cable, and come back down into Host B’s vSwitch. <em>Same two VMs, same application — but whether the traffic is visible depends entirely on where the VMs happen to live.</em> That is why this chapter insists you learn <strong>both</strong> networks.</p>
+
+<h3>What you should be able to do (the four objectives)</h3>
+<ol class="steps">
+  <li><strong>Understand how physical and virtual switches work.</strong> A physical switch is hardware that forwards Ethernet frames at Layer 2 by looking up destination MAC addresses; a virtual switch does the identical job in software inside the hypervisor. In the cloud a frame may be handled by either.</li>
+  <li><strong>Understand the network architecture for virtualized environments.</strong> How the physical pieces (NICs, cables, switches) and virtual pieces (vNICs, vSwitches) fit together — and how the host’s physical NIC bridges the two.</li>
+  <li><strong>Understand traffic flows between VMs.</strong> Same-host (stays in the vSwitch), different-host (out the uplink, across the physical switch, into the other host), and VM-to-external. This is later formalized as <em>east-west</em> vs <em>north-south</em> traffic.</li>
+  <li><strong>Understand VLAN concepts.</strong> How a single physical LAN is sliced into multiple isolated logical broadcast domains using 802.1Q tags, and the access-vs-trunk distinction.</li>
+</ol>
+
+<h3>The architecture has two halves: physical + virtual</h3>
+<p>Slide 4 frames the whole topic as one subject with two complementary layers:</p>
+<ul class="clean">
+  <li><strong>Physical network for virtualization</strong> — the tangible infrastructure: physical NICs, cables/fiber, access/aggregation/core switches and routers. Its job is to be a fast, reliable <em>transport</em> carrying virtual-network traffic <em>between hosts</em>.</li>
+  <li><strong>Virtual network for virtualization</strong> — the software layer inside each host: vNICs, vSwitches, optional virtual routers/firewalls created by the hypervisor. It connects <em>VMs</em> to each other and, through the physical NIC, out to the physical network.</li>
+</ul>
+<p>The two layers meet at the <span class="term">uplink</span> — the physical NIC is plugged into the vSwitch on the inside and the physical switch on the outside, so it is the single chokepoint where virtual hands off to physical. A clean mental model: <em>the virtual network is where VMs live; the physical network is the highway between the buildings that house them.</em></p>
+
+<h3>The central question — and why the cloud answer is different</h3>
+<p>Slide 5 poses the thesis question the rest of the lecture answers: <strong>“How do VMs communicate with each other?”</strong> The short answer it builds toward: VMs communicate through vNICs attached to virtual switches. Same vSwitch on the same host → the frame is switched in software and never leaves the server. Different hosts → the frame is pushed out the source host’s physical NIC, carried across the physical fabric, and delivered up into the destination host’s vSwitch and target VM.</p>
+
+<p>Slide 6 states the core contrast. In <strong>traditional IT</strong>, nearly all devices are physical with <em>predictable</em> traffic: to let hosts behind two different switches talk, you must physically cable the two switches together. Connectivity literally <em>is</em> a cable. In <strong>cloud computing</strong>, many devices are virtual entities inside servers, and they communicate <strong>not through a physical cable but through entries in a logical forwarding table</strong> — which poses new challenges for administrators.</p>
+
+<div class="callout">
+  <span class="lab">What is a “logical forwarding table”?</span>
+  <p>Every switch keeps a <strong>MAC address table</strong> (forwarding database) mapping <em>destination MAC &rarr; egress port</em>. On a physical switch a row points at a physical port: <code>aa:bb:cc:00:00:12 &rarr; Gi0/3</code>. Inside a <em>virtual</em> switch the same table exists, but the “port” is a software construct — a virtual port / vNIC: <code>aa:bb:cc:00:00:12 &rarr; vPort 4</code>. So the “connection” between two VMs is not a cable — it is a <strong>row in a software table</strong>. You change the topology by editing the table, not by moving a cable, which makes connectivity an instant, programmatic setting.</p>
+</div>
+
+<p><strong>Why this is harder for administrators:</strong> intra-host traffic is invisible to physical tools (no cable to check, no port LED); faults are diagnosed in hypervisor/vSwitch config rather than at the patch panel; VMs <em>live-migrate</em>, so the same MAC can be on a different host (and a different physical path) hour to hour; policy is split between the network team (physical) and the virtualization team (virtual); and east-west VM-to-VM traffic can bypass the perimeter firewall entirely.</p>
+
+<div class="tbl-wrap">
+<table>
+  <caption>Traditional IT networking vs. cloud / virtualized networking</caption>
+  <thead><tr><th>Dimension</th><th>Traditional IT network</th><th>Cloud / virtualized network</th></tr></thead>
+  <tbody>
+    <tr><td>Nature of devices</td><td>Physical boxes (switches, routers, NICs)</td><td>Many are virtual entities (vSwitch, vNIC, vRouter) inside servers</td></tr>
+    <tr><td>How two endpoints “connect”</td><td>A physical cable / optical fiber between ports</td><td>An <strong>entry in a logical forwarding table</strong> (software)</td></tr>
+    <tr><td>Where switching happens</td><td>Dedicated hardware ASIC</td><td>Host CPU / hypervisor (for same-host traffic)</td></tr>
+    <tr><td>Visibility</td><td>High — cables, LEDs, hardware MAC tables, SPAN</td><td>Intra-host traffic invisible to the physical fabric</td></tr>
+    <tr><td>Traffic pattern</td><td>Predictable, mostly static paths</td><td>Dynamic — VMs migrate, so paths change</td></tr>
+    <tr><td>Changing the topology</td><td>Run or move a physical cable</td><td>Edit a software config — instant, programmatic</td></tr>
+    <tr><td>Who manages it</td><td>Network team</td><td>Split: network team (physical) + virtualization team (virtual)</td></tr>
+    <tr><td>Security inspection</td><td>Perimeter firewall sees crossing traffic</td><td>East-west VM&#8596;VM may bypass physical firewalls</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="callout warn">
+  <span class="lab">Slide wording note</span>
+  <p>Slide 6’s exact phrase reads “…not directly through a network <em>table</em>.” Read against its own cable/fiber example, the intended contrast is clearly <strong>physical cable vs. software table entry</strong> — i.e., virtual devices are “wired together” by entries in a logical forwarding table, not by a cable. This guide treats it that way; the literal phrasing appears to be a small typo for “network <em>cable</em>.”</p>
+</div>
+
+<!-- ===================== SECTION 1 ===================== -->
+<h2 class="sec" id="s1"><span class="num">1</span>Network Virtualization</h2>
+<p class="sec-lead">Slides 7–15 &middot; Decoupling the logical network from the physical hardware underneath it.</p>
+
+<h3>What network virtualization is</h3>
+<p><span class="term">Network virtualization</span> is a method of combining the available resources in a network so that the <em>logical</em> (software-defined) view of the network is decoupled from the <em>physical</em> hardware beneath it. The slide names three things this “combining” can accomplish — the three shapes network virtualization takes:</p>
+<ul class="clean">
+  <li><strong>Consolidate multiple networks into one</strong> — present several separate physical networks as a single logical network (one-from-many).</li>
+  <li><strong>Divide one network into segments</strong> — slice a single physical network into multiple independent, isolated logical networks (many-from-one). <span class="pill bg">VLANs, later in this lecture, are the classic example.</span></li>
+  <li><strong>Create software networks between VMs</strong> — build entirely software-defined networks connecting VMs, with no dedicated physical wiring for that network at all.</li>
+</ul>
+<p>The core benefit, stated explicitly: IT teams can create <strong>multiple isolated virtual networks that share the same underlying physical infrastructure</strong>, and can <strong>add and scale them without changing the physical hardware</strong>. That is the whole economic argument — in a traditional network a new isolated network meant new switches, cabling, and routers; with network virtualization a new tenant network is a software configuration change on hardware that already exists. “Isolated” means each virtual network behaves as if physically separate: traffic, addressing, and security policy in one do not leak into another.</p>
+
+<h3>How it works — the network hypervisor and the abstraction layer</h3>
+<p>The mechanism is the <span class="term">network hypervisor</span>, which does two jobs.</p>
+<p><strong>Job 1 — create an abstraction layer.</strong> The hypervisor builds an <span class="term">abstraction layer</span> that hosts and supports the different virtual networks. An abstraction layer is a software indirection layer sitting between the <em>real</em> physical resources (NICs, switch ports, links, bandwidth) and the <em>apparent</em> network each virtual network sees. It presents upward a <strong>simplified representation of the nodes and links</strong> making up the virtual networks (a <em>node</em> = any addressable endpoint: a VM, vSwitch, or vRouter; a <em>link</em> = a connection between two nodes). Instead of reasoning about “physical port 14 on the top-of-rack switch in rack 3,” a tenant sees a clean picture: “my three VMs are connected to my switch.” This is the same idea as a server hypervisor presenting a clean virtual CPU/disk to a guest OS — applied to the network.</p>
+<p><strong>Job 2 — control resources.</strong> The hypervisor also <strong>controls the resources, bandwidth, and capacity for each logical network</strong>, so one tenant cannot starve another. And critically: while the virtual networks share the hypervisor platform, they <strong>remain independent and have their own security rules</strong>. Shared substrate, independent behavior, per-network policy — that is multi-tenancy done safely.</p>
+
+<h3>How traffic moves — encapsulation, virtual switches, virtual routers</h3>
+<p>Within a virtual network, a VM communicates with other VMs <em>and</em> with nodes on a separate virtual network using three things: <strong>encapsulated host protocols</strong>, <strong>virtual switches</strong>, and <strong>virtual routers</strong>. The slide’s key claim: the messages <strong>do not travel through the physical networking devices</strong>, which reduces latency and secures the communication.</p>
+<ul class="clean">
+  <li>A <span class="term">virtual switch (vSwitch)</span> does Layer-2 forwarding (by MAC address) entirely in software — the software equivalent of a physical Ethernet switch.</li>
+  <li>A <span class="term">virtual router (vRouter)</span> does Layer-3 forwarding (by IP address) in software — it routes <em>between</em> virtual networks/segments.</li>
+</ul>
+<div class="callout">
+  <span class="lab">Encapsulation / the overlay idea <span class="pill bg">background</span></span>
+  <p>“Encapsulated host protocols” means <strong>overlay networking</strong>. Encapsulation = taking the VM’s original packet (with the VM’s own MAC/IP) and <strong>wrapping it inside another packet</strong> — a sealed letter (the VM’s frame) inside a shipping envelope (the outer header). The <em>underlay</em> is the real physical network that carries bits between hosts; the <em>overlay</em> is the virtual network VMs <em>think</em> they live on, built on top by encapsulation. Real protocols that do this: VXLAN, NVGRE, GENEVE. (VXLAN’s 24-bit identifier allows ~16 million isolated networks — far beyond the ~4,094 of plain VLANs.)</p>
+  <p><strong>Precise reading:</strong> the “messages don’t touch physical devices” claim is strictly true for <em>same-host</em> VM-to-VM traffic (switched in memory). For <em>cross-host</em> traffic the encapsulated packet does ride the physical underlay, but the physical switches only ever see the <em>outer</em> envelope — so the tenant’s isolation and “clean private network” view still hold.</p>
+</div>
+
+<h3>The five components</h3>
+<div class="tbl-wrap">
+<table>
+  <caption>Standard component set of a network-virtualization system (Slide 10)</caption>
+  <thead><tr><th>#</th><th>Component</th><th>Role</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td><strong>Network hypervisor</strong></td><td>The core engine — creates the abstraction layer, hosts the virtual networks, partitions resources, bandwidth, capacity per logical network.</td></tr>
+    <tr><td>2</td><td><strong>Controller software</strong></td><td>The control plane / “brain” — programs and orchestrates the virtual networks, pushes forwarding rules and policy, keeps a global view. (The SDN-controller idea.)</td></tr>
+    <tr><td>3</td><td><strong>Host protocols</strong></td><td>Protocols on the hosts that carry virtual-network traffic, including the <em>encapsulation</em> protocols that wrap VM traffic for transport.</td></tr>
+    <tr><td>4</td><td><strong>Virtual switching &amp; routing</strong></td><td>The data plane — vSwitches (L2) and vRouters (L3) that actually forward packets.</td></tr>
+    <tr><td>5</td><td><strong>Management tools</strong></td><td>Provision, configure, monitor, and troubleshoot the virtual networks.</td></tr>
+  </tbody>
+</table>
+</div>
+<p style="font-size:.9rem;color:var(--muted)"><em>Framing: components 2 &amp; 5 are the control/management plane (decide &amp; administer); 3 &amp; 4 are the data plane (move packets); 1 is the substrate that hosts it all.</em></p>
+
+<h3>Two types: internal vs. external</h3>
+<p>Virtual networks traditionally exist in <strong>two forms, defined by their location relative to the server</strong>:</p>
+<ul class="clean">
+  <li><strong>Internal = inside one server</strong> — an emulated network in software on a single host, letting that host’s VMs exchange data <em>without</em> an external network. It consists of virtual switches, provides connectivity into the hypervisor kernel, and resides entirely inside the physical server.</li>
+  <li><strong>External = outside / across servers</strong> — uses physical switches, adapters, and networks to combine one or more physical networks into virtual units; multiple physical networks are aggregated into one software-based administrative entity. Common in data centers and large corporate networks; its components are tangible (adapters, switches, bridges, repeaters, routers, hubs). It connects real hypervisor-running servers, plus physical servers, storage, and consumers.</li>
+</ul>
+
+<figure>
+<svg viewBox="0 0 720 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Internal versus external virtual network stacks">
+  <defs>
+    <marker id="vah" markerWidth="8" markerHeight="8" refX="4" refY="7" orient="auto"><path d="M0,0 L8,0 L4,8 z" fill="#8a95a3"/></marker>
+    <marker id="vah2" markerWidth="8" markerHeight="8" refX="4" refY="1" orient="auto"><path d="M0,8 L8,8 L4,0 z" fill="#8a95a3"/></marker>
+  </defs>
+  <!-- titles -->
+  <text x="180" y="26" text-anchor="middle" class="svg-label" fill="#1f2733">Virtual — internal</text>
+  <text x="540" y="26" text-anchor="middle" class="svg-label" fill="#1f2733">Virtual — external</text>
+
+  <!-- ===== LEFT (internal) ===== -->
+  <!-- VMs -->
+  <g>
+    <rect x="70" y="44" width="62" height="34" rx="6" fill="#e8f0fe" stroke="#4a7fd4"/><text x="101" y="65" text-anchor="middle" class="svg-tiny" fill="#28508f">VM 1</text>
+    <rect x="149" y="44" width="62" height="34" rx="6" fill="#e8f0fe" stroke="#4a7fd4"/><text x="180" y="65" text-anchor="middle" class="svg-tiny" fill="#28508f">VM 2</text>
+    <rect x="228" y="44" width="62" height="34" rx="6" fill="#e8f0fe" stroke="#4a7fd4"/><text x="259" y="65" text-anchor="middle" class="svg-tiny" fill="#28508f">VM 3</text>
+  </g>
+  <!-- vNICs -->
+  <rect x="70" y="98" width="62" height="26" rx="5" fill="#eef2f7" stroke="#9aa6b4"/><text x="101" y="115" text-anchor="middle" class="svg-tiny" fill="#46505e">vNIC</text>
+  <rect x="149" y="98" width="62" height="26" rx="5" fill="#eef2f7" stroke="#9aa6b4"/><text x="180" y="115" text-anchor="middle" class="svg-tiny" fill="#46505e">vNIC</text>
+  <rect x="228" y="98" width="62" height="26" rx="5" fill="#eef2f7" stroke="#9aa6b4"/><text x="259" y="115" text-anchor="middle" class="svg-tiny" fill="#46505e">vNIC</text>
+  <line x1="101" y1="78" x2="101" y2="98" stroke="#8a95a3" marker-end="url(#vah)"/><line x1="101" y1="98" x2="101" y2="80" stroke="#8a95a3" marker-end="url(#vah2)"/>
+  <line x1="180" y1="78" x2="180" y2="98" stroke="#8a95a3" marker-end="url(#vah)"/>
+  <line x1="259" y1="78" x2="259" y2="98" stroke="#8a95a3" marker-end="url(#vah)"/>
+  <!-- vSwitch -->
+  <rect x="70" y="146" width="220" height="30" rx="6" fill="#eaeef3" stroke="#8a95a3"/><text x="180" y="166" text-anchor="middle" class="svg-small" fill="#46505e">Virtual switch</text>
+  <line x1="101" y1="124" x2="101" y2="146" stroke="#8a95a3"/><line x1="180" y1="124" x2="180" y2="146" stroke="#8a95a3"/><line x1="259" y1="124" x2="259" y2="146" stroke="#8a95a3"/>
+  <!-- hypervisor -->
+  <rect x="70" y="198" width="220" height="32" rx="6" fill="#d3dae3" stroke="#8a95a3"/><text x="180" y="219" text-anchor="middle" class="svg-small" fill="#37414e" letter-spacing="1">HYPERVISOR</text>
+  <line x1="180" y1="176" x2="180" y2="198" stroke="#8a95a3"/>
+  <!-- stop marker -->
+  <text x="180" y="258" text-anchor="middle" class="svg-tiny" fill="#3aa76d" font-weight="700">&#9632; stays inside the host</text>
+  <text x="180" y="274" text-anchor="middle" class="svg-tiny" fill="#6b7682">(local VMs only — no external network)</text>
+
+  <!-- ===== RIGHT (external) ===== -->
+  <g>
+    <rect x="430" y="44" width="62" height="34" rx="6" fill="#e8f0fe" stroke="#4a7fd4"/><text x="461" y="65" text-anchor="middle" class="svg-tiny" fill="#28508f">VM 1</text>
+    <rect x="509" y="44" width="62" height="34" rx="6" fill="#e8f0fe" stroke="#4a7fd4"/><text x="540" y="65" text-anchor="middle" class="svg-tiny" fill="#28508f">VM 2</text>
+    <rect x="588" y="44" width="62" height="34" rx="6" fill="#e8f0fe" stroke="#4a7fd4"/><text x="619" y="65" text-anchor="middle" class="svg-tiny" fill="#28508f">VM 3</text>
+  </g>
+  <rect x="430" y="98" width="62" height="26" rx="5" fill="#eef2f7" stroke="#9aa6b4"/><text x="461" y="115" text-anchor="middle" class="svg-tiny" fill="#46505e">vNIC</text>
+  <rect x="509" y="98" width="62" height="26" rx="5" fill="#eef2f7" stroke="#9aa6b4"/><text x="540" y="115" text-anchor="middle" class="svg-tiny" fill="#46505e">vNIC</text>
+  <rect x="588" y="98" width="62" height="26" rx="5" fill="#eef2f7" stroke="#9aa6b4"/><text x="619" y="115" text-anchor="middle" class="svg-tiny" fill="#46505e">vNIC</text>
+  <line x1="461" y1="78" x2="461" y2="98" stroke="#8a95a3"/><line x1="540" y1="78" x2="540" y2="98" stroke="#8a95a3"/><line x1="619" y1="78" x2="619" y2="98" stroke="#8a95a3"/>
+  <rect x="430" y="146" width="220" height="30" rx="6" fill="#eaeef3" stroke="#8a95a3"/><text x="540" y="166" text-anchor="middle" class="svg-small" fill="#46505e">Virtual switch</text>
+  <line x1="461" y1="124" x2="461" y2="146" stroke="#8a95a3"/><line x1="540" y1="124" x2="540" y2="146" stroke="#8a95a3"/><line x1="619" y1="124" x2="619" y2="146" stroke="#8a95a3"/>
+  <rect x="430" y="198" width="220" height="32" rx="6" fill="#d3dae3" stroke="#8a95a3"/><text x="540" y="219" text-anchor="middle" class="svg-small" fill="#37414e" letter-spacing="1">HYPERVISOR</text>
+  <line x1="540" y1="176" x2="540" y2="198" stroke="#8a95a3"/>
+  <!-- physical switch (the difference) -->
+  <rect x="430" y="252" width="220" height="32" rx="6" fill="#ece9fb" stroke="#7b6fc4" stroke-width="1.6"/><text x="540" y="273" text-anchor="middle" class="svg-small" fill="#43388f">Physical switch</text>
+  <line x1="540" y1="230" x2="540" y2="252" stroke="#7b6fc4" stroke-width="1.4"/>
+  <text x="540" y="306" text-anchor="middle" class="svg-tiny" fill="#7b6fc4" font-weight="700">&#8595; reaches the rest of the network</text>
+</svg>
+<figcaption>The single visual difference carries the whole meaning: the external stack extends past the hypervisor to a <strong>physical switch</strong> (so VMs reach the wider network); the internal stack stops at the hypervisor (local VMs only).</figcaption>
+</figure>
+
+<div class="tbl-wrap">
+<table>
+  <caption>External vs. internal network virtualization</caption>
+  <thead><tr><th>Dimension</th><th>External virtualization</th><th>Internal virtualization</th></tr></thead>
+  <tbody>
+    <tr><td>Location (vs. server)</td><td>Outside / across servers — spans the physical network</td><td>Inside a single physical server</td></tr>
+    <tr><td>What it combines / creates</td><td>Aggregates one or more <em>physical</em> networks into one software-based administrative entity</td><td>Creates an <em>emulated</em> software network within one host</td></tr>
+    <tr><td>Components</td><td>Tangible: network adapters, switches, bridges, repeaters, routers, hubs</td><td>Virtual switches (software); connectivity into the hypervisor kernel</td></tr>
+    <tr><td>Typical use</td><td>Data centers and large corporate networks</td><td>VM-to-VM exchange on one host, no external network</td></tr>
+    <tr><td>Connectivity provided</td><td>Between hypervisor-running servers, and between physical servers, storage, and consumers</td><td>Between VMs local to that one hypervisor</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>Functions of network virtualization</h3>
+<ul class="clean">
+  <li><strong>Functional grouping of nodes</strong> — group endpoints logically by function/policy (“all web-tier VMs,” “all DB VMs”) regardless of where they physically sit. Membership is logical, not cable-determined.</li>
+  <li><strong>Sharing network resources</strong> — multiple virtual networks draw from the same shared pool of physical bandwidth/capacity, partitioned by the hypervisor.</li>
+  <li><strong>Communication <em>within</em> a virtual network</strong> — nodes in the same virtual network can reach each other (the vSwitch / Layer-2 job).</li>
+  <li><strong>Enforcing routing <em>between</em> virtual networks</strong> — by default virtual networks are isolated, so crossing from one to another must be <em>routed</em> (the vRouter / Layer-3 job). “Enforces” matters: crossing the boundary is a controlled, policy-governed decision — also where security/segmentation is applied.</li>
+</ul>
+
+<!-- ===================== SECTION 2 ===================== -->
+<h2 class="sec" id="s2"><span class="num">2</span>Basic Network Concepts</h2>
+<p class="sec-lead">Slides 16–22 &middot; The Layer-2/Layer-3 primitives every cloud network is built from.</p>
+
+<p>Slide 16 is a roadmap — a four-quadrant figure previewing the building blocks: <strong>Broadcast &amp; Unicast</strong>, <strong>Routing</strong>, <strong>Default gateway</strong>, and <strong>VLAN</strong>. Notice the slide draws Routing and Default gateway with almost identical “one source &rarr; device &rarr; many segments” pictures — a hint that, in practice, the two are intertwined (more on that under Router). We cover the first three here; VLAN gets its own section.</p>
+
+<h3>Broadcast vs. unicast</h3>
+<p>These are the two types of network traffic, distinguished by <em>how many recipients</em> a transmission targets.</p>
+<p><strong>Broadcast — “one speaks, all others listen.”</strong> When two devices want to communicate <em>for the first time</em>, the initiator <strong>broadcasts</strong> packets to identify the receiver — it does not yet know who/where the target is. These packets are <strong>flooded across the entire broadcast domain</strong>, so <em>every</em> device receives a copy and checks the content: if a device recognizes itself as the target it replies with a <strong>unicast</strong> message; otherwise it <strong>discards</strong> the packet.</p>
+
+<figure>
+<svg viewBox="0 0 720 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Broadcast versus unicast">
+  <defs>
+    <marker id="ua" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#2563c9"/></marker>
+  </defs>
+  <!-- Broadcast -->
+  <text x="180" y="26" text-anchor="middle" class="svg-label" fill="#1f2733">Broadcast</text>
+  <text x="180" y="42" text-anchor="middle" class="svg-tiny" fill="#6b7682">one speaks &rarr; all listen (discovery)</text>
+  <!-- source -->
+  <rect x="150" y="108" width="60" height="40" rx="7" fill="#e8f0fe" stroke="#4a7fd4" stroke-width="1.5"/><text x="180" y="133" text-anchor="middle" class="svg-tiny" fill="#28508f">source</text>
+  <!-- waves -->
+  <path d="M150,128 a40,40 0 0 0 -34,-22" fill="none" stroke="#0f9aab" stroke-width="2"/>
+  <path d="M150,128 a58,58 0 0 0 -50,-32" fill="none" stroke="#0f9aab" stroke-width="1.5" opacity=".6"/>
+  <path d="M210,128 a40,40 0 0 1 34,-22" fill="none" stroke="#0f9aab" stroke-width="2"/>
+  <path d="M210,128 a58,58 0 0 1 50,-32" fill="none" stroke="#0f9aab" stroke-width="1.5" opacity=".6"/>
+  <!-- listeners -->
+  <rect x="60" y="70" width="54" height="34" rx="6" fill="#f1f4f8" stroke="#9aa6b4"/><text x="87" y="91" text-anchor="middle" class="svg-tiny" fill="#46505e">host</text>
+  <rect x="246" y="70" width="54" height="34" rx="6" fill="#f1f4f8" stroke="#9aa6b4"/><text x="273" y="91" text-anchor="middle" class="svg-tiny" fill="#46505e">host</text>
+  <rect x="60" y="168" width="54" height="34" rx="6" fill="#f1f4f8" stroke="#9aa6b4"/><text x="87" y="189" text-anchor="middle" class="svg-tiny" fill="#46505e">host</text>
+  <rect x="246" y="168" width="54" height="34" rx="6" fill="#f1f4f8" stroke="#9aa6b4"/><text x="273" y="189" text-anchor="middle" class="svg-tiny" fill="#46505e">host</text>
+  <line x1="150" y1="138" x2="114" y2="180" stroke="#0f9aab" stroke-width="1.6"/>
+  <line x1="210" y1="138" x2="246" y2="180" stroke="#0f9aab" stroke-width="1.6"/>
+  <text x="180" y="226" text-anchor="middle" class="svg-tiny" fill="#6b7682">non-targets receive &amp; discard; target replies unicast</text>
+
+  <!-- divider -->
+  <line x1="360" y1="50" x2="360" y2="210" stroke="#e2e6ec" stroke-width="1.5"/>
+
+  <!-- Unicast -->
+  <text x="540" y="26" text-anchor="middle" class="svg-label" fill="#1f2733">Unicast</text>
+  <text x="540" y="42" text-anchor="middle" class="svg-tiny" fill="#6b7682">one speaks &rarr; one listens (normal data)</text>
+  <rect x="420" y="108" width="80" height="44" rx="7" fill="#e8f0fe" stroke="#4a7fd4" stroke-width="1.5"/><text x="460" y="135" text-anchor="middle" class="svg-tiny" fill="#28508f">device A</text>
+  <rect x="580" y="108" width="80" height="44" rx="7" fill="#e8f0fe" stroke="#4a7fd4" stroke-width="1.5"/><text x="620" y="135" text-anchor="middle" class="svg-tiny" fill="#28508f">device B</text>
+  <line x1="502" y1="122" x2="578" y2="122" stroke="#2563c9" stroke-width="2" marker-end="url(#ua)"/>
+  <line x1="578" y1="140" x2="502" y2="140" stroke="#2563c9" stroke-width="2" marker-end="url(#ua)"/>
+  <text x="540" y="180" text-anchor="middle" class="svg-tiny" fill="#6b7682">full duplex = both directions at once</text>
+</svg>
+<figcaption>Broadcast floods every device in the domain to <em>discover</em> a receiver (the ARP pattern); unicast is the one-to-one conversation that follows once the target is known.</figcaption>
+</figure>
+
+<div class="callout">
+  <span class="lab">This is the ARP pattern <span class="pill bg">background</span></span>
+  <p>ARP (Address Resolution Protocol) is the textbook case. Host A knows host B’s <em>IP</em> but needs B’s <em>MAC</em> to frame a packet. A broadcasts to <code>FF:FF:FF:FF:FF:FF</code> — “Who has 192.168.1.10? Tell me your MAC.” Every device in the broadcast domain inspects it; only B replies (unicast) with its MAC; everyone else drops it. After this one exchange, A and B talk unicast. A <strong>broadcast domain</strong> is the set of devices that all receive a given broadcast: a switch <em>floods</em> broadcasts (extends the domain); a router does <em>not</em> forward them (bounds the domain); a VLAN also bounds one. Big flat broadcast domains waste bandwidth — a key motivation for VLANs.</p>
+</div>
+
+<p><strong>Unicast — “one speaks, one listens.”</strong> One-to-one communication between two devices. After the target is known (often via a prior broadcast/ARP), nearly all useful work is unicast: sending email, visiting a web page, playing an online game — each is a connection to a <em>specific</em> server.</p>
+
+<h4>Duplex — how the two parties take turns</h4>
+<ul class="clean">
+  <li><strong>Half duplex</strong> — one side sends while the other receives; one direction at a time. Like a walkie-talkie. (Shared-media Ethernet over a hub, which needs CSMA/CD collision detection precisely because two stations can’t transmit at once.)</li>
+  <li><strong>Full duplex</strong> — both devices send and receive simultaneously; two independent directions at once. Like a phone call. (Modern switched Ethernet on a dedicated host–port link, which is why collisions disappear.)</li>
+</ul>
+<p style="font-size:.9rem;color:var(--muted)"><em>Precision note: duplex is strictly a property of the link / physical layer, not of unicast itself. The slide pairs them as a teaching device — a unicast conversation is the natural place to ask “can both sides talk at once?”</em></p>
+
+<div class="tbl-wrap">
+<table>
+  <caption>Broadcast vs. unicast at a glance</caption>
+  <thead><tr><th>Dimension</th><th>Broadcast</th><th>Unicast</th></tr></thead>
+  <tbody>
+    <tr><td>Slogan</td><td>“One speaks, all listen”</td><td>“One speaks, one listens”</td></tr>
+    <tr><td>Recipients</td><td><strong>Every</strong> device in the broadcast domain</td><td><strong>Exactly one</strong> target</td></tr>
+    <tr><td>Destination address</td><td>Broadcast — L2 <code>FF:FF:FF:FF:FF:FF</code>, L3 <code>255.255.255.255</code></td><td>The specific target’s MAC / IP</td></tr>
+    <tr><td>Purpose</td><td>First-contact <em>discovery</em> (ARP-style)</td><td>Normal data transfer once target is known</td></tr>
+    <tr><td>Receiver behavior</td><td>All receive; non-targets discard; target replies unicast</td><td>Only the target processes it</td></tr>
+    <tr><td>Scope</td><td>Confined to one broadcast domain / VLAN</td><td>End-to-end; can cross networks via routing</td></tr>
+    <tr><td>Efficiency</td><td>Wasteful — interrupts everyone</td><td>Efficient — point-to-point</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>Default gateway</h3>
+<p>A <span class="term">default gateway</span> is a network entity, also called a <strong>protocol converter</strong>. It connects the computers of one network to another and <strong>defines the boundaries of the network</strong>. If two networks using different protocols want to interconnect, <em>both</em> need gateways that provide a “point of presence and entry,” so computers on either side can communicate. In short, gateways join different systems.</p>
+<div class="callout">
+  <span class="lab">The everyday “exit door” role <span class="pill bg">background</span></span>
+  <p>Every host is configured with a default gateway (e.g. <code>192.168.1.1</code>). The host’s rule: if a packet’s destination is <em>on my local subnet</em>, deliver it directly; if it’s <em>anywhere else</em>, hand it to the default gateway — the exit door to all other networks. “Default” literally means “where I send anything I don’t otherwise know how to reach.”</p>
+  <p><strong>Two senses of “gateway.”</strong> The slide leans on the <em>strict</em> meaning — a device that <em>translates</em> between dissimilar protocols (e.g. a VoIP-to-PSTN voice gateway). The everyday “default gateway” a PC uses is the <em>looser</em> sense: simply the next-hop router for off-subnet traffic, usually doing no protocol translation at all. Keep both in mind — the slide’s translator-flavored definition sets up its (somewhat non-standard) gateway-vs-router contrast next.</p>
+</div>
+
+<h3>Router and routing</h3>
+<p>A <span class="term">router</span> is a switching device that receives, analyzes, and forwards data packets to connected computers. The slide stresses that routers and gateways “are very different in their working principle” and lays out a two-stage pipeline:</p>
+<ol class="steps">
+  <li><strong>The gateway (channel) acts first.</strong> Before reaching the router, packets hit the gateway channel; it checks the header at once, checks for errors in the destination IP, and — according to the destination network’s needs — performs <strong>data conversion</strong> and <strong>protocol conversion</strong> (“the most critical step”).</li>
+  <li><strong>The router forwards intelligently.</strong> The processed packet is handed to the router, which <strong>extracts the destination address</strong>, <strong>determines the network number</strong>, and <strong>looks up the routing table</strong> for the entry matching the destination network. The routing table yields the <em>next hop</em>, destination, output interface, and other parameters; the packet is sent along the best route.</li>
+</ol>
+<div class="callout">
+  <span class="lab">How a routing-table lookup works <span class="pill bg">background</span></span>
+  <p>A <strong>routing table</strong> is a list of entries: <em>(destination network/prefix, next-hop IP, output interface, metric)</em>. Several entries can match a destination, so the router picks the <strong>most specific</strong> — <em>longest-prefix match</em>: <code>10.1.2.0/24</code> beats <code>10.0.0.0/8</code> beats the <strong>default route</strong> <code>0.0.0.0/0</code> (which matches everything). That default route is the routing-table embodiment of “default gateway.” The chosen entry gives the <em>next hop</em> (which neighbor to send to) and the <em>output interface</em> (which port). The router rewrites the L2 frame for that next hop; the destination IP stays the same end-to-end.</p>
+</div>
+
+<div class="tbl-wrap">
+<table>
+  <caption>Gateway vs. router — working principle, as framed by the slides</caption>
+  <thead><tr><th>Aspect</th><th>Gateway (stage 1)</th><th>Router (stage 2)</th></tr></thead>
+  <tbody>
+    <tr><td>Order in the path</td><td><strong>First</strong> — packet hits the gateway channel</td><td><strong>Second</strong> — receives the processed packet</td></tr>
+    <tr><td>Primary job</td><td>Data + protocol conversion (“most critical step”)</td><td>Path selection &amp; forwarding</td></tr>
+    <tr><td>What it checks</td><td>Header; destination IP / packet for errors</td><td>Destination address; network number</td></tr>
+    <tr><td>Key data structure</td><td>Protocol/translation logic</td><td><strong>Routing table</strong></td></tr>
+    <tr><td>Output</td><td>A converted, checked packet handed onward</td><td>Packet emitted via best next hop / output interface</td></tr>
+    <tr><td>Conceptual role</td><td>Defines the boundary / entry point</td><td>Determines the route between networks</td></tr>
+  </tbody>
+</table>
+</div>
+<div class="callout warn">
+  <span class="lab">Slide framing vs. standard practice</span>
+  <p>The slide presents gateway and router as <em>two distinct, sequential devices</em> — a translator that preprocesses, then a separate router that does the lookup. In mainstream networking this separation is simplified. Normally a <strong>router</strong> is the Layer-3 device that selects paths via its routing table, and the <strong>“default gateway” is not a separate box — it’s an interface on that same router</strong> (the next-hop a host uses for off-subnet traffic). True protocol-converting gateways are a specialized exception, because both sides usually already speak IP. Use the slide’s pipeline for the exam, but know that in real deployments <em>“the default gateway is the router”</em> in the vast majority of cases.</p>
+</div>
+
+<h3>Router in a virtualized environment</h3>
+<p>Slide 22 shows a <strong>virtual router</strong> connecting several VMs upward to the Internet. The teaching point: in a virtualized host the “router” is not a physical box — it is a <strong>software router running inside the host/hypervisor</strong>. Despite being software it plays the exact same role: it sits between the VMs’ internal virtual network and the outside world, maintains a routing table, and forwards each VM’s outbound packets toward the Internet (and return traffic back to the right VM). The VMs use this virtual router as their default gateway.</p>
+
+<figure>
+<svg viewBox="0 0 620 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A virtual router connecting VMs to the Internet">
+  <defs>
+    <marker id="ra" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#0f9aab"/></marker>
+  </defs>
+  <!-- internet cloud -->
+  <path d="M250,46 q-14,-26 16,-30 q10,-22 40,-14 q22,-20 46,2 q30,-6 26,26 q22,10 4,32 q4,22 -28,18 l-100,0 q-30,4 -34,-20 q-22,-12 -16,-22 z" fill="#e9f8ef" stroke="#3aa76d" stroke-width="1.6"/>
+  <text x="312" y="38" text-anchor="middle" class="svg-label" fill="#1f7a4d">Internet</text>
+  <!-- router -->
+  <ellipse cx="310" cy="140" rx="44" ry="20" fill="#ece9fb" stroke="#7b6fc4" stroke-width="1.6"/>
+  <path d="M292,140 h36 M310,130 v20 M298,134 l24,12 M322,134 l-24,12" stroke="#7b6fc4" stroke-width="1.4" fill="none"/>
+  <text x="310" y="178" text-anchor="middle" class="svg-small" fill="#43388f">virtual router</text>
+  <line x1="310" y1="120" x2="310" y2="70" stroke="#0f9aab" stroke-width="2.2" marker-end="url(#ra)"/>
+  <!-- VMs -->
+  <g fill="#e8f0fe" stroke="#4a7fd4" stroke-width="1.3">
+    <rect x="40" y="244" width="70" height="40" rx="7"/><rect x="135" y="244" width="70" height="40" rx="7"/>
+    <rect x="230" y="244" width="70" height="40" rx="7"/><rect x="325" y="244" width="70" height="40" rx="7"/>
+    <rect x="420" y="244" width="70" height="40" rx="7"/><rect x="515" y="244" width="70" height="40" rx="7"/>
+  </g>
+  <g fill="#28508f">
+    <text x="75" y="268" text-anchor="middle" class="svg-tiny">VM</text><text x="170" y="268" text-anchor="middle" class="svg-tiny">VM</text>
+    <text x="265" y="268" text-anchor="middle" class="svg-tiny">VM</text><text x="360" y="268" text-anchor="middle" class="svg-tiny">VM</text>
+    <text x="455" y="268" text-anchor="middle" class="svg-tiny">VM</text><text x="550" y="268" text-anchor="middle" class="svg-tiny">VM</text>
+  </g>
+  <g stroke="#0f9aab" stroke-width="1.8" fill="none">
+    <line x1="75" y1="244" x2="285" y2="156" marker-end="url(#ra)"/>
+    <line x1="170" y1="244" x2="292" y2="158" marker-end="url(#ra)"/>
+    <line x1="265" y1="244" x2="300" y2="160" marker-end="url(#ra)"/>
+    <line x1="360" y1="244" x2="320" y2="160" marker-end="url(#ra)"/>
+    <line x1="455" y1="244" x2="328" y2="158" marker-end="url(#ra)"/>
+    <line x1="550" y1="244" x2="335" y2="156" marker-end="url(#ra)"/>
+  </g>
+</svg>
+<figcaption>Six VMs all use one virtual router as their gateway; the router aggregates them and connects upward to the Internet. This previews north-south (through the router) vs. east-west (VM&#8596;VM, never reaching the router) traffic.</figcaption>
+</figure>
+
+<!-- ===================== SECTION 3 ===================== -->
+<h2 class="sec" id="s3"><span class="num">3</span>Virtual LANs (VLANs)</h2>
+<p class="sec-lead">Slides 23–29 &middot; Slicing one physical LAN into many isolated logical broadcast domains. Heavily tested — read carefully.</p>
+
+<h3>What a VLAN is, and why it matters</h3>
+<p>A <span class="term">Virtual Local Area Network (VLAN)</span> is the most common way to subdivide a single physical LAN into several separate <strong>logical broadcast domains</strong>. Physically you still have one switch and one set of cables, but logically the switch is carved into independent <strong>groups of ports isolated from one another</strong>, each forming its own network segment. Two rules define the behavior:</p>
+<ul class="clean">
+  <li><strong>Within the same VLAN</strong>, devices communicate directly using their <strong>MAC addresses</strong> (ordinary Layer-2 switching — no router needed).</li>
+  <li><strong>Across different VLANs</strong>, devices <em>cannot</em> talk at Layer 2 — a frame is never switched from one VLAN to another. To cross VLANs you must go up to Layer 3 and <em>route</em> by IP through a router or Layer-3 switch (called inter-VLAN routing). Consequently, <strong>broadcasts propagate only within a VLAN, never across</strong> VLANs.</li>
+</ul>
+<p><strong>Why isolating broadcast domains matters.</strong> A normal switch floods every broadcast out of all ports, so a flat LAN is one big broadcast domain. Broadcasts are frequent and unavoidable (ARP, DHCP, discovery). As hosts multiply, every NIC must receive and process <em>every</em> broadcast — wasting bandwidth and CPU — and a misbehaving host can flood the whole LAN (a <em>broadcast storm</em>). Splitting into VLANs confines each broadcast to its own VLAN, so one physical switch behaves like several smaller independent switches, with no extra hardware. (Here, <strong>MAC address</strong> = the unique identifier assigned to a VM’s NIC; in a virtual environment the NIC is a vNIC, but it still has a unique MAC that switches use to forward frames inside a VLAN.)</p>
+
+<h3>The 802.1Q tag — how a switch marks a frame’s VLAN</h3>
+<p>A switch needs to record, <em>inside the frame itself</em>, which VLAN a frame belongs to — otherwise a neighboring switch would have no idea. The IEEE <span class="term">802.1Q</span> standard inserts a <strong>4-byte (32-bit) tag</strong> into the Ethernet frame, immediately after the Source address, that uniquely identifies the VLAN.</p>
+
+<figure>
+<svg viewBox="0 0 740 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="802.1Q frame format: ordinary versus VLAN-tagged frame and the tag subfields">
+  <!-- ordinary frame -->
+  <text x="20" y="24" class="svg-small" fill="#46505e" font-weight="700">Ordinary Ethernet frame</text>
+  <g class="svg-tiny">
+    <!-- widths proportional-ish: dest6 src6 lt2 data(big) fcs4 -->
+    <rect x="20" y="34" width="110" height="40" fill="#f1f4f8" stroke="#8a95a3"/><text x="75" y="58" text-anchor="middle" fill="#1f2733">Destination</text><text x="75" y="30" text-anchor="middle" fill="#6b7682">6 bytes</text>
+    <rect x="130" y="34" width="110" height="40" fill="#f1f4f8" stroke="#8a95a3"/><text x="185" y="58" text-anchor="middle" fill="#1f2733">Source</text><text x="185" y="30" text-anchor="middle" fill="#6b7682">6 bytes</text>
+    <rect x="240" y="34" width="80" height="40" fill="#f1f4f8" stroke="#8a95a3"/><text x="280" y="54" text-anchor="middle" fill="#1f2733">Length/</text><text x="280" y="65" text-anchor="middle" fill="#1f2733">Type</text><text x="280" y="30" text-anchor="middle" fill="#6b7682">2 bytes</text>
+    <rect x="320" y="34" width="270" height="40" fill="#f1f4f8" stroke="#8a95a3"/><text x="455" y="58" text-anchor="middle" fill="#1f2733">Data</text><text x="455" y="30" text-anchor="middle" fill="#6b7682">46&ndash;1500 bytes</text>
+    <rect x="590" y="34" width="90" height="40" fill="#f1f4f8" stroke="#8a95a3"/><text x="635" y="58" text-anchor="middle" fill="#1f2733">FCS</text><text x="635" y="30" text-anchor="middle" fill="#6b7682">4 bytes</text>
+  </g>
+
+  <!-- tagged frame -->
+  <text x="20" y="124" class="svg-small" fill="#46505e" font-weight="700">VLAN-tagged frame (802.1Q)</text>
+  <g class="svg-tiny">
+    <rect x="20" y="134" width="100" height="40" fill="#f1f4f8" stroke="#8a95a3"/><text x="70" y="158" text-anchor="middle" fill="#1f2733">Destination</text><text x="70" y="130" text-anchor="middle" fill="#6b7682">6 bytes</text>
+    <rect x="120" y="134" width="100" height="40" fill="#f1f4f8" stroke="#8a95a3"/><text x="170" y="158" text-anchor="middle" fill="#1f2733">Source</text><text x="170" y="130" text-anchor="middle" fill="#6b7682">6 bytes</text>
+    <rect x="220" y="134" width="78" height="40" fill="#eaf1fc" stroke="#2563c9" stroke-width="1.8"/><text x="259" y="153" text-anchor="middle" fill="#1d4ea8" font-weight="700">802.1Q</text><text x="259" y="165" text-anchor="middle" fill="#1d4ea8" font-weight="700">Tag</text><text x="259" y="130" text-anchor="middle" fill="#2563c9">4 bytes</text>
+    <rect x="298" y="134" width="74" height="40" fill="#f1f4f8" stroke="#8a95a3"/><text x="335" y="153" text-anchor="middle" fill="#1f2733">Length/</text><text x="335" y="165" text-anchor="middle" fill="#1f2733">Type</text><text x="335" y="130" text-anchor="middle" fill="#6b7682">2 bytes</text>
+    <rect x="372" y="134" width="218" height="40" fill="#f1f4f8" stroke="#8a95a3"/><text x="481" y="158" text-anchor="middle" fill="#1f2733">Data</text><text x="481" y="130" text-anchor="middle" fill="#6b7682">46&ndash;1500 bytes</text>
+    <rect x="590" y="134" width="90" height="40" fill="#f1f4f8" stroke="#8a95a3"/><text x="635" y="158" text-anchor="middle" fill="#1f2733">FCS</text><text x="635" y="130" text-anchor="middle" fill="#6b7682">4 bytes</text>
+  </g>
+
+  <!-- zoom lines -->
+  <line x1="220" y1="174" x2="150" y2="226" stroke="#2563c9" stroke-width="1.2" stroke-dasharray="3 2"/>
+  <line x1="298" y1="174" x2="620" y2="226" stroke="#2563c9" stroke-width="1.2" stroke-dasharray="3 2"/>
+
+  <!-- tag breakdown -->
+  <text x="20" y="244" class="svg-small" fill="#46505e" font-weight="700">Inside the 4-byte tag</text>
+  <g class="svg-tiny">
+    <rect x="150" y="252" width="180" height="44" fill="#eaf1fc" stroke="#2563c9"/><text x="240" y="278" text-anchor="middle" fill="#1d4ea8" font-weight="700">TPID</text><text x="240" y="248" text-anchor="middle" fill="#2563c9">2 bytes (16 b)</text>
+    <rect x="330" y="252" width="90" height="44" fill="#eaf1fc" stroke="#2563c9"/><text x="375" y="278" text-anchor="middle" fill="#1d4ea8" font-weight="700">PRI</text><text x="375" y="248" text-anchor="middle" fill="#2563c9">3 bits</text>
+    <rect x="420" y="252" width="80" height="44" fill="#eaf1fc" stroke="#2563c9"/><text x="460" y="278" text-anchor="middle" fill="#1d4ea8" font-weight="700">CFI</text><text x="460" y="248" text-anchor="middle" fill="#2563c9">1 bit</text>
+    <rect x="500" y="252" width="120" height="44" fill="#dbe9fb" stroke="#2563c9" stroke-width="1.8"/><text x="560" y="278" text-anchor="middle" fill="#1d4ea8" font-weight="700">VID</text><text x="560" y="248" text-anchor="middle" fill="#2563c9">12 bits</text>
+  </g>
+  <text x="385" y="318" text-anchor="middle" class="svg-tiny" fill="#6b7682">16 + 3 + 1 + 12 = 32 bits = 4 bytes &nbsp;&middot;&nbsp; (PRI + CFI + VID = the 16-bit TCI)</text>
+</svg>
+<figcaption>The VLAN-tagged frame is an ordinary Ethernet frame with the 4-byte 802.1Q tag pushed in between Source address and Length/Type. The tag splits into TPID (2 B), PRI (3 b), CFI (1 b), and the 12-bit VID — the actual VLAN ID.</figcaption>
+</figure>
+
+<div class="tbl-wrap">
+<table>
+  <caption>The 802.1Q tag subfields — memorize the exact sizes</caption>
+  <thead><tr><th>Subfield</th><th>Size</th><th>Full name</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><strong>TPID</strong></td><td>2 bytes (16 b)</td><td>Tag Protocol Identifier</td><td>Marks the frame as carrying an 802.1Q tag (fixed value <code>0x8100</code>), so the switch knows a VLAN tag follows.</td></tr>
+    <tr><td><strong>PRI</strong></td><td>3 bits</td><td>Priority</td><td>Frame priority / Class of Service — 8 levels (0–7) for QoS (the 802.1p priority field).</td></tr>
+    <tr><td><strong>CFI</strong></td><td>1 bit</td><td>Canonical Format Indicator</td><td>MAC-address bit order: <code>0</code> = canonical (Ethernet), <code>1</code> = non-canonical (e.g. Token Ring). Normally 0 on Ethernet.</td></tr>
+    <tr><td><strong>VID</strong></td><td>12 bits</td><td>VLAN Identifier</td><td><strong>The actual VLAN ID</strong> — which VLAN the frame belongs to.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p><strong>Tagged vs. untagged frames.</strong> Each 802.1Q-capable switch sends frames carrying a VLAN ID. A <strong>tagged frame</strong> has the 4-byte 802.1Q tag (so it explicitly carries its VID); an <strong>untagged frame</strong> is the original frame without it. (Inserting/removing the tag changes the bytes, so the switch recomputes the 4-byte FCS each time it tags or untags.)</p>
+
+<div class="callout warn">
+  <span class="lab">Scalability: the “~1000 hosts” figure, precisely</span>
+  <p>The VID is <strong>12 bits</strong>, so it encodes 2<sup>12</sup> = <strong>4096</strong> values (0–4095); IDs 0 and 4095 are reserved, leaving <strong>4094 usable VLANs</strong>. This 12-bit ceiling is the root cause of the “not scalable” disadvantage on Slide 29. The slide states the limit as “only 1000 hosts in a virtual network,” which is a rounded, conservative way of saying “the 802.1Q VLAN space is small and runs out” — and it conflates VLAN <em>count</em> with host <em>count</em>. For the exam, give the slide’s stated limitation <em>and</em> the precise reason: the <strong>12-bit VID caps VLANs at 4096 (4094 usable)</strong>. This is exactly why cloud overlays use VXLAN, whose 24-bit VNI gives ~16 million segments.</p>
+</div>
+
+<h3>Links vs. interfaces — access and trunk</h3>
+<p>Students confuse these constantly. Anchor on the slide’s own speaker note:</p>
+<div class="callout tip">
+  <span class="lab">The one distinction to lock in</span>
+  <p>A <strong>LINK</strong> is the connection <em>between two devices</em>. An <strong>INTERFACE</strong> is what you use <em>on each device</em> to form that link. So a link spans two boxes; an interface (port) is the endpoint on one box. They pair up: an <em>access interface</em> terminates an <em>access link</em>; a <em>trunk interface</em> terminates a <em>trunk link</em>.</p>
+</div>
+<p>Although both an OS and a switch are <em>capable</em> of adding a VLAN tag, in practice <strong>tags are added and removed by the switch</strong>, not the host. That is why access links carry untagged frames — the host is kept ignorant of VLANs.</p>
+
+<div class="tbl-wrap">
+<table>
+  <caption>Access vs. trunk — links and interfaces</caption>
+  <thead><tr><th>Aspect</th><th>Access</th><th>Trunk</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Link</strong> connects</td><td>A <strong>host</strong> to a <strong>switch</strong></td><td>A <strong>switch</strong> to another <strong>switch or router</strong></td></tr>
+    <tr><td>Frames carried</td><td><strong>Untagged only</strong> (host usually can’t read tags)</td><td><strong>Tagged only</strong> (both ends must tell VLANs apart)</td></tr>
+    <tr><td>VLANs carried</td><td>Effectively one (the host’s VLAN)</td><td><strong>Multiple</strong> VLANs share the one link</td></tr>
+    <tr><td><strong>Interface</strong> location</td><td>On the switch, facing the host</td><td>On the switch, facing other switches</td></tr>
+    <tr><td>Which link it terminates</td><td>Only an access link</td><td>Only a trunk link</td></tr>
+    <tr><td>Tagging on egress</td><td>Frames leave <strong>untagged</strong></td><td>Permits <strong>tagged frames of multiple VLANs</strong></td></tr>
+  </tbody>
+</table>
+</div>
+
+<figure>
+<svg viewBox="0 0 740 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="End-to-end VLAN tagging flow across an access link, trunk link, and access link">
+  <defs>
+    <marker id="fa" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#46505e"/></marker>
+  </defs>
+  <!-- host A -->
+  <rect x="20" y="92" width="80" height="46" rx="7" fill="#e8f0fe" stroke="#4a7fd4"/><text x="60" y="112" text-anchor="middle" class="svg-tiny" fill="#28508f">Host A</text><text x="60" y="126" text-anchor="middle" class="svg-tiny" fill="#6b7682">VLAN 2</text>
+  <!-- switch 1 -->
+  <rect x="210" y="86" width="120" height="58" rx="7" fill="#eaeef3" stroke="#8a95a3"/><text x="270" y="110" text-anchor="middle" class="svg-small" fill="#46505e">Switch 1</text><text x="270" y="128" text-anchor="middle" class="svg-tiny" fill="#6b7682">access &rarr; trunk</text>
+  <!-- switch 2 -->
+  <rect x="410" y="86" width="120" height="58" rx="7" fill="#eaeef3" stroke="#8a95a3"/><text x="470" y="110" text-anchor="middle" class="svg-small" fill="#46505e">Switch 2</text><text x="470" y="128" text-anchor="middle" class="svg-tiny" fill="#6b7682">trunk &rarr; access</text>
+  <!-- host B -->
+  <rect x="640" y="92" width="80" height="46" rx="7" fill="#e8f0fe" stroke="#4a7fd4"/><text x="680" y="112" text-anchor="middle" class="svg-tiny" fill="#28508f">Host B</text><text x="680" y="126" text-anchor="middle" class="svg-tiny" fill="#6b7682">VLAN 2</text>
+
+  <!-- links -->
+  <line x1="100" y1="115" x2="208" y2="115" stroke="#46505e" stroke-width="1.6" marker-end="url(#fa)"/>
+  <line x1="330" y1="115" x2="408" y2="115" stroke="#46505e" stroke-width="1.6" marker-end="url(#fa)"/>
+  <line x1="530" y1="115" x2="638" y2="115" stroke="#46505e" stroke-width="1.6" marker-end="url(#fa)"/>
+
+  <!-- labels above -->
+  <text x="154" y="74" text-anchor="middle" class="svg-tiny" fill="#3aa76d" font-weight="700">access link</text>
+  <text x="154" y="160" text-anchor="middle" class="svg-tiny" fill="#3aa76d">UNTAGGED</text>
+  <text x="369" y="74" text-anchor="middle" class="svg-tiny" fill="#2563c9" font-weight="700">trunk link</text>
+  <text x="369" y="160" text-anchor="middle" class="svg-tiny" fill="#2563c9">TAGGED (VID 2)</text>
+  <text x="584" y="74" text-anchor="middle" class="svg-tiny" fill="#3aa76d" font-weight="700">access link</text>
+  <text x="584" y="160" text-anchor="middle" class="svg-tiny" fill="#3aa76d">UNTAGGED</text>
+
+  <!-- step strip -->
+  <text x="370" y="206" text-anchor="middle" class="svg-tiny" fill="#46505e">Host A sends untagged &rarr; Switch 1 access interface <tspan fill="#2563c9" font-weight="700">tags</tspan> it &rarr; tagged across the trunk &rarr; Switch 2 access interface <tspan fill="#2563c9" font-weight="700">strips</tspan> the tag &rarr; Host B receives untagged</text>
+  <text x="370" y="228" text-anchor="middle" class="svg-tiny" fill="#9aa6b4">The hosts never see a tag; the VID exists only inside the switched core / across the trunk.</text>
+</svg>
+<figcaption>End-to-end tagging flow. The access interface stamps the port’s VLAN onto the host’s untagged frame; the trunk carries it tagged so the far switch knows the VLAN; the egress access interface strips the tag before delivery.</figcaption>
+</figure>
+
+<h3>Advantages and disadvantages</h3>
+<div class="tbl-wrap">
+<table>
+  <caption>VLAN trade-offs (Slide 29)</caption>
+  <thead><tr><th>Advantages</th><th>Disadvantages</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Defines broadcast domains</strong> — each VLAN is its own broadcast domain, saving bandwidth and improving throughput (broadcasts no longer flood the whole LAN).</td><td><strong>Not scalable</strong> — only ~1000 hosts in a virtual network (rooted in the 12-bit VID → 4096/4094-VLAN ceiling).</td></tr>
+    <tr><td><strong>Hardens LAN security</strong> — packets from different VLANs are transmitted separately; hosts in one VLAN cannot reach another without using IP addresses (i.e. without routing at Layer 3).</td><td><strong>Management can become complex</strong> — as VLANs, trunks, and tagging rules multiply across many switches, configuration and troubleshooting get harder.</td></tr>
+    <tr><td><strong>Improves robustness</strong> — a fault in one VLAN does not affect hosts in other VLANs (fault isolation).</td><td></td></tr>
+  </tbody>
+</table>
+</div>
+
+<!-- ===================== SECTION 4 ===================== -->
+<h2 class="sec" id="s4"><span class="num">4</span>Traffic on a Virtual Network</h2>
+<p class="sec-lead">Slides 30–34 &middot; North-south vs east-west, the full architecture, and the five VM traffic scenarios.</p>
+
+<h3>Two directions of traffic — and the router as reference</h3>
+<p>Traditional IT doesn’t classify traffic by “direction.” Cloud/virtualized environments do, because so much of the network lives <em>inside</em> servers. Traffic is split into <strong>north-south</strong> and <strong>east-west</strong> — but these terms are only meaningful <em>relative to a reference object</em>. The lecture’s reference is the <span class="term">router</span> (physical or virtual), the <strong>demarcation point</strong>. The rule is binary and mechanical:</p>
+<ul class="clean">
+  <li>Traffic that <strong>passes through a router</strong> = <strong>north-south</strong>.</li>
+  <li>Traffic that <strong>does not pass through a router</strong> = <strong>east-west</strong>.</li>
+</ul>
+<p>Orientation: in the <strong>north</strong> (above the router) sits the <span class="term">extranet</span> — the public Internet or an enterprise-defined external network. In the <strong>south</strong> (below the router) sit the <span class="term">business networks</span> — internal application systems like the email and office systems. So north-south is traffic travelling <em>vertically</em> between the external and internal sides, crossing the router; east-west is traffic travelling <em>horizontally</em> among internal systems, never reaching the router.</p>
+
+<figure>
+<svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="North-south versus east-west traffic relative to the router">
+  <defs>
+    <marker id="nsa" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d94f66"/></marker>
+    <marker id="ewa" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0f9aab"/></marker>
+  </defs>
+  <!-- extranet -->
+  <path d="M250,42 q-14,-26 16,-30 q10,-22 40,-14 q22,-20 46,2 q30,-6 26,26 q22,10 4,32 q4,22 -28,18 l-100,0 q-30,4 -34,-20 q-22,-12 -16,-22 z" fill="#e9f8ef" stroke="#3aa76d" stroke-width="1.5"/>
+  <text x="312" y="34" text-anchor="middle" class="svg-small" fill="#1f7a4d">Extranet / Internet</text>
+  <text x="312" y="48" text-anchor="middle" class="svg-tiny" fill="#3aa76d">NORTH</text>
+  <!-- router + demarcation line -->
+  <line x1="20" y1="150" x2="620" y2="150" stroke="#c9ced6" stroke-width="1.4" stroke-dasharray="7 5"/>
+  <text x="600" y="144" text-anchor="end" class="svg-tiny" fill="#9aa6b4">demarcation = router</text>
+  <ellipse cx="312" cy="150" rx="42" ry="19" fill="#ece9fb" stroke="#7b6fc4" stroke-width="1.6"/>
+  <path d="M295,150 h34 M312,141 v18 M301,144 l22,12 M323,144 l-22,12" stroke="#7b6fc4" stroke-width="1.3" fill="none"/>
+  <text x="312" y="186" text-anchor="middle" class="svg-tiny" fill="#43388f" font-weight="700">router</text>
+  <!-- business / VMs south -->
+  <text x="312" y="214" text-anchor="middle" class="svg-tiny" fill="#6b7682">SOUTH &mdash; business networks (email, office)</text>
+  <rect x="120" y="232" width="92" height="46" rx="7" fill="#e8f0fe" stroke="#4a7fd4"/><text x="166" y="259" text-anchor="middle" class="svg-tiny" fill="#28508f">VM / system</text>
+  <rect x="410" y="232" width="92" height="46" rx="7" fill="#e8f0fe" stroke="#4a7fd4"/><text x="456" y="259" text-anchor="middle" class="svg-tiny" fill="#28508f">VM / system</text>
+
+  <!-- north-south arrow -->
+  <line x1="312" y1="68" x2="312" y2="129" stroke="#d94f66" stroke-width="2.6" marker-end="url(#nsa)"/>
+  <line x1="312" y1="171" x2="312" y2="230" stroke="#d94f66" stroke-width="2.6" marker-end="url(#nsa)"/>
+  <text x="324" y="110" class="svg-tiny" fill="#d94f66" font-weight="700">north-south</text>
+  <text x="324" y="122" class="svg-tiny" fill="#d94f66">(through router)</text>
+  <!-- east-west arrow -->
+  <path d="M212,262 H408" fill="none" stroke="#0f9aab" stroke-width="2.6" marker-end="url(#ewa)"/>
+  <path d="M408,272 H212" fill="none" stroke="#0f9aab" stroke-width="2.6" marker-end="url(#ewa)" opacity="0"/>
+  <text x="312" y="300" text-anchor="middle" class="svg-tiny" fill="#0f9aab" font-weight="700">east-west (VM&#8596;VM, never crosses the router)</text>
+</svg>
+<figcaption>The router is the single test. Vertical traffic crossing it (extranet&#8596;business) is north-south; lateral VM&#8596;VM traffic that stays south of it is east-west.</figcaption>
+</figure>
+
+<div class="tbl-wrap">
+<table>
+  <caption>North-south vs. east-west traffic</caption>
+  <thead><tr><th>Aspect</th><th>North-south</th><th>East-west</th></tr></thead>
+  <tbody>
+    <tr><td>Definition</td><td>Passes <strong>through a router</strong></td><td>Does <strong>not</strong> pass through any router</td></tr>
+    <tr><td>Reference object</td><td colspan="2" style="text-align:center">The <strong>router</strong> (physical or virtual) — same reference for both</td></tr>
+    <tr><td>Direction</td><td>Vertical — in/out of the data center (extranet ↔ business)</td><td>Lateral — server-to-server / VM-to-VM inside the environment</td></tr>
+    <tr><td>Crosses the router?</td><td>Yes</td><td>No</td></tr>
+    <tr><td>Slide example</td><td>Extranet accessing a business network</td><td>An employee VM accessing a business network (no router crossed)</td></tr>
+  </tbody>
+</table>
+</div>
+<div class="callout">
+  <span class="lab">Why this distinction reshaped data centers <span class="pill bg">background</span></span>
+  <p>Classic client-server IT was north-south dominated, so old data centers used a three-tier design tuned for traffic heading “up and out.” Virtualized/cloud workloads — microservices, distributed databases, big-data shuffles, VM replication, <em>live migration</em> — generate enormous <strong>lateral</strong> traffic, so east-west now commonly dominates. The response: <strong>spine-leaf (Clos) fabrics</strong> for uniform any-to-any bandwidth, and <strong>micro-segmentation</strong> — enforcing firewall policy <em>between VMs</em> at the vSwitch/hypervisor, because a perimeter firewall only inspects north-south traffic and never sees east-west flows. The vocabulary is what lets you even name “the traffic the perimeter firewall never sees.”</p>
+</div>
+<div class="callout warn">
+  <span class="lab">Boundary case</span>
+  <p>The lecture uses a strict test (“router crossing = north-south”). In broader industry usage, “east-west” often means <em>any</em> traffic staying <em>inside</em> the data center even when routed between subnets, and “north-south” means traffic genuinely entering/leaving. For this exam, use the lecture’s router-based definition as authoritative — but be aware the two framings can disagree on internal traffic that happens to be routed.</p>
+</div>
+
+<h3>Network architecture for virtualization</h3>
+<p>A virtualized data center is really <strong>two networks stitched together</strong>. The <em>physical network</em> is the cabled hierarchy — a router at the top, a core/aggregation chassis switch, access switches, and the physical servers — where every link is a real cable. The <em>virtual network</em> is inside each server: a vSwitch hosting several VMs, where forwarding happens through logical-table entries, not cables. They join at the <strong>uplink</strong>: the vSwitch’s uplink is bound to the server’s physical NIC, which is cabled to the access switch. Traffic that must leave a host crosses that seam; traffic that stays on a host never does.</p>
+
+<figure>
+<svg viewBox="0 0 740 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Full virtualization network architecture from router down to VMs">
+  <defs>
+    <marker id="ns2" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#d94f66"/></marker>
+    <marker id="ew2" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#0f9aab"/></marker>
+  </defs>
+  <!-- router -->
+  <ellipse cx="370" cy="30" rx="40" ry="17" fill="#ece9fb" stroke="#7b6fc4" stroke-width="1.6"/>
+  <path d="M354,30 h32 M370,22 v16 M360,24 l20,12 M380,24 l-20,12" stroke="#7b6fc4" stroke-width="1.2" fill="none"/>
+  <text x="370" y="62" text-anchor="middle" class="svg-tiny" fill="#43388f" font-weight="700">router</text>
+  <!-- core switch -->
+  <rect x="300" y="74" width="140" height="30" rx="5" fill="#dfe4ea" stroke="#8a95a3" stroke-width="1.4"/><text x="370" y="93" text-anchor="middle" class="svg-tiny" fill="#46505e">core / aggregation switch</text>
+  <line x1="370" y1="47" x2="370" y2="74" stroke="#8a95a3"/>
+  <!-- access switches -->
+  <rect x="170" y="132" width="150" height="26" rx="5" fill="#eaeef3" stroke="#8a95a3"/><text x="245" y="149" text-anchor="middle" class="svg-tiny" fill="#46505e">access switch</text>
+  <rect x="420" y="132" width="150" height="26" rx="5" fill="#eaeef3" stroke="#8a95a3"/><text x="495" y="149" text-anchor="middle" class="svg-tiny" fill="#46505e">access switch</text>
+  <line x1="340" y1="104" x2="245" y2="132" stroke="#8a95a3"/>
+  <line x1="400" y1="104" x2="495" y2="132" stroke="#8a95a3"/>
+  <!-- physical servers (4) -->
+  <g>
+    <!-- server template -->
+    <g>
+      <rect x="20" y="196" width="160" height="160" rx="9" fill="#fbfcfe" stroke="#9aa6b4" stroke-width="1.3"/>
+      <text x="100" y="214" text-anchor="middle" class="svg-tiny" fill="#46505e" font-weight="700">Physical server</text>
+      <rect x="38" y="226" width="124" height="22" rx="4" fill="#eaeef3" stroke="#8a95a3"/><text x="100" y="241" text-anchor="middle" class="svg-tiny" fill="#46505e">vSwitch</text>
+      <rect x="40" y="300" width="54" height="42" rx="6" fill="#e8f0fe" stroke="#4a7fd4"/><text x="67" y="325" text-anchor="middle" class="svg-tiny" fill="#28508f">VM</text>
+      <rect x="106" y="300" width="54" height="42" rx="6" fill="#e8f0fe" stroke="#4a7fd4"/><text x="133" y="325" text-anchor="middle" class="svg-tiny" fill="#28508f">VM</text>
+      <line x1="67" y1="300" x2="67" y2="248" stroke="#8a95a3"/><line x1="133" y1="300" x2="133" y2="248" stroke="#8a95a3"/>
+      <line x1="100" y1="226" x2="100" y2="196" stroke="#7b6fc4" stroke-width="1.3"/>
+    </g>
+  </g>
+  <!-- replicate servers 2,3,4 by translating copies -->
+  <g transform="translate(190,0)">
+    <rect x="20" y="196" width="160" height="160" rx="9" fill="#fbfcfe" stroke="#9aa6b4" stroke-width="1.3"/>
+    <text x="100" y="214" text-anchor="middle" class="svg-tiny" fill="#46505e" font-weight="700">Physical server</text>
+    <rect x="38" y="226" width="124" height="22" rx="4" fill="#eaeef3" stroke="#8a95a3"/><text x="100" y="241" text-anchor="middle" class="svg-tiny" fill="#46505e">vSwitch</text>
+    <rect x="40" y="300" width="54" height="42" rx="6" fill="#e8f0fe" stroke="#4a7fd4"/><text x="67" y="325" text-anchor="middle" class="svg-tiny" fill="#28508f">VM</text>
+    <rect x="106" y="300" width="54" height="42" rx="6" fill="#e8f0fe" stroke="#4a7fd4"/><text x="133" y="325" text-anchor="middle" class="svg-tiny" fill="#28508f">VM</text>
+    <line x1="67" y1="300" x2="67" y2="248" stroke="#8a95a3"/><line x1="133" y1="300" x2="133" y2="248" stroke="#8a95a3"/>
+    <line x1="100" y1="226" x2="100" y2="196" stroke="#7b6fc4" stroke-width="1.3"/>
+  </g>
+  <g transform="translate(380,0)">
+    <rect x="20" y="196" width="160" height="160" rx="9" fill="#fbfcfe" stroke="#9aa6b4" stroke-width="1.3"/>
+    <text x="100" y="214" text-anchor="middle" class="svg-tiny" fill="#46505e" font-weight="700">Physical server</text>
+    <rect x="38" y="226" width="124" height="22" rx="4" fill="#eaeef3" stroke="#8a95a3"/><text x="100" y="241" text-anchor="middle" class="svg-tiny" fill="#46505e">vSwitch</text>
+    <rect x="40" y="300" width="54" height="42" rx="6" fill="#e8f0fe" stroke="#4a7fd4"/><text x="67" y="325" text-anchor="middle" class="svg-tiny" fill="#28508f">VM</text>
+    <rect x="106" y="300" width="54" height="42" rx="6" fill="#e8f0fe" stroke="#4a7fd4"/><text x="133" y="325" text-anchor="middle" class="svg-tiny" fill="#28508f">VM</text>
+    <line x1="67" y1="300" x2="67" y2="248" stroke="#8a95a3"/><line x1="133" y1="300" x2="133" y2="248" stroke="#8a95a3"/>
+    <line x1="100" y1="226" x2="100" y2="196" stroke="#7b6fc4" stroke-width="1.3"/>
+  </g>
+  <g transform="translate(550,0)">
+    <rect x="20" y="196" width="160" height="160" rx="9" fill="#fbfcfe" stroke="#9aa6b4" stroke-width="1.3"/>
+    <text x="100" y="214" text-anchor="middle" class="svg-tiny" fill="#46505e" font-weight="700">Physical server</text>
+    <rect x="38" y="226" width="124" height="22" rx="4" fill="#eaeef3" stroke="#8a95a3"/><text x="100" y="241" text-anchor="middle" class="svg-tiny" fill="#46505e">vSwitch</text>
+    <rect x="40" y="300" width="54" height="42" rx="6" fill="#e8f0fe" stroke="#4a7fd4"/><text x="67" y="325" text-anchor="middle" class="svg-tiny" fill="#28508f">VM</text>
+    <rect x="106" y="300" width="54" height="42" rx="6" fill="#e8f0fe" stroke="#4a7fd4"/><text x="133" y="325" text-anchor="middle" class="svg-tiny" fill="#28508f">VM</text>
+    <line x1="67" y1="300" x2="67" y2="248" stroke="#8a95a3"/><line x1="133" y1="300" x2="133" y2="248" stroke="#8a95a3"/>
+    <line x1="100" y1="226" x2="100" y2="196" stroke="#7b6fc4" stroke-width="1.3"/>
+  </g>
+  <!-- uplinks to access switches -->
+  <line x1="100" y1="196" x2="220" y2="158" stroke="#8a95a3"/><line x1="290" y1="196" x2="245" y2="158" stroke="#8a95a3"/>
+  <line x1="480" y1="196" x2="495" y2="158" stroke="#8a95a3"/><line x1="670" y1="196" x2="520" y2="158" stroke="#8a95a3"/>
+  <!-- traffic overlays -->
+  <line x1="360" y1="120" x2="360" y2="60" stroke="#d94f66" stroke-width="2.4" marker-end="url(#ns2)" opacity=".85"/>
+  <text x="350" y="120" text-anchor="end" class="svg-tiny" fill="#d94f66" font-weight="700">N-S</text>
+  <path d="M260,318 C360,250 380,250 450,318" fill="none" stroke="#0f9aab" stroke-width="2.4" marker-end="url(#ew2)" opacity=".85"/>
+  <text x="370" y="262" text-anchor="middle" class="svg-tiny" fill="#0f9aab" font-weight="700">E-W</text>
+</svg>
+<figcaption>The full architecture. Physical hierarchy (router → core → access → servers) carries the virtual networks living inside each server (vSwitch + VMs). Vertical flows through the router are north-south (red); lateral VM&#8596;VM flows are east-west (teal). <span style="font-style:normal">(The slide’s text labels three servers, but its figure shows four — drawn here as four.)</span></figcaption>
+</figure>
+
+<h3>Virtual NICs — how a VM attaches</h3>
+<p>Slide 33 gives two rules. <strong>(1)</strong> A VM needs <em>at least one</em> network card to communicate — a <span class="term">virtual NIC (vNIC)</span>, a software-emulated adapter the hypervisor presents to the guest OS, with its own MAC address. With zero vNICs, a VM is network-isolated. <strong>(2)</strong> A VM can have <em>multiple</em> vNICs and, through them, connect to <em>one or more</em> virtual switches — on the same vSwitch or different ones.</p>
+
+<figure>
+<svg viewBox="0 0 660 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A multi-homed VM with two virtual NICs connecting to two virtual switches">
+  <!-- VM -->
+  <rect x="30" y="78" width="120" height="74" rx="9" fill="#e8f0fe" stroke="#4a7fd4" stroke-width="1.5"/>
+  <text x="90" y="104" text-anchor="middle" class="svg-small" fill="#28508f">VM</text>
+  <text x="90" y="120" text-anchor="middle" class="svg-tiny" fill="#6b7682">(guest OS)</text>
+  <!-- vNICs -->
+  <rect x="150" y="84" width="46" height="22" rx="4" fill="#eef2f7" stroke="#9aa6b4"/><text x="173" y="99" text-anchor="middle" class="svg-tiny" fill="#46505e">vNIC1</text>
+  <rect x="150" y="124" width="46" height="22" rx="4" fill="#eef2f7" stroke="#9aa6b4"/><text x="173" y="139" text-anchor="middle" class="svg-tiny" fill="#46505e">vNIC2</text>
+  <!-- vSwitches -->
+  <rect x="280" y="58" width="150" height="30" rx="6" fill="#eaeef3" stroke="#8a95a3"/><text x="355" y="78" text-anchor="middle" class="svg-small" fill="#46505e">vSwitch A</text>
+  <rect x="280" y="142" width="150" height="30" rx="6" fill="#eaeef3" stroke="#8a95a3"/><text x="355" y="162" text-anchor="middle" class="svg-small" fill="#46505e">vSwitch B</text>
+  <line x1="196" y1="95" x2="280" y2="73" stroke="#4a7fd4" stroke-width="1.6"/>
+  <line x1="196" y1="135" x2="280" y2="157" stroke="#4a7fd4" stroke-width="1.6"/>
+  <!-- uplinks to pNIC / physical -->
+  <rect x="470" y="58" width="40" height="30" rx="5" fill="#d3dae3" stroke="#8a95a3"/><text x="490" y="78" text-anchor="middle" class="svg-tiny" fill="#46505e">pNIC</text>
+  <rect x="470" y="142" width="40" height="30" rx="5" fill="#d3dae3" stroke="#8a95a3"/><text x="490" y="162" text-anchor="middle" class="svg-tiny" fill="#46505e">pNIC</text>
+  <line x1="430" y1="73" x2="470" y2="73" stroke="#8a95a3"/><line x1="430" y1="157" x2="470" y2="157" stroke="#8a95a3"/>
+  <rect x="560" y="92" width="80" height="44" rx="7" fill="#ece9fb" stroke="#7b6fc4" stroke-width="1.5"/><text x="600" y="118" text-anchor="middle" class="svg-tiny" fill="#43388f">physical net</text>
+  <line x1="510" y1="73" x2="560" y2="108" stroke="#7b6fc4"/><line x1="510" y1="157" x2="560" y2="120" stroke="#7b6fc4"/>
+  <text x="330" y="206" text-anchor="middle" class="svg-tiny" fill="#6b7682">Multi-homed VM: one vNIC per virtual network (e.g. separate management / storage / production)</text>
+</svg>
+<figcaption>A multi-homed VM presents on two virtual networks at once. Common reasons: separating traffic types, attaching to multiple isolated tenant networks, or letting the VM itself bridge/route between two otherwise-isolated networks.</figcaption>
+</figure>
+
+<h3>The five traffic scenarios</h3>
+<p>Slide 34 lists five scenarios. For each, the key questions are: <em>does the packet leave the host (touch physical hardware)?</em> and <em>is it east-west or north-south?</em></p>
+<div class="tbl-wrap">
+<table>
+  <caption>VM traffic scenarios — path and classification</caption>
+  <thead><tr><th>#</th><th>Scenario</th><th>Path &amp; whether it leaves the host</th><th>E-W / N-S</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>vNIC directly connected to the host’s physical NIC (<strong>pass-through / bridged</strong>, e.g. SR-IOV)</td><td>VM → vNIC → <strong>physical NIC</strong> → physical switch. <strong>Always</strong> exits onto the wire; the vSwitch is bypassed.</td><td>Depends — N-S if routed/external, E-W if a peer on the same segment</td></tr>
+    <tr><td>2</td><td>vNIC connected to a <strong>virtual switch</strong> (the normal attachment)</td><td>VM → vNIC → vSwitch → either a local peer or out the uplink. Leaves the host <em>only</em> if the destination is off-host.</td><td>Depends on destination</td></tr>
+    <tr><td>3</td><td>Many VMs on the <strong>same</strong> virtual switch</td><td>VM-A → vSwitch → VM-B, switched <strong>in host memory</strong>. <strong>Never</strong> touches a NIC or cable — the fastest path.</td><td><strong>Definitively east-west</strong></td></tr>
+    <tr><td>4</td><td>Many VMs on <strong>different</strong> virtual switches</td><td>Frame must leave vSwitch-1’s uplink onto the physical switch and back in vSwitch-2 (or via a router if different subnets). <strong>Usually</strong> touches physical hardware.</td><td>E-W if bridged (same subnet); <strong>N-S if a router is crossed</strong></td></tr>
+    <tr><td>5</td><td>One VM with <strong>many vNICs</strong> on different virtual switches (multi-homed)</td><td>Each vNIC follows its own vSwitch’s rules. The VM can itself bridge/route between the two virtual networks internally.</td><td>Per-flow — N-S if the VM routes between networks, else E-W</td></tr>
+  </tbody>
+</table>
+</div>
+<p style="font-size:.92rem;color:var(--muted)"><em>The throughline: scenario 3 (same vSwitch, same host) is the canonical east-west case that never touches hardware; scenario 4 is exactly where east-west can “tip over” into north-south once a router enters the path.</em></p>
+
+<!-- ===================== GLOSSARY ===================== -->
+<h2 class="sec" id="gloss"><span class="num">&#9633;</span>Key-Terms Glossary</h2>
+<p class="sec-lead">Every technical term in the lecture, alphabetical. <span class="pill bg">background</span> marks standard networking context added beyond the slides.</p>
+
+<dl class="gloss-list">
+  <dt>802.1Q</dt><dd>The IEEE standard that defines VLAN tagging by inserting a 4-byte tag into the Ethernet frame.</dd>
+  <dt>Abstraction layer</dt><dd>The software indirection layer the network hypervisor builds between real physical resources and the virtual networks; presents a simplified view of nodes and links.</dd>
+  <dt>Access interface</dt><dd>A switch port facing a host; terminates only an access link and sends frames untagged.</dd>
+  <dt>Access link</dt><dd>The connection between a host and a switch; carries untagged frames only.</dd>
+  <dt>ARP (Address Resolution Protocol) <span class="pill bg">background</span></dt><dd>Protocol that broadcasts to map a known IP to its unknown MAC; the textbook broadcast-then-unicast discovery case.</dd>
+  <dt>Broadcast</dt><dd>Traffic sent to every device in a broadcast domain (“one speaks, all listen”); used to discover an unknown receiver.</dd>
+  <dt>Broadcast domain</dt><dd>The set of devices that all receive the same broadcast frame; bounded by routers and VLANs, extended by switches. One VLAN = one broadcast domain.</dd>
+  <dt>Business network</dt><dd>The internal application systems on the south side of the router (e.g. email, office systems).</dd>
+  <dt>CFI (Canonical Format Indicator)</dt><dd>1-bit 802.1Q subfield indicating canonical (0, Ethernet) vs non-canonical (1) MAC bit order.</dd>
+  <dt>Controller software</dt><dd>The control-plane software that programs and orchestrates the virtual networks and pushes forwarding/policy rules (the SDN-controller idea).</dd>
+  <dt>Default gateway</dt><dd>The network entity a host sends packets to when the destination is not on its local subnet — the “exit door” to other networks. The slide also calls it a protocol converter that defines the network boundary.</dd>
+  <dt>Demarcation point</dt><dd>The fixed reference object separating north-south from east-west traffic; in this lecture, the router.</dd>
+  <dt>East-west traffic</dt><dd>Traffic that does <em>not</em> pass through a router; lateral server-to-server / VM-to-VM flow inside the environment.</dd>
+  <dt>Encapsulation</dt><dd>Wrapping a VM’s original packet inside an outer packet so it can cross the infrastructure; the basis of overlay networking.</dd>
+  <dt>External virtualization</dt><dd>Network virtualization located across servers that uses physical switches/adapters/networks to aggregate one or more physical networks into one software-based administrative entity. Common in data centers.</dd>
+  <dt>Extranet</dt><dd>The network on the north side of the router — the public Internet or an enterprise-defined external network.</dd>
+  <dt>FCS (Frame Check Sequence)</dt><dd>The 4-byte trailing CRC field used for error detection on an Ethernet frame.</dd>
+  <dt>Flooding</dt><dd>Forwarding a frame out of all ports except the one it arrived on, so it reaches every device in the domain.</dd>
+  <dt>Full duplex</dt><dd>Link mode where both sides transmit and receive simultaneously (like a phone call).</dd>
+  <dt>Half duplex</dt><dd>Link mode where only one side transmits at a time (like a walkie-talkie).</dd>
+  <dt>Host protocol</dt><dd>A protocol on the hosts that carries virtual-network traffic, including the encapsulation protocols.</dd>
+  <dt>Hypervisor</dt><dd>The software that creates and runs VMs on a physical host and provides their virtual hardware, including virtual networking.</dd>
+  <dt>Internal virtualization</dt><dd>Network virtualization inside a single server: an emulated software network (virtual switches wired to the hypervisor kernel) letting local VMs exchange data without any external network.</dd>
+  <dt>Link</dt><dd>The connection <em>between two devices</em> (contrast: interface).</dd>
+  <dt>Logical forwarding table</dt><dd>The in-memory table inside a vSwitch mapping a MAC address to a <em>virtual</em> port (a vNIC) rather than a physical jack; editing it changes connectivity in software. The physical analogue is the switch MAC address table (FDB/CAM).</dd>
+  <dt>Longest-prefix match <span class="pill bg">background</span></dt><dd>The rule that a router picks the most specific matching routing-table entry; the default route <code>0.0.0.0/0</code> matches when nothing else does.</dd>
+  <dt>MAC address</dt><dd>The unique hardware identifier assigned to a (virtual or physical) NIC; the Layer-2 address used to forward frames within a VLAN.</dd>
+  <dt>Management tools</dt><dd>Software used to provision, configure, monitor, and troubleshoot the virtual networks.</dd>
+  <dt>Multi-homing <span class="pill bg">background</span></dt><dd>A VM with several vNICs on several vSwitches, giving it simultaneous presence on multiple virtual networks.</dd>
+  <dt>Network hypervisor</dt><dd>The core software that creates the abstraction layer hosting the virtual networks and controls each one’s resources, bandwidth, and capacity.</dd>
+  <dt>Network virtualization</dt><dd>Combining a network’s available resources to consolidate networks, segment a network, or build software networks between VMs — decoupling the logical network from the physical hardware.</dd>
+  <dt>Next hop</dt><dd>The IP address of the immediate next device a packet is forwarded to on its way to the destination.</dd>
+  <dt>NIC (Network Interface Card/Controller)</dt><dd>The (virtual or physical) network adapter that owns the MAC address.</dd>
+  <dt>Node</dt><dd>Any addressable endpoint/device on a network (VM, virtual switch, virtual router).</dd>
+  <dt>North-south traffic</dt><dd>Traffic that passes through a router; flows vertically between the external extranet (north) and internal business networks (south).</dd>
+  <dt>Output interface</dt><dd>The specific (physical or virtual) port a router sends a packet out of for the chosen route.</dd>
+  <dt>Overlay / underlay <span class="pill bg">background</span></dt><dd>The overlay is the virtual network VMs perceive, built by encapsulation on top of the underlay — the real physical network that transports the encapsulated packets.</dd>
+  <dt>Pass-through / bridged</dt><dd>A mode where a VM’s vNIC connects directly to the host’s physical NIC (e.g. SR-IOV / PCI pass-through, or bridging), bypassing the vSwitch so traffic exits straight onto the physical LAN.</dd>
+  <dt>Physical NIC (pNIC)</dt><dd>The server’s real network card; the hardware port connecting the host to the physical switch.</dd>
+  <dt>Physical switch</dt><dd>A hardware Layer-2 device that forwards Ethernet frames between physical ports using a hardware MAC table.</dd>
+  <dt>PRI (Priority)</dt><dd>3-bit 802.1Q subfield carrying frame priority / Class of Service (8 levels, 0–7).</dd>
+  <dt>Protocol converter</dt><dd>A device that translates between dissimilar protocols/architectures so different systems can interoperate; the slide’s stated essence of a gateway.</dd>
+  <dt>Router</dt><dd>A Layer-3 switching device that receives, analyzes, and forwards packets between networks by consulting its routing table.</dd>
+  <dt>Routing table</dt><dd>The lookup table of <em>(destination network → next hop, output interface, metric)</em> entries a router uses to decide where to send each packet.</dd>
+  <dt>Tagged frame</dt><dd>An Ethernet frame that contains the 4-byte 802.1Q tag.</dd>
+  <dt>TPID (Tag Protocol Identifier)</dt><dd>2-byte 802.1Q subfield that marks the frame as VLAN-tagged (fixed value <code>0x8100</code>).</dd>
+  <dt>Trunk interface</dt><dd>A switch port facing other switches; terminates only a trunk link and passes tagged frames of multiple VLANs.</dd>
+  <dt>Trunk link</dt><dd>The connection between a switch and another switch/router; carries tagged frames of multiple VLANs.</dd>
+  <dt>Untagged frame</dt><dd>The original Ethernet frame without the 4-byte 802.1Q tag.</dd>
+  <dt>Uplink</dt><dd>The vSwitch port bound to the host’s physical NIC — the seam where the virtual network joins the physical network and off-host traffic exits.</dd>
+  <dt>VID (VLAN Identifier)</dt><dd>12-bit 802.1Q subfield holding the actual VLAN ID; range 0–4095 (4096 values, 4094 usable).</dd>
+  <dt>Virtual machine (VM)</dt><dd>A software-emulated computer running its own OS on a hypervisor, sharing the host’s physical resources.</dd>
+  <dt>Virtual network</dt><dd>The software-defined networking layer (vNICs, vSwitches, virtual routers) the hypervisor creates inside a host to connect VMs.</dd>
+  <dt>Virtual NIC (vNIC)</dt><dd>A VM’s emulated network card, presented by the hypervisor and attached to a virtual switch; has its own MAC. A VM needs ≥1 to communicate and may have several.</dd>
+  <dt>Virtual router (vRouter)</dt><dd>A software router that forwards by IP (Layer 3) and routes between virtual networks/segments.</dd>
+  <dt>Virtual switch (vSwitch)</dt><dd>A software Layer-2 switch inside a host that forwards frames between vNICs (and to the uplink) using a logical forwarding table.</dd>
+  <dt>VLAN (Virtual Local Area Network)</dt><dd>A logical subdivision of one physical LAN into isolated broadcast domains, made of grouped, mutually isolated switch ports.</dd>
+  <dt>VXLAN <span class="pill bg">background</span></dt><dd>A standard encapsulation protocol for overlay networks; its 24-bit identifier allows ~16 million isolated segments, far beyond 802.1Q’s ~4,094.</dd>
+</dl>
+
+<footer class="doc">
+  <p><strong>About this study guide.</strong> Generated by reading all 35 slides of <em>Lecture 04.pptx</em> — text, speaker notes, and rendered figures. Each section was read and explained by a dedicated subagent, then assembled and fact-checked here. Diagrams are clean redraws of the lecture’s figures.</p>
+  <p><strong>Two slide inconsistencies are flagged inline:</strong> (1) Slide 6’s “network table” reads as a typo for “network <em>cable</em>”; (2) Slide 29’s “~1000 hosts” is a rounded statement of the 12-bit VID limit, which actually caps VLANs at 4096 (4094 usable). The architecture figure (Slide 32) shows four physical servers though the text labels three.</p>
+  <p style="color:var(--muted)">Network Basics for Cloud Computing &middot; Part 1 &middot; Midterm preparation.</p>
+</footer>
+
+</div>
+</body>
+</html>

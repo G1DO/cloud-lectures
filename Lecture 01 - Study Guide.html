@@ -1,0 +1,1576 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cloud Computing &mdash; Lecture 1 Study Guide</title>
+<style>*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f5f8fc; --surface:#ffffff; --surface-2:#eef3f9; --surface-3:#e6edf6;
+  --text:#16202e; --muted:#5b6b80; --border:#dde6f0; --border-2:#cdd8e6;
+  --accent:#2563eb; --accent-d:#1d4ed8; --accent-soft:#e6efff;
+  --intuition:#0ea5e9; --precise:#6366f1; --example:#10b981; --why:#8b5cf6;
+  --exam:#d97706; --exam-bg:#fff7e6; --you:#f59e0b; --prov:#3b82f6;
+  --shadow:0 1px 3px rgba(20,40,80,.06),0 8px 24px rgba(20,40,80,.06);
+  --radius:14px; --maxw:920px;
+}
+html[data-theme="dark"]{
+  --bg:#0d1320; --surface:#141d2e; --surface-2:#1b263b; --surface-3:#22304a;
+  --text:#e6edf7; --muted:#9fb0c6; --border:#26344c; --border-2:#33455f;
+  --accent:#60a5fa; --accent-d:#93c5fd; --accent-soft:#16263f;
+  --intuition:#38bdf8; --precise:#818cf8; --example:#34d399; --why:#a78bfa;
+  --exam:#fbbf24; --exam-bg:#2a2410; --you:#fbbf24; --prov:#60a5fa;
+  --shadow:0 1px 3px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35);
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font:16px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+#progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--accent),var(--example));z-index:100;transition:width .1s}
+
+.layout{display:flex;max-width:1280px;margin:0 auto;gap:0}
+/* sidebar */
+.sidebar{width:264px;flex:0 0 264px;position:sticky;top:0;height:100vh;overflow-y:auto;padding:22px 16px;border-right:1px solid var(--border);background:var(--surface)}
+.brand{display:flex;align-items:center;gap:11px;padding:6px 8px 18px}
+.brand-mark{width:40px;height:40px;border-radius:11px;background:linear-gradient(135deg,var(--accent),#7c3aed);color:#fff;display:grid;place-items:center;font-weight:800;letter-spacing:.5px;font-size:15px}
+.brand strong{display:block;font-size:15px}
+.brand span{display:block;font-size:12px;color:var(--muted)}
+.toc summary{display:none}
+.toc ul{list-style:none;display:block!important}
+.toc li{margin:1px 0}
+.toc a{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;color:var(--muted);text-decoration:none;font-size:14px;font-weight:500;transition:background .15s,color .15s}
+.toc a:hover{background:var(--surface-2);color:var(--text)}
+.toc a.active{background:var(--accent-soft);color:var(--accent-d);font-weight:600}
+.nav-num{width:22px;height:22px;flex:0 0 22px;border-radius:7px;background:var(--surface-3);color:var(--muted);display:grid;place-items:center;font-size:12px;font-weight:700}
+.toc a.active .nav-num{background:var(--accent);color:#fff}
+.side-foot{padding:16px 12px 8px;color:var(--muted);font-size:12px;border-top:1px solid var(--border);margin-top:12px}
+
+/* main */
+.main{flex:1 1 auto;min-width:0;padding:0 clamp(18px,4vw,56px) 80px;max-width:calc(var(--maxw) + 112px);margin:0 auto}
+.hero{padding:54px 0 34px;border-bottom:1px solid var(--border)}
+.eyebrow{text-transform:uppercase;letter-spacing:1.5px;font-size:12px;font-weight:700;color:var(--accent)}
+.hero h1{font-size:clamp(28px,4.4vw,44px);line-height:1.12;margin:14px 0 16px;letter-spacing:-.02em}
+.hero-sub{font-size:18px;color:var(--muted);max-width:64ch}
+.hero-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.hero-meta span{font-size:12.5px;font-weight:600;color:var(--muted);background:var(--surface);border:1px solid var(--border);padding:6px 12px;border-radius:999px}
+
+.objectives{background:linear-gradient(180deg,var(--surface),var(--surface));border:1px solid var(--border);border-radius:var(--radius);padding:24px 26px;margin:30px 0;box-shadow:var(--shadow)}
+.objectives h2{font-size:18px;margin-bottom:6px}
+.objectives p{color:var(--muted);margin-bottom:10px}
+.objectives ul{margin:0;padding-left:20px}
+.objectives li{margin:7px 0}
+
+/* sections */
+.section{padding:44px 0;border-bottom:1px solid var(--border);scroll-margin-top:18px}
+.section-head{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+.section-num{width:46px;height:46px;flex:0 0 46px;border-radius:13px;background:linear-gradient(135deg,var(--accent),#7c3aed);color:#fff;display:grid;place-items:center;font-size:20px;font-weight:800;box-shadow:var(--shadow)}
+.section-title{font-size:clamp(22px,3vw,30px);letter-spacing:-.01em;line-height:1.15}
+.section-sub{color:var(--muted);font-size:14.5px;margin-top:2px}
+
+/* content typography */
+.content{font-size:16px}
+.content h3{font-size:21px;margin:30px 0 10px;letter-spacing:-.01em;padding-bottom:6px;border-bottom:2px solid var(--surface-3)}
+.content h4{font-size:17px;margin:22px 0 8px}
+.content h5{font-size:15px;margin:18px 0 6px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.content p{margin:11px 0}
+.content ul,.content ol{margin:11px 0 11px 4px;padding-left:22px}
+.content li{margin:6px 0}
+.content strong{color:var(--text);font-weight:700}
+.content em{color:var(--muted)}
+.content a{color:var(--accent-d)}
+.content hr{border:none;border-top:1px solid var(--border);margin:26px 0}
+.content code{background:var(--surface-3);padding:2px 6px;border-radius:6px;font-size:.88em;font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace}
+blockquote{margin:16px 0;padding:16px 20px;background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;font-size:16.5px;color:var(--text)}
+blockquote p{margin:6px 0}
+
+/* labels (standalone bold) */
+.lbl{font-weight:700;font-size:12.5px;text-transform:uppercase;letter-spacing:.7px;margin:20px 0 4px;color:var(--muted);display:flex;align-items:center;gap:8px}
+.lbl::before{content:"";width:14px;height:3px;border-radius:2px;background:var(--muted)}
+.lbl-intuition{color:var(--intuition)} .lbl-intuition::before{background:var(--intuition)}
+.lbl-precise{color:var(--precise)} .lbl-precise::before{background:var(--precise)}
+.lbl-example{color:var(--example)} .lbl-example::before{background:var(--example)}
+.lbl-why{color:var(--why)} .lbl-why::before{background:var(--why)}
+.lbl-exam{color:var(--exam)} .lbl-exam::before{background:var(--exam)}
+/* emphasize what follows an exam-focus label */
+.lbl-exam + ul,.lbl-exam + p{background:var(--exam-bg);border:1px solid color-mix(in srgb,var(--exam) 28%,transparent);border-radius:10px;padding:12px 16px 12px 20px;margin-top:6px}
+html[data-theme="dark"] .lbl-exam + ul,html[data-theme="dark"] .lbl-exam + p{border-color:color-mix(in srgb,var(--exam) 40%,transparent)}
+
+/* inline callouts (bold label + colon) */
+.callout{position:relative;padding:11px 15px 11px 16px;margin:12px 0;border-radius:10px;background:var(--surface-2);border-left:4px solid var(--muted)}
+.callout strong:first-child{color:var(--text)}
+.co-intuition{border-color:var(--intuition);background:color-mix(in srgb,var(--intuition) 9%,var(--surface))}
+.co-precise{border-color:var(--precise);background:color-mix(in srgb,var(--precise) 8%,var(--surface))}
+.co-example{border-color:var(--example);background:color-mix(in srgb,var(--example) 9%,var(--surface))}
+.co-why{border-color:var(--why);background:color-mix(in srgb,var(--why) 9%,var(--surface))}
+.co-exam{border-color:var(--exam);background:var(--exam-bg)}
+.co-pros{border-color:var(--example);background:color-mix(in srgb,var(--example) 9%,var(--surface))}
+.co-cons{border-color:#ef4444;background:color-mix(in srgb,#ef4444 8%,var(--surface))}
+.co-prov{border-color:var(--prov);background:color-mix(in srgb,var(--prov) 9%,var(--surface))}
+.co-you{border-color:var(--you);background:color-mix(in srgb,var(--you) 11%,var(--surface))}
+.co-note{border-color:var(--muted)}
+
+/* tables */
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;background:var(--surface)}
+th,td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top}
+thead th{background:var(--surface-2);font-weight:700;font-size:13px;position:sticky;top:0}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:var(--surface-2)}
+td:first-child,th:first-child{padding-left:16px}
+
+/* ---------- diagrams ---------- */
+.diagram{margin:22px 0}
+.cards5{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.cc-card{position:relative;background:var(--surface);border:1px solid var(--border);border-top:3px solid var(--accent);border-radius:12px;padding:16px 14px 14px;box-shadow:var(--shadow)}
+.cc-card .cc-num{position:absolute;top:-12px;right:12px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px}
+.cc-card h4{font-size:14.5px;margin:2px 0 6px}
+.cc-card p{font-size:12.8px;color:var(--muted);margin:0 0 10px}
+.cc-1{border-top-color:#0ea5e9}.cc-2{border-top-color:#10b981}.cc-3{border-top-color:#6366f1}.cc-4{border-top-color:#f59e0b}.cc-5{border-top-color:#ec4899}
+.cc-1 .cc-num{background:#0ea5e9}.cc-2 .cc-num{background:#10b981}.cc-3 .cc-num{background:#6366f1}.cc-4 .cc-num{background:#f59e0b}.cc-5 .cc-num{background:#ec4899}
+.chip{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;padding:3px 9px;border-radius:999px;background:var(--surface-3);color:var(--muted)}
+
+/* nist mapping */
+.nist{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px 22px;box-shadow:var(--shadow)}
+.nist-cap{font-size:13px;color:var(--muted);margin-bottom:10px}
+.nist-def{font-size:18px;line-height:1.9}
+.hl{padding:2px 6px;border-radius:6px;font-weight:600;color:#0b1220}
+html[data-theme="dark"] .hl{color:#0b1220}
+.hl.bna{background:#bae6fd}.hl.oss{background:#fde68a}.hl.rp{background:#c7d2fe}.hl.re{background:#fbcfe8}
+.nist-legend{list-style:none;display:flex;flex-wrap:wrap;gap:14px;margin:16px 0 0;padding:14px 0 0;border-top:1px solid var(--border)}
+.nist-legend li{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted)}
+.nist-legend em{font-style:normal;opacity:.7}
+.key{width:14px;height:14px;border-radius:4px;display:inline-block;flex:0 0 14px}
+.key.bna{background:#7dd3fc}.key.oss{background:#fcd34d}.key.rp{background:#a5b4fc}.key.re{background:#f9a8d4}.key.ms{background:#cbd5e1}
+.key.you{background:var(--you)}.key.prov{background:var(--prov)}
+
+/* timeline */
+.timeline{display:flex;align-items:stretch;gap:6px;overflow-x:auto;padding:6px 2px 12px}
+.tl-stage{flex:1 1 0;min-width:140px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 13px;box-shadow:var(--shadow);border-top:3px solid var(--accent)}
+.tl-stage h4{font-size:15px;margin:8px 0 5px}
+.tl-stage p{font-size:12.6px;color:var(--muted);margin:0 0 9px}
+.tl-dot{width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px}
+.tl-mem{display:inline-block;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);background:var(--surface-3);padding:3px 8px;border-radius:6px}
+.tl-arrow{align-self:center;color:var(--border-2);font-size:22px;font-weight:700;flex:0 0 auto}
+.e1{border-top-color:#94a3b8}.e1 .tl-dot{background:#94a3b8}
+.e2{border-top-color:#0ea5e9}.e2 .tl-dot{background:#0ea5e9}
+.e3{border-top-color:#6366f1}.e3 .tl-dot{background:#6366f1}
+.e4{border-top-color:#f59e0b}.e4 .tl-dot{background:#f59e0b}
+.e5{border-top-color:#10b981}.e5 .tl-dot{background:#10b981}
+
+/* deployment cards */
+.cards4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.dp-card{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:12px;padding:15px 15px 13px;box-shadow:var(--shadow)}
+.dp-card h4{font-size:16px;margin-bottom:7px}
+.dp-card p{font-size:13px;color:var(--muted);margin-bottom:11px}
+.dp-pub{border-left-color:#10b981}.dp-priv{border-left-color:#6366f1}.dp-hyb{border-left-color:#f59e0b}.dp-com{border-left-color:#ec4899}
+
+/* service stack matrix */
+.stack-matrix{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);overflow-x:auto}
+.sm-grid{display:grid;grid-template-columns:1.4fr repeat(4,1fr);gap:5px;min-width:540px}
+.sm-head{background:var(--surface-3);font-weight:800;font-size:13px;text-align:center;padding:9px 6px;border-radius:8px}
+.sm-corner{text-align:left;background:transparent;font-weight:700;color:var(--muted)}
+.h-iaas{color:var(--accent-d)}.h-paas{color:var(--why)}.h-saas{color:var(--example)}
+.sm-layer{font-size:12.8px;font-weight:600;padding:9px 10px;background:var(--surface-2);border-radius:8px;display:flex;align-items:center}
+.sm-cell{text-align:center;font-size:12.5px;font-weight:700;padding:9px 6px;border-radius:8px;display:flex;align-items:center;justify-content:center}
+.sm-cell.you{background:color-mix(in srgb,var(--you) 22%,var(--surface));color:#7c4a03}
+.sm-cell.prov{background:color-mix(in srgb,var(--prov) 20%,var(--surface));color:#1e40af}
+html[data-theme="dark"] .sm-cell.you{color:#fde68a}
+html[data-theme="dark"] .sm-cell.prov{color:#bfdbfe}
+.sm-legend{display:flex;flex-wrap:wrap;gap:18px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
+.sm-legend span{display:flex;align-items:center;gap:7px}
+.sm-note{opacity:.75;font-style:italic}
+
+/* pizza */
+.pizza{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow)}
+.pz-bar{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:12px;gap:8px;flex-wrap:wrap}
+.pz-arrow{font-weight:600;letter-spacing:.3px}
+.pz-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.pz-card{text-align:center;padding:14px 8px;border-radius:11px;border:1px solid var(--border);background:linear-gradient(180deg,var(--surface-2),var(--surface))}
+.pz-card h5{font-size:13.5px;margin:0 0 4px;color:var(--accent-d);text-transform:none;letter-spacing:0}
+.pz-card p{font-size:12.5px;color:var(--muted);margin:0}
+.pz-cards .pz-card:nth-child(1){border-top:3px solid #94a3b8}
+.pz-cards .pz-card:nth-child(2){border-top:3px solid var(--accent)}
+.pz-cards .pz-card:nth-child(3){border-top:3px solid var(--why)}
+.pz-cards .pz-card:nth-child(4){border-top:3px solid var(--example)}
+
+/* glossary */
+.gloss-search{width:100%;padding:12px 16px;font-size:15px;border:1px solid var(--border-2);border-radius:11px;background:var(--surface);color:var(--text);margin:4px 0 18px}
+.gloss-search:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.gloss-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.gterm{background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:13px 15px;box-shadow:var(--shadow)}
+.gterm h4{font-size:14.5px;margin-bottom:4px;color:var(--accent-d)}
+.gterm p{font-size:13.2px;color:var(--muted);margin:0}
+
+/* cheat sheet */
+.cheat .section-num{background:linear-gradient(135deg,var(--exam),#dc2626)}
+.cheat-content{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:8px 24px 22px;box-shadow:var(--shadow)}
+.cheat-content h3{color:var(--accent-d)}
+.cheat-content blockquote{font-size:15px}
+
+/* floating buttons */
+#themeBtn,#topBtn{position:fixed;z-index:60;width:44px;height:44px;border-radius:50%;border:1px solid var(--border-2);background:var(--surface);color:var(--text);cursor:pointer;box-shadow:var(--shadow);font-size:18px;transition:transform .15s,opacity .2s}
+#themeBtn{top:16px;right:16px}
+#themeBtn:hover,#topBtn:hover{transform:translateY(-2px)}
+#topBtn{bottom:22px;right:22px;opacity:0;pointer-events:none;font-weight:800}
+#topBtn.show{opacity:1;pointer-events:auto}
+
+/* responsive */
+@media(max-width:1080px){.cards5{grid-template-columns:repeat(2,1fr)}.cards4{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){
+  .sidebar{position:sticky;top:0;width:100%;flex:0 0 auto;height:auto;border-right:none;border-bottom:1px solid var(--border);z-index:50}
+  .layout{flex-direction:column}
+  .brand{padding-bottom:10px}
+  .toc summary{display:block;cursor:pointer;font-weight:700;font-size:14px;padding:8px 12px;border-radius:10px;background:var(--surface-2);list-style:none}
+  .toc summary::-webkit-details-marker{display:none}
+  .toc summary::after{content:" ▾";color:var(--muted)}
+  .toc details:not([open]) ul{display:none!important}
+  .toc ul{display:block!important;padding-top:8px}
+  .side-foot{display:none}
+  .gloss-grid{grid-template-columns:1fr}
+  .cards5{grid-template-columns:1fr 1fr}
+  .pz-cards{grid-template-columns:1fr 1fr}
+  .hero{padding:30px 0 24px}
+}
+@media(max-width:480px){.cards5,.cards4,.pz-cards{grid-template-columns:1fr}}
+
+@media print{
+  .sidebar,#themeBtn,#topBtn,#progress{display:none!important}
+  .layout,.main{max-width:none;margin:0;padding:0}
+  .section{break-inside:avoid}
+  body{background:#fff}
+  .diagram,.table-wrap,.gterm,.objectives{box-shadow:none}
+}
+</style>
+<link rel="stylesheet" href="mobile.css">
+</head>
+<body>
+<div id="progress"></div>
+<button id="themeBtn" title="Toggle light/dark" aria-label="Toggle theme">&#9680;</button>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark">CC</div><div><strong>Lecture 1</strong><span>Intro to Cloud Computing</span></div></div>
+    <nav class="toc">
+      <details open>
+        <summary>Contents</summary>
+        <ul><li><a href="#s1"><span class="nav-num">1</span>Cloud Computing Is Around Us</a></li><li><a href="#s2"><span class="nav-num">2</span>The Five Essential Characteristics</a></li><li><a href="#s3"><span class="nav-num">3</span>Definition &amp; Terminology</a></li><li><a href="#s4"><span class="nav-num">4</span>Origin &amp; Development</a></li><li><a href="#s5"><span class="nav-num">5</span>Cloud Computing Models</a></li><li><a href="#glossary"><span class="nav-num">G</span>Glossary</a></li><li><a href="#cheat"><span class="nav-num">&#9733;</span>Cheat-Sheet</a></li></ul>
+      </details>
+    </nav>
+    <div class="side-foot">Study guide &middot; 5 sections + glossary</div>
+  </aside>
+
+  <main class="main">
+    <header class="hero">
+      <p class="eyebrow">Cloud Computing &middot; Midterm Study Guide</p>
+      <h1>A Brief Introduction to Cloud Computing</h1>
+      <p class="hero-sub">A complete, exam-ready walk-through of Lecture 1 &mdash; what the cloud is, the five characteristics that define it, the NIST definition, how computing evolved into it, and the deployment &amp; service models.</p>
+      <div class="hero-meta">
+        <span>38 slides distilled</span><span>5 deep-dive sections</span><span>Diagrams + glossary + cheat-sheet</span>
+      </div>
+    </header>
+
+    <section class="objectives">
+      <h2>Learning objectives</h2>
+      <p>By the end of this guide you should be able to:</p>
+      <ul>
+        <li>Describe <strong>what cloud computing is</strong> and why it is a service-delivery model, not a technology.</li>
+        <li>Recall and apply the <strong>five essential characteristics</strong> (NIST) and how they interconnect.</li>
+        <li>Quote and dissect the <strong>NIST definition</strong>, mapping each phrase to a characteristic.</li>
+        <li>Trace the <strong>history of computing</strong> from serial to cloud, including the parallel-vs-distributed distinction.</li>
+        <li>Distinguish the <strong>deployment models</strong> (public/private/hybrid/community) from the <strong>service models</strong> (IaaS/PaaS/SaaS).</li>
+      </ul>
+    </section>
+
+    <section id="s1" class="section"><div class="section-head"><span class="section-num">1</span><div><h2 class="section-title">Cloud Computing Is Around Us</h2><p class="section-sub">Where the cloud already lives in your day</p></div></div><div class="content"><p>Cloud computing is not a future technology — it is the infrastructure already powering most of the digital services you use daily. This section grounds the abstract concept of "the cloud" in two concrete anchors: the structured catalog of services offered by a public cloud provider (using Huawei Cloud as the teaching example), and the familiar consumer applications that already run on cloud infrastructure. Understanding these two anchors bridges the gap between the engineering definition of cloud computing and lived experience.</p>
+<hr />
+<h3 id="cloud-service-categories">Cloud Service Categories</h3>
+<p class="lbl lbl-intuition">Intuition</p>
+<p>When you walk into a hardware store, the products are organized by category: tools, plumbing, electrical, paint. A cloud provider's product catalog works the same way. Thousands of distinct services are grouped into logical categories so engineers can navigate to what they need. The categories are not arbitrary — they reflect the layered nature of computing itself, from raw hardware resources up to finished application functionality.</p>
+<p class="lbl lbl-precise">Precise explanation</p>
+<p>A <strong>public cloud service catalog</strong> is a menu of on-demand IT capabilities that a provider makes available over the internet, billed on a consumption or subscription basis. Huawei Cloud (like AWS, Azure, and Google Cloud) organizes its catalog into major service families. The most fundamental ones are:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Category</th>
+<th>What it provides</th>
+<th>Analogy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Compute</strong></td>
+<td>Processing power — virtual machines, containers, serverless functions</td>
+<td>Renting a CPU and RAM</td>
+</tr>
+<tr>
+<td><strong>Storage</strong></td>
+<td>Persistent data storage — object storage, block storage, file storage</td>
+<td>Renting a hard drive or filing cabinet</td>
+</tr>
+<tr>
+<td><strong>Network</strong></td>
+<td>Connectivity and traffic management — virtual private clouds, load balancers, CDNs, DNS</td>
+<td>Renting the cables, routers, and switches</td>
+</tr>
+<tr>
+<td><strong>Application</strong></td>
+<td>Higher-level managed services — databases, message queues, API gateways, AI/ML platforms</td>
+<td>Renting pre-built software infrastructure</td>
+</tr>
+</tbody>
+</table></div>
+<p>Beyond these four, most providers also offer categories such as Security, Big Data/Analytics, IoT, Developer Tools, and Management &amp; Monitoring.</p>
+<p class="lbl lbl-example">Example / analogy</p>
+<p>Think of building a web application. You need a server to run your code (<strong>Compute</strong>), a place to store user uploads and database files (<strong>Storage</strong>), a way to route internet traffic to your server and connect it securely to a database (<strong>Network</strong>), and perhaps a managed database engine so you do not have to install and maintain one yourself (<strong>Application</strong>). Each need maps to a service category. The cloud portal is the storefront where you select and configure each piece.</p>
+<p class="lbl lbl-why">Why it matters / connections</p>
+<p>This categorical structure is directly linked to the <strong>service model taxonomy</strong> you will encounter throughout the course: IaaS (Infrastructure as a Service) maps most naturally to Compute, Storage, and Network; PaaS (Platform as a Service) maps to Application and managed runtimes; SaaS (Software as a Service) sits on top of all of them. Understanding categories helps you reason about <em>where in the stack</em> a given service lives and <em>who is responsible for what</em>.</p>
+<p class="lbl lbl-exam">Exam focus</p>
+<ul>
+<li>Know the four core categories and a representative service from each.</li>
+<li>Be able to explain <em>why</em> services are grouped this way (layered abstraction).</li>
+<li>Distinguish between a service <em>category</em> (a grouping) and a specific service <em>product</em> within it (e.g., "Compute" is a category; "Elastic Cloud Server" is a specific product inside Compute).</li>
+<li>Common confusion: students conflate "storage" with "database." Block/object/file storage is raw data persistence; a managed database is an Application-layer service that <em>uses</em> storage underneath.</li>
+</ul>
+<hr />
+<h3 id="elastic-cloud-server-ecs-cloud-compute-in-detail">Elastic Cloud Server (ECS) — Cloud Compute in Detail</h3>
+<p class="lbl lbl-intuition">Intuition</p>
+<p>The most fundamental cloud compute resource is the <strong>virtual machine (VM)</strong> — a software-emulated computer that runs on physical servers inside a cloud data center. Huawei Cloud calls its VM product the <strong>Elastic Cloud Server (ECS)</strong>. The "elastic" in the name signals one of cloud computing's defining properties: the resource can be scaled up, scaled down, or released entirely, on demand.</p>
+<p class="lbl lbl-precise">Precise explanation</p>
+<p>An <strong>ECS instance</strong> is a virtualized server provisioned from a pool of physical hardware. When you subscribe to an ECS, the cloud platform's <strong>hypervisor</strong> (virtualization layer) carves a slice of a physical server's CPU, memory, and storage, and presents it to you as a standalone, fully functional computer running an operating system of your choice.</p>
+<p>An <strong>ECS flavour</strong> (also called an <strong>instance type</strong> in AWS/Azure terminology) is a pre-defined hardware specification template. Just as a laptop listing says "Intel Core i7, 16 GB RAM, 512 GB SSD," an ECS flavour specifies:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Cloud term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CPU</td>
+<td><strong>vCPU</strong> (virtual CPU)</td>
+<td>A virtualized processor core mapped to a physical core or thread</td>
+</tr>
+<tr>
+<td>Memory</td>
+<td><strong>RAM</strong> (GB)</td>
+<td>Dedicated memory allocated to the instance</td>
+</tr>
+<tr>
+<td>Local disk</td>
+<td><strong>System disk / Data disk</strong></td>
+<td>Persistent block storage attached to the instance</td>
+</tr>
+<tr>
+<td>Network</td>
+<td><strong>Bandwidth / NIC</strong></td>
+<td>Network interface speed and egress capacity</td>
+</tr>
+<tr>
+<td>GPU (some flavours)</td>
+<td><strong>vGPU / dedicated GPU</strong></td>
+<td>Accelerated compute for ML/graphics workloads</td>
+</tr>
+</tbody>
+</table></div>
+<p>Flavours are organized into <strong>families</strong> targeting different workload profiles:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Flavour family</th>
+<th>Characteristics</th>
+<th>Typical use case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>General-purpose</strong></td>
+<td>Balanced vCPU-to-memory ratio</td>
+<td>Web servers, small databases, development</td>
+</tr>
+<tr>
+<td><strong>Compute-optimized</strong></td>
+<td>High vCPU count, lower memory ratio</td>
+<td>CPU-intensive batch jobs, gaming servers</td>
+</tr>
+<tr>
+<td><strong>Memory-optimized</strong></td>
+<td>High memory-to-vCPU ratio</td>
+<td>In-memory databases, caching (Redis), SAP HANA</td>
+</tr>
+<tr>
+<td><strong>GPU-accelerated</strong></td>
+<td>Attached GPU cards</td>
+<td>Deep learning training, rendering, HPC</td>
+</tr>
+<tr>
+<td><strong>Storage-optimized</strong></td>
+<td>High-throughput local NVMe disks</td>
+<td>NoSQL databases, data warehousing</td>
+</tr>
+</tbody>
+</table></div>
+<p class="lbl lbl-example">Example / analogy — extending the slide's buy-a-PC analogy</p>
+<p>Buying a new PC: you go to a store, choose a model with specific CPU/RAM/storage specs, pay once, take it home, set it up yourself, and own it until it breaks or you discard it.</p>
+<p>Subscribing to an ECS: you open a browser, choose a flavour with specific vCPU/RAM/disk specs, pay per hour (or reserve for a discount), and the server is ready in seconds. You do not own any physical hardware.</p>
+<p>The <em>critical differences</em> that make ECS (and cloud compute generally) transformative:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Dimension</th>
+<th>Physical PC / server</th>
+<th>ECS (cloud VM)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Provisioning time</strong></td>
+<td>Hours to days (order, ship, rack, cable, install OS)</td>
+<td>Seconds to minutes</td>
+</tr>
+<tr>
+<td><strong>Ownership</strong></td>
+<td>You own the hardware</td>
+<td>Provider owns hardware; you rent capacity</td>
+</tr>
+<tr>
+<td><strong>Scalability</strong></td>
+<td>Fixed; upgrade requires new hardware purchase</td>
+<td>Resize (change flavour) or add more instances on demand</td>
+</tr>
+<tr>
+<td><strong>Payment model</strong></td>
+<td>Large upfront capital expenditure (CapEx)</td>
+<td>Ongoing operational expenditure (OpEx); pay-per-use</td>
+</tr>
+<tr>
+<td><strong>Failure responsibility</strong></td>
+<td>You replace failed hardware</td>
+<td>Provider replaces failed hardware; you may reconfigure the instance</td>
+</tr>
+<tr>
+<td><strong>Geographic reach</strong></td>
+<td>One physical location</td>
+<td>Launch instances in data centers worldwide</td>
+</tr>
+<tr>
+<td><strong>Elasticity</strong></td>
+<td>None; idle hardware still costs money</td>
+<td>Terminate when not needed; cost drops to zero</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>The "elastic" property</strong> deserves emphasis: a traditional server running at 5% CPU utilization at 2 AM still costs the same as when it runs at 95% CPU at noon. An ECS can be stopped (billing stops or drops to storage-only cost) or its flavour downgraded during low-traffic periods, then scaled back up before peak load. This elasticity is the economic engine behind cloud adoption.</p>
+<p class="lbl lbl-why">Why it matters / connections</p>
+<p>ECS is the canonical example of <strong>IaaS</strong> — you get virtualized hardware (compute, storage, network interface), and you are responsible for everything above the hypervisor: OS installation, patching, middleware, application deployment, and security hardening. The cloud provider manages the physical data center, the hardware, the hypervisor, and the network fabric. Understanding ECS concretely makes the IaaS/PaaS/SaaS distinction easier to grasp: as you move up the service stack, more of these responsibilities shift to the provider.</p>
+<p class="lbl lbl-exam">Exam focus</p>
+<ul>
+<li>Know what <strong>vCPU</strong>, <strong>RAM</strong>, and <strong>disk</strong> mean in the ECS context and how they map to physical hardware concepts.</li>
+<li>Be able to explain why ECS is classified as <strong>IaaS</strong>.</li>
+<li>Articulate the differences between owning a physical server and renting an ECS across the dimensions: cost model, elasticity, provisioning time, and operational responsibility.</li>
+<li>Know what <strong>"flavour" / "instance type"</strong> means: it is a <em>template</em> of hardware specifications, not a specific physical machine.</li>
+<li>Common confusion: students think "stopping" an ECS destroys the data. Clarify: stopping an instance typically preserves the attached persistent disk; <em>terminating</em> (deleting) the instance may delete ephemeral local storage but attached volumes can be retained.</li>
+<li>Common confusion: vCPU is not a physical CPU core in a 1:1 ratio. One physical core may be shared across multiple vCPUs depending on the hypervisor configuration and flavour type.</li>
+</ul>
+<hr />
+<h3 id="cloud-you-already-use">Cloud You Already Use</h3>
+<p class="lbl lbl-intuition">Intuition</p>
+<p>Most students using this study guide have been cloud users for years without knowing it. Every time you check Gmail, save a file to Google Drive, watch Netflix, post on Instagram, or edit a shared Google Doc, you are consuming cloud-delivered services. This is important pedagogically: it means cloud computing is not alien — you already understand it as a user. The task now is to understand it as an engineer or architect.</p>
+<p class="lbl lbl-precise">Precise explanation</p>
+<p>Consumer cloud services are almost universally delivered under the <strong>SaaS (Software as a Service)</strong> model: the provider manages the entire stack (hardware, OS, runtime, application), and the user interacts only with the finished software, typically through a web browser or mobile app. Under the hood, these SaaS products are built on top of IaaS and PaaS resources — often from the same or a third-party cloud provider.</p>
+<p class="lbl">Real-world examples mapped to cloud concepts</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Everyday service</th>
+<th>Cloud category</th>
+<th>Service model</th>
+<th>Core cloud capability used</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Gmail / Outlook 365</strong></td>
+<td>Webmail</td>
+<td>SaaS</td>
+<td>Compute (mail servers), Storage (email/attachment storage), Network (global delivery)</td>
+</tr>
+<tr>
+<td><strong>Google Drive / OneDrive / Dropbox</strong></td>
+<td>Online file storage</td>
+<td>SaaS</td>
+<td>Object Storage at scale; synchronization across devices</td>
+</tr>
+<tr>
+<td><strong>Netflix / Spotify / YouTube</strong></td>
+<td>Media streaming</td>
+<td>SaaS</td>
+<td>Content Delivery Network (CDN) from Network category; massive object storage for media files; Compute for transcoding</td>
+</tr>
+<tr>
+<td><strong>Instagram / TikTok / X (Twitter)</strong></td>
+<td>Social media</td>
+<td>SaaS</td>
+<td>Compute for feed algorithms, Storage for images/videos, Network for global low-latency access</td>
+</tr>
+<tr>
+<td><strong>Google Docs / Microsoft 365</strong></td>
+<td>Online productivity suite</td>
+<td>SaaS</td>
+<td>Compute (collaborative editing servers), Storage (document persistence), real-time sync infrastructure</td>
+</tr>
+<tr>
+<td><strong>WhatsApp / iMessage</strong></td>
+<td>Cloud-backed messaging</td>
+<td>SaaS</td>
+<td>Compute for message routing, Storage for media and message history backup</td>
+</tr>
+<tr>
+<td><strong>App Store / Google Play</strong></td>
+<td>Software distribution</td>
+<td>SaaS</td>
+<td>Object Storage (app binaries), CDN (fast downloads worldwide), Compute (authentication, billing)</td>
+</tr>
+<tr>
+<td><strong>iCloud / Google Photos</strong></td>
+<td>Personal backup</td>
+<td>SaaS</td>
+<td>Object Storage with intelligent tiering; AI/ML (Application category) for photo recognition</td>
+</tr>
+</tbody>
+</table></div>
+<p class="lbl">A deeper look at two examples</p>
+<p><strong>Netflix</strong> is a textbook cloud-native SaaS application. It runs almost entirely on AWS (a competing cloud to Huawei Cloud), using hundreds of distinct cloud services. When you press play, the video is not streamed from one server — it is distributed via a CDN with edge nodes physically close to your ISP, so that a viewer in Cairo and a viewer in Tokyo both experience low latency. The video file itself was transcoded into dozens of quality levels (different bitrates and resolutions) using massively parallel Compute instances, and stored in Object Storage. The recommendation algorithm runs on managed ML infrastructure (Application category). Netflix is notable precisely because it shows that even the largest consumer applications do not own their own data centers — they rent from cloud providers.</p>
+<p><strong>Google Drive</strong> exemplifies cloud <strong>object storage</strong> as a consumer product. When you upload a file, it is stored with redundancy across multiple physical data centers (so it survives a hardware failure), accessible from any device, and indexed so you can search it. The consumer experience — "my files, accessible everywhere" — is built on the same underlying object storage technology that enterprises use to store petabytes of data.</p>
+<p class="lbl lbl-why">Why it matters / connections</p>
+<p>Recognizing familiar services as cloud deployments does two things. First, it provides intuition for <em>why</em> cloud properties matter: Gmail works whether your phone is in New York or Singapore because the underlying infrastructure spans global regions (geographic distribution). Your Google Drive files survive even if one data center burns down because of <strong>redundancy and replication</strong> (fault tolerance). Netflix does not crash when 50 million people start streaming a new show simultaneously because it auto-scales Compute instances (elasticity). Second, it motivates the service model taxonomy: as a <em>user</em> of Gmail you need zero knowledge of the Linux servers underneath; as a <em>builder</em> of the next Gmail, you would provision ECS instances, configure storage, and manage the network — i.e., work at the IaaS/PaaS layer.</p>
+<p class="lbl lbl-exam">Exam focus</p>
+<ul>
+<li>Be able to give 3-5 concrete consumer examples of SaaS and identify which underlying cloud service categories they rely on.</li>
+<li>Understand that SaaS hides the infrastructure: users see an application, not servers or storage buckets.</li>
+<li>Tie the consumer examples back to cloud properties: <strong>elasticity</strong> (Netflix scaling for a new release), <strong>global reach</strong> (accessing Drive from anywhere), <strong>fault tolerance</strong> (files surviving hardware failure).</li>
+<li>Common confusion: students think "cloud" means only enterprise IT. Emphasize: the cloud is equally (or more) present in everyday consumer life.</li>
+<li>Common confusion: not all online software is "cloud" in the technical sense. A website hosted on a single physical server in someone's basement is "online" but not elastic, not on-demand, and not cloud by the formal NIST definition. The distinguishing properties are on-demand self-service, broad network access, resource pooling, rapid elasticity, and measured service.</li>
+</ul>
+<hr />
+<h3 id="key-takeaways">Key Takeaways</h3>
+<ul>
+<li><strong>Cloud providers offer structured service catalogs</strong> organized into categories — Compute, Storage, Network, and Application are the four foundational ones — reflecting the layered architecture of computing itself.</li>
+<li><strong>An ECS (Elastic Cloud Server) is a virtual machine</strong>: a software-emulated computer with defined vCPU, memory, and disk specs (called a "flavour"), hosted on physical hardware in a cloud data center.</li>
+<li><strong>ECS flavours are analogous to PC hardware specs</strong>, but the similarity ends there: ECS instances are provisioned in seconds, billed per use, elastically resizable, and the provider manages the underlying hardware.</li>
+<li><strong>The defining ECS advantages over a physical server</strong> are elasticity (scale up/down on demand), no upfront capital cost (OpEx vs. CapEx), global availability, and provider-managed hardware maintenance.</li>
+<li><strong>ECS is a canonical IaaS example</strong>: you manage the OS and above; the provider manages everything below the hypervisor.</li>
+<li><strong>Most consumer apps you use daily are SaaS cloud products</strong>: Gmail, Google Drive, Netflix, Spotify, Instagram, and Google Docs all run on cloud infrastructure, using Compute for processing, Storage for data, and Network/CDN for global delivery.</li>
+<li><strong>Cloud properties you already experience</strong> as a consumer include elasticity (Netflix not crashing on launch day), redundancy (Drive files surviving hardware failures), and global access (email available from any device, anywhere).</li>
+<li><strong>The gap between user and builder</strong>: as a consumer you interact with the SaaS layer; as an engineer you provision and manage the IaaS/PaaS layer that makes those experiences possible — understanding this distinction is foundational to the rest of the course.</li>
+</ul></div></section>
+<section id="s2" class="section"><div class="section-head"><span class="section-num">2</span><div><h2 class="section-title">The Five Essential Characteristics</h2><p class="section-sub">The NIST five that define cloud computing</p></div></div><div class="content"><p>The National Institute of Standards and Technology (NIST) defines cloud computing through five essential characteristics that together distinguish it from conventional hosted or on-premises computing. These characteristics are not independent features but a tightly coupled system: resource pooling makes on-demand self-service possible, broad network access makes the service reachable, rapid elasticity makes it responsive to demand, and measured service makes the whole model economically accountable. Mastering these five characteristics and their interdependencies is critical for any cloud computing exam.</p>
+
+<div class="diagram cards5" aria-label="The five essential characteristics of cloud computing">
+  <div class="cc-card cc-1"><span class="cc-num">1</span><h4>On-demand self-service</h4><p>Provision resources yourself, automatically — no human at the provider.</p><span class="chip">Unilateral</span></div>
+  <div class="cc-card cc-2"><span class="cc-num">2</span><h4>Broad network access</h4><p>Reachable over standard networks, from any device.</p><span class="chip">Ubiquitous</span></div>
+  <div class="cc-card cc-3"><span class="cc-num">3</span><h4>Resource pooling</h4><p>Shared multi-tenant pool, allocated at fine granularity.</p><span class="chip">Multi-tenant</span></div>
+  <div class="cc-card cc-4"><span class="cc-num">4</span><h4>Rapid elasticity</h4><p>Scale out/in (or up/down) quickly to match demand.</p><span class="chip">Elastic</span></div>
+  <div class="cc-card cc-5"><span class="cc-num">5</span><h4>Measured service</h4><p>Usage is metered; billing &amp; quotas are based on it.</p><span class="chip">Metered</span></div>
+</div>
+<hr />
+<h3 id="1-on-demand-self-service">1. On-Demand Self-Service</h3>
+<p class="lbl lbl-intuition">Intuition</p>
+<p>Think of a supermarket: you walk in, read labels, compare brands, check prices, and put items in your cart — entirely on your own, without a store employee approving each item you pick up. Cloud computing works the same way. A user decides what resources they need, selects them from a catalog or portal, and provisions them immediately — no phone call, no ticket, no waiting for an administrator to act.</p>
+<p class="lbl lbl-precise">Precise explanation</p>
+<p>A consumer can <em>unilaterally</em> provision computing capabilities — such as server time, virtual machines, network storage, databases — as needed, <em>automatically</em>, without requiring human interaction with each service provider. "Unilaterally" is key: the action is initiated and completed entirely by the consumer, not by the provider's staff. The provisioning occurs through automated systems (web portals, APIs, command-line tools) that respond without human involvement on the provider's side.</p>
+<p class="callout co-note"><strong>Prerequisite:</strong> The consumer must understand their own needs and must know which products or service tiers satisfy them. Self-service places responsibility for correct resource selection on the consumer, not the provider.</p>
+<p class="lbl lbl-example">Example / analogy</p>
+<p>The slide's analogy is a supermarket — you compare prices, brands, and product descriptions, then choose without staff help. Another useful analogy is an ATM: you insert your card, select an amount, and receive cash with no bank teller involved. If you request an amount your account cannot cover, the machine rejects it automatically — the system enforces constraints without human mediation.</p>
+<p class="lbl lbl-why">Why it matters / connections</p>
+<p>On-demand self-service is only possible <em>because</em> of resource pooling (characteristic 3). If resources were not pre-pooled and available in a fine-grained, ready-to-allocate state, instant provisioning could not happen — there would be nothing ready to hand over automatically. Self-service is also the mechanism through which rapid elasticity (characteristic 4) is exercised: scaling out additional servers during a demand spike is an act of on-demand self-service, often triggered automatically by policy.</p>
+<p class="lbl lbl-exam">Exam focus</p>
+<ul>
+<li>Key phrase: <strong>"without requiring human interaction with each service provider"</strong> — the provider's humans are not in the loop per transaction.</li>
+<li>Common confusion: Self-service does not mean unsupported. Providers still offer support channels; self-service refers specifically to the <em>provisioning</em> action.</li>
+<li>The consumer bears responsibility for knowing what they need — if they provision the wrong resource type, that is on them.</li>
+</ul>
+<hr />
+<h3 id="2-broad-network-access">2. Broad Network Access</h3>
+<p class="lbl lbl-intuition">Intuition</p>
+<p>Cloud is fundamentally computing delivered <em>over a network</em>. If you cannot reach it, you cannot use it. The design principle is that the service should be reachable from wherever you are, on whatever device you have.</p>
+<p class="lbl lbl-precise">Precise explanation</p>
+<p>Capabilities are available over the network and accessed through standard mechanisms that promote use by heterogeneous thin or thick client platforms. The network in question is typically the public Internet, though private networks qualify too. "Standard mechanisms" means standard protocols (HTTPS, TCP/IP, REST APIs) rather than proprietary connections requiring special hardware. Any device that can connect to the network — PC, laptop, tablet, smartphone, thin client — should be able to reach the service.</p>
+<p class="lbl lbl-example">Example / analogy</p>
+<p>The slide's point: any electronic device (PC, tablet, cell phone) can connect to the Internet, and therefore can access cloud services as long as there is network connectivity. Another analogy is the electric power grid: electricity is delivered through a standardized interface (the wall socket). You plug in a lamp, a phone charger, or a refrigerator — the grid does not care what device you use, as long as it fits the standard interface. Broad network access is the cloud equivalent of the standardized socket.</p>
+<p class="lbl lbl-why">Why it matters / connections</p>
+<p>Broad network access is a <em>necessary condition</em> for cloud computing: without it, the service is just a data center. It is what transforms pooled, elastic, measured resources into a globally accessible utility. It also enables the self-service model (characteristic 1) — you can only use a self-service portal if you can reach it from your device. The "any device" principle is what differentiates cloud from a traditional intranet or VPN-only corporate system.</p>
+<p class="lbl lbl-exam">Exam focus</p>
+<ul>
+<li>Key phrase: <strong>"standard mechanisms"</strong> — not proprietary protocols; standard network access (HTTP/S, APIs).</li>
+<li>The characteristic is about <em>reachability and device agnosticism</em>, not about network speed or bandwidth guarantees (those are SLA concerns, not part of this characteristic's definition).</li>
+<li>Common confusion: Broad network access does not strictly require the public Internet — a private cloud on a corporate WAN still satisfies this characteristic, as long as it uses standard protocols and is accessible from standard devices.</li>
+</ul>
+<hr />
+<h3 id="3-resource-pooling">3. Resource Pooling</h3>
+<p class="lbl lbl-intuition">Intuition</p>
+<p>Imagine a large bank of electrical generators feeding a shared power grid. Individual buildings do not own their own generators; they draw from the pool as needed. The pool is managed so that capacity can be shifted dynamically: if one district needs more, the grid re-routes supply. No building knows or cares which generator is currently serving it. Resource pooling is the cloud equivalent: a large shared infrastructure, dynamically allocated to whoever needs it, with the underlying physical details hidden.</p>
+<p class="lbl lbl-precise">Precise explanation</p>
+<p>The provider's computing resources are pooled to serve multiple consumers using a <em>multi-tenant model</em>. Resources are dynamically assigned and reassigned according to consumer demand. The critical nuance from the lecture: pooling is not simply placing all hardware of the same type on the same rack. It requires breaking resources down to the finest possible granularity so they can be allocated flexibly and on-demand. For example:</p>
+<ul>
+<li><strong>Compute resources</strong> = CPU cores + memory.</li>
+<li><strong>Pooled CPU</strong> is made available per <em>core</em> (or even per vCPU thread), not per physical machine.</li>
+<li>Consumers request "2 vCPUs, 4 GB RAM" — they do not know whether those cores are on an AMD EPYC or an Intel Xeon processor. The physical heterogeneity is <strong>abstracted away</strong>.</li>
+</ul>
+<p>This abstraction is called <em>location independence</em> in NIST terminology: consumers generally have no control over or knowledge of the exact physical location of the resources (though they may specify location at a higher level, such as region or country).</p>
+<p><strong>Multi-tenancy</strong> is the direct consequence: multiple consumers share the same physical infrastructure simultaneously, isolated from each other by virtualization or containerization layers.</p>
+<p class="lbl lbl-example">Example / analogy</p>
+<p>The slide's example is CPU pooling — consumers use cores without knowing whether they are AMD or Intel. Another analogy is a taxi fleet: riders do not own cars; they request a ride and get whatever car is available. The dispatcher (the hypervisor/scheduler) allocates the nearest available car. The rider does not know, or care, whether it is a Toyota or a Honda.</p>
+<p class="lbl lbl-why">Why it matters / connections</p>
+<p>Resource pooling is the <strong>foundational prerequisite</strong> for on-demand self-service. Without a pre-built, granularly subdivided pool of resources, instant provisioning is impossible — there is nothing ready to allocate. Pooling also enables rapid elasticity (characteristic 4): because resources are pooled rather than dedicated, capacity can shift between tenants as demand changes. And because usage is shared and measurable per tenant, pooling is what makes measured service (characteristic 5) necessary and technically tractable.</p>
+<p class="lbl lbl-exam">Exam focus</p>
+<ul>
+<li>Key phrase: <strong>"multi-tenant model"</strong> — multiple customers sharing the same physical infrastructure.</li>
+<li>Key phrase: <strong>"finest granularities"</strong> — pooling is about granular subdivision, not just aggregation.</li>
+<li>Common confusion: Pooling is not just putting servers in the same room. It requires abstraction (hiding physical differences), dynamic allocation, and multi-tenancy.</li>
+<li>The <em>hiding of physical heterogeneity</em> (AMD vs Intel example) is an important exam detail from the lecture.</li>
+<li>Resource pooling enables self-service; without it, self-service would require a human to physically set up a server.</li>
+</ul>
+<hr />
+<h3 id="4-rapid-elasticity">4. Rapid Elasticity</h3>
+<p class="lbl lbl-intuition">Intuition</p>
+<p>A rubber band stretches when you pull it and snaps back when you release. An elastic cloud deployment scales out when demand rises and scales back in when demand falls — ideally without the user having to think about it, and certainly without provisioning a permanent over-sized infrastructure just to handle rare peak loads.</p>
+<p class="lbl lbl-precise">Precise explanation</p>
+<p>Capabilities can be <em>elastically provisioned and released</em> — in some cases automatically — to scale rapidly outward and inward commensurate with demand. From the consumer's perspective, the capabilities available for provisioning often appear to be unlimited and can be purchased in any quantity at any time.</p>
+<p>The lecture distinguishes two dimensions of scaling:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Scaling Type</th>
+<th>Also Called</th>
+<th>What Changes</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Horizontal</strong></td>
+<td>Scale Out / Scale In</td>
+<td><em>Quantity</em> of servers (instances)</td>
+<td>Add 10 more web servers during peak; remove them after</td>
+</tr>
+<tr>
+<td><strong>Vertical</strong></td>
+<td>Scale Up / Scale Down</td>
+<td><em>Resources per server</em> (CPU, RAM)</td>
+<td>Resize a VM from 4 vCPUs to 16 vCPUs</td>
+</tr>
+</tbody>
+</table></div>
+<p>Scaling can be:</p>
+<ul>
+<li><strong>Manual:</strong> An operator decides to add/remove resources and does so through the self-service interface.</li>
+<li><strong>Policy-based (automatic):</strong> Rules are defined in advance (e.g., "add a server when CPU utilization exceeds 80% for 5 minutes") and the system scales without human intervention.</li>
+</ul>
+<p class="lbl lbl-example">Example / analogy</p>
+<p>The slide's scenario: peak hours or a major social/commercial event (e.g., Black Friday, a concert ticket sale) cause a traffic surge; the system provisions more servers quickly, then releases them when load drops. Another analogy is a highway with reversible lanes: during rush hour extra lanes open to add capacity in the heavy direction, then revert afterward. The road does not permanently add lanes just to handle peak load.</p>
+<p class="lbl lbl-why">Why it matters / connections</p>
+<p>The lecture identifies the <strong>most significant benefit</strong> of rapid elasticity as: <em>cost reduction with guaranteed business continuity and reliability</em>. This deserves unpacking:</p>
+<ul>
+<li><strong>Cost reduction:</strong> Without elasticity, organizations must provision for peak load permanently — paying for idle servers 90% of the time. Elasticity means you only pay for what you use when you need it.</li>
+<li><strong>Business continuity:</strong> Elasticity ensures that when demand spikes, the application does not fall over; capacity meets demand automatically.</li>
+<li><strong>Reliability:</strong> Releasing servers when not needed means fewer failure points at low load; scaling out during high load prevents resource exhaustion.</li>
+</ul>
+<p>Rapid elasticity is deeply connected to resource pooling: you can only scale out quickly <em>because</em> there is a pool of pre-existing, ready-to-allocate resources. And it connects to measured service: scaling out increases metered usage (and thus cost), so elasticity policies must be designed with awareness of metering.</p>
+<p class="lbl lbl-exam">Exam focus</p>
+<ul>
+<li><strong>Critical distinction:</strong> Horizontal (scale out/in) = changing the <em>number</em> of instances. Vertical (scale up/down) = changing the <em>size</em> of an instance. These are frequently tested and confused.</li>
+<li>Key phrase: <strong>"rapidly and elastically provisioned and released"</strong> — both directions matter (scale up AND scale down).</li>
+<li>Common confusion: Elasticity is not the same as scalability. <em>Scalability</em> is the <em>ability</em> to handle more load. <em>Elasticity</em> is the <em>dynamic, automatic, bidirectional</em> scaling — specifically including the release of resources when no longer needed.</li>
+<li>Scaling policies can be <strong>manual</strong> or <strong>automated</strong> (policy-based) — know both modes.</li>
+<li>The cost benefit comes from <em>not</em> over-provisioning permanently.</li>
+</ul>
+<hr />
+<h3 id="5-measured-service">5. Measured Service</h3>
+<p class="lbl lbl-intuition">Intuition</p>
+<p>A utility meter on your house measures your electricity usage precisely — kilowatt-hours consumed, time of use, peak demand. The electric company uses that meter data to generate your bill, but metering and billing are two separate functions. The meter measures; the billing system charges. Cloud metering works the same way.</p>
+<p class="lbl lbl-precise">Precise explanation</p>
+<p>Cloud systems automatically control and optimize resource use by leveraging a <em>metering capability</em> appropriate to the type of service (e.g., storage, processing, bandwidth, active user accounts). Resource usage can be <em>monitored, controlled, and reported</em> — providing transparency for both the provider and the consumer.</p>
+<p><strong>Critical distinction from the lecture: metering is NOT billing — billing is <em>based on</em> metering.</strong> Metering is a technical measurement function. Billing is a business/financial function that <em>uses</em> metering data. Metering can serve purposes entirely separate from billing: capacity planning, quota enforcement, SLA compliance monitoring, security auditing, chargeback to internal departments, and performance optimization.</p>
+<p>Measured service can operate along multiple dimensions:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Measurement Axis</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Duration of usage</strong></td>
+<td>VM running for 3 hours</td>
+</tr>
+<tr>
+<td><strong>Resource quota</strong></td>
+<td>Maximum 100 GB storage allocated</td>
+</tr>
+<tr>
+<td><strong>Volume of data transmitted</strong></td>
+<td>500 GB egress traffic</td>
+</tr>
+<tr>
+<td><strong>Number of requests</strong></td>
+<td>1 million API calls</td>
+</tr>
+<tr>
+<td><strong>Active instances</strong></td>
+<td>5 concurrent database connections</td>
+</tr>
+</tbody>
+</table></div>
+<p class="lbl lbl-example">Example / analogy</p>
+<p>The slide's criteria are metering based on duration of usage, resource quota, or volume of data transmitted. Think of a water meter: it measures gallons consumed continuously. The water company reads it monthly and generates a bill — but the meter would still exist even if water were free, because the utility needs to know system-wide consumption for capacity management and leak detection. Billing is just one use of that data.</p>
+<p class="lbl lbl-why">Why it matters / connections</p>
+<p>Measured service is what makes the <em>pay-per-use</em> economic model of cloud computing trustworthy and enforceable. Without accurate metering, providers cannot fairly charge consumers, consumers cannot verify they are being billed correctly, neither side can enforce resource quotas, and capacity planning becomes guesswork. Measured service also completes the loop with resource pooling: because multiple tenants share resources (pooling), the system must be able to attribute exactly how much each tenant used (metering). And it connects back to on-demand self-service: a consumer provisioning resources freely must be constrained by quota enforcement, which is a function of metering.</p>
+<p class="lbl lbl-exam">Exam focus</p>
+<ul>
+<li><strong>Most common exam trap:</strong> Metering equals billing. It does NOT. Metering is measurement. Billing is one downstream use of metering data.</li>
+<li>Key phrase: <strong>"metering capability"</strong> — the system measures usage automatically.</li>
+<li>Metering provides transparency to <em>both</em> the provider and the consumer — not just the provider.</li>
+<li>Metering can enforce <em>quotas</em>, not just track usage for billing.</li>
+<li>Know the example measurement axes: duration, quota, data volume.</li>
+</ul>
+<hr />
+<h3 id="summary-table">Summary Table</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Characteristic</th>
+<th>One-Line Definition</th>
+<th>Keyword</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>On-Demand Self-Service</td>
+<td>Consumer provisions resources automatically, without provider human interaction</td>
+<td><strong>Unilateral</strong></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Broad Network Access</td>
+<td>Services accessible over standard networks from any device</td>
+<td><strong>Ubiquitous</strong></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Resource Pooling</td>
+<td>Shared, multi-tenant infrastructure dynamically allocated at fine granularity</td>
+<td><strong>Multi-tenant</strong></td>
+</tr>
+<tr>
+<td>4</td>
+<td>Rapid Elasticity</td>
+<td>Resources scale out/in (or up/down) dynamically to match demand</td>
+<td><strong>Elastic</strong></td>
+</tr>
+<tr>
+<td>5</td>
+<td>Measured Service</td>
+<td>Resource usage is automatically measured; metering enables billing, quotas, and reporting</td>
+<td><strong>Metered</strong></td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h3 id="key-takeaways">Key Takeaways</h3>
+<ul>
+<li>The NIST five characteristics are a <em>system</em>, not a checklist: pooling enables self-service; network access makes it reachable; elasticity makes it responsive; metering makes it accountable.</li>
+<li><strong>On-demand self-service</strong> means zero provider-human involvement per transaction — the consumer acts unilaterally through automated interfaces.</li>
+<li><strong>Broad network access</strong> is about device agnosticism and standard protocols, not Internet speed — a private cloud on a corporate WAN still qualifies.</li>
+<li><strong>Resource pooling</strong> requires fine-grained abstraction (e.g., per-core CPU allocation) and hides physical heterogeneity from consumers — multi-tenancy is its defining pattern.</li>
+<li><strong>Rapid elasticity</strong> has two axes: horizontal (scale out/in = add/remove instances) and vertical (scale up/down = resize an instance). Both directions matter, and scaling can be manual or policy-driven.</li>
+<li><strong>Measured service</strong> is measurement, not billing — billing is merely one downstream application of metering data; metering also enforces quotas, supports SLA monitoring, and enables capacity planning.</li>
+<li>The biggest economic benefit of elasticity is eliminating the need to over-provision for peak load, dramatically reducing waste while maintaining reliability.</li>
+<li>Resource pooling is the prerequisite for on-demand self-service; without a pre-built granular pool, instant automated provisioning is impossible.</li>
+</ul></div></section>
+<section id="s3" class="section"><div class="section-head"><span class="section-num">3</span><div><h2 class="section-title">Definition &amp; Terminology</h2><p class="section-sub">The NIST definition, dissected</p></div></div><div class="content"><p>Cloud computing is one of the most precisely defined terms in modern IT, anchored by an official definition that remains the global standard. Understanding this definition at the phrase level — not just as a slogan — is the foundation for everything else in the course. This section unpacks the NIST definition word by word, explains why cloud computing is a service delivery model rather than a technology, and traces the etymology of the term itself.</p>
+<h3 id="the-nist-definition">The NIST Definition</h3>
+<blockquote>
+<p>"Cloud computing is a model for enabling ubiquitous, convenient, on-demand network access to a shared pool of configurable computing resources (e.g., networks, servers, storage, applications, and services) that can be rapidly provisioned and released with minimal management effort or service provider interaction."
+— NIST Special Publication 800-145</p>
+</blockquote>
+
+<div class="diagram nist">
+  <p class="nist-cap">The definition, colour-coded to the five characteristics:</p>
+  <div class="nist-def">Cloud computing is a model for enabling <span class="hl bna">ubiquitous, convenient, on-demand network access</span> to a <span class="hl rp">shared pool of configurable computing resources</span> (e.g., networks, servers, storage, applications, and services) that can be <span class="hl re">rapidly provisioned and released</span> with <span class="hl oss">minimal management effort or service provider interaction</span>.</div>
+  <ul class="nist-legend">
+    <li><span class="key bna"></span> Broad network access</li>
+    <li><span class="key oss"></span> On-demand self-service</li>
+    <li><span class="key rp"></span> Resource pooling</li>
+    <li><span class="key re"></span> Rapid elasticity</li>
+    <li><span class="key ms"></span> Measured service <em>(implied — pay-per-use)</em></li>
+  </ul>
+</div>
+<p><strong>Intuition.</strong> Every word in this definition was chosen deliberately. Each phrase maps to one or more of the five essential characteristics of cloud computing (Broad Network Access, On-Demand Self-Service, Resource Pooling, Rapid Elasticity, and Measured Service). Understanding that mapping is the key exam skill.</p>
+<h4 id="a-model-for-enabling">"a model for enabling"</h4>
+<p>The definition opens by calling cloud computing a <em>model</em> — not a technology, protocol, or hardware category. A model describes <em>how</em> computing is delivered and consumed, not <em>what</em> hardware or software implements it. "Enabling" signals that the cloud's purpose is to make access possible and friction-free.</p>
+<p class="callout co-exam"><strong>Exam focus:</strong> The word "model" is load-bearing. If an exam question asks "Cloud computing is best described as a ___," the correct answer is <em>service delivery model</em> (or simply <em>model</em>), not a technology, platform, or piece of infrastructure.</p>
+<h4 id="ubiquitous-convenient">"ubiquitous, convenient"</h4>
+<p><strong>Ubiquitous</strong> means available everywhere, at any time, from any location — there is no geographic or time-zone restriction on access. <strong>Convenient</strong> means the access mechanism must be simple and low-friction; users do not need specialized knowledge to provision or consume resources. This phrase maps to <strong>Broad Network Access</strong> — services available over the network and accessed through standard mechanisms (thin clients, mobile phones, laptops).</p>
+<p class="callout co-exam"><strong>Exam focus:</strong> "Ubiquitous" is sometimes confused with "universal adoption." In the NIST definition it specifically means <em>available from anywhere via the network</em>, which is the Broad Network Access characteristic.</p>
+<h4 id="on-demand-network-access">"on-demand network access"</h4>
+<p><strong>On-demand</strong> means the user can provision capabilities (spin up a server, allocate storage) <em>unilaterally</em>, at will, without a phone call to an administrator or a purchase order — access is immediate. <strong>Network access</strong> means the delivery mechanism is a network (typically the public Internet, but also private networks). This phrase maps to <strong>On-Demand Self-Service</strong> and <strong>Broad Network Access</strong>.</p>
+<p class="callout co-exam"><strong>Exam focus:</strong> "On-demand" and "self-service" are treated as a paired characteristic in NIST's framework. The phrase "without requiring human interaction with each service provider" is the textbook definition of that characteristic — memorize it. Renting a virtual machine takes roughly 60 seconds and requires no approval; traditional IT provisioning of a physical server could take weeks.</p>
+<h4 id="shared-pool-of-configurable-computing-resources">"shared pool of configurable computing resources"</h4>
+<p><strong>Shared pool</strong> means resources (CPUs, RAM, storage, network bandwidth) are <em>pooled</em> across many customers (tenants); no single customer owns dedicated hardware. <strong>Configurable</strong> means resources can be configured and reconfigured (size, region, OS image, network topology) to match the user's exact needs. This phrase maps to <strong>Resource Pooling</strong> (multi-tenant model with dynamically assigned and reassigned resources).</p>
+<p><strong>Example/analogy.</strong> Think of a hotel: rooms (resources) are shared across many guests (tenants) over time. You do not own Room 412 permanently — it is reconfigured and reassigned between guests. Cloud servers work identically: your VM runs on physical hardware that is also running other customers' VMs.</p>
+<p class="callout co-exam"><strong>Exam focus:</strong> The word "shared" is the marker for the Resource Pooling characteristic. The multi-tenancy implication (many customers share the same physical infrastructure) is a direct exam topic, particularly in security and cost questions.</p>
+<h4 id="rapidly-provisioned-and-released">"rapidly provisioned and released"</h4>
+<p>Resources can be scaled <em>up</em> (provisioned) or <em>down</em> (released/reclaimed) quickly — sometimes automatically, in response to demand. The operative word is <em>rapidly</em>: this happens in seconds to minutes, not as a quarterly capacity-planning exercise. This phrase maps to <strong>Rapid Elasticity</strong>.</p>
+<p class="callout co-exam"><strong>Exam focus:</strong> Note both directions: provisioning <em>and</em> releasing. Elasticity means scaling in both directions, not just scaling up. Many exam questions test this bidirectional nature.</p>
+<h4 id="minimal-management-effort-or-service-provider-interaction">"minimal management effort or service provider interaction"</h4>
+<p>The consumer can provision, configure, and manage resources themselves, without calling the provider, waiting for human approval, or involving an operations team. Management overhead is minimized by automation and self-service interfaces (web consoles, APIs, CLI tools). This phrase maps to <strong>On-Demand Self-Service</strong>.</p>
+<p class="callout co-exam"><strong>Exam focus:</strong> This phrase is frequently quoted in exam questions. Note it maps to the <em>same</em> characteristic as "on-demand" — not to a separate one.</p>
+<h4 id="definition-phrase-to-characteristic-mapping">Definition Phrase to Characteristic Mapping</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Phrase in NIST Definition</th>
+<th>NIST Characteristic</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ubiquitous, convenient</td>
+<td>Broad Network Access</td>
+</tr>
+<tr>
+<td>On-demand network access</td>
+<td>On-Demand Self-Service + Broad Network Access</td>
+</tr>
+<tr>
+<td>Shared pool</td>
+<td>Resource Pooling</td>
+</tr>
+<tr>
+<td>Configurable computing resources</td>
+<td>Resource Pooling</td>
+</tr>
+<tr>
+<td>Rapidly provisioned and released</td>
+<td>Rapid Elasticity</td>
+</tr>
+<tr>
+<td>Minimal management effort or service provider interaction</td>
+<td>On-Demand Self-Service</td>
+</tr>
+</tbody>
+</table></div>
+<p class="callout"><strong>Note on Measured Service:</strong> The fifth NIST characteristic — Measured Service (resource usage monitored, controlled, and reported transparently, enabling pay-per-use billing) — is <em>implied</em> by the definition's framing of cloud as a utility model, but is not explicitly stated in the one-sentence definition. It is elaborated in NIST SP 800-145 immediately after. Do not forget it exists.</p>
+<hr />
+<h3 id="cloud-as-a-service-delivery-model-not-a-technology">Cloud as a Service Delivery Model, Not a Technology</h3>
+<p><strong>Intuition.</strong> Saying "cloud computing is a technology" is like saying "delivery is a vehicle." A delivery <em>uses</em> vehicles, but it is fundamentally a model of getting goods from point A to point B. Similarly, cloud computing <em>uses</em> technologies (virtualization, networking, distributed systems), but it is fundamentally a model of delivering computing resources as a service.</p>
+<p><strong>Precise explanation.</strong> The NIST definition calls cloud "a model for enabling..." — this framing is deliberate:</p>
+<ul>
+<li><strong>Technology-agnostic:</strong> Cloud computing can be implemented using different underlying technologies. AWS, Azure, and Google Cloud all implement the cloud model, but their underlying hardware, hypervisors, and networking are completely different. What they share is the <em>model</em>: pooled resources, on-demand provisioning, measured billing, and broad network access.</li>
+<li><strong>Service delivery model:</strong> The defining characteristic is <em>how</em> IT is consumed, not <em>what</em> hardware delivers it. Users consume IT as a service — they specify what they need (e.g., "a 4-core VM with 16 GB RAM") and receive it ready-to-use, without concern for physical hardware.</li>
+</ul>
+<p><strong>The utility computing analogy.</strong> Water and electricity are the canonical analogies for cloud computing, and they appear explicitly in the course slides:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Utility</th>
+<th>Cloud Equivalent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>You plug in an appliance; electricity flows.</td>
+<td>You provision a VM; compute capacity flows.</td>
+</tr>
+<tr>
+<td>You pay only for kilowatt-hours consumed.</td>
+<td>You pay only for CPU-hours/GB-hours consumed.</td>
+</tr>
+<tr>
+<td>You do not own the power plant.</td>
+<td>You do not own the data center.</td>
+</tr>
+<tr>
+<td>You do not maintain the grid.</td>
+<td>You do not patch the hypervisor.</td>
+</tr>
+<tr>
+<td>Supply scales with demand (the grid adjusts).</td>
+<td>Resources scale elastically with workload.</td>
+</tr>
+<tr>
+<td>Available everywhere via the grid.</td>
+<td>Available everywhere via the network.</td>
+</tr>
+</tbody>
+</table></div>
+<p>This is called <strong>utility computing</strong> — the idea that computing power should be delivered and billed like a public utility: metered, on-demand, and provisioned without the consumer needing to understand or manage the underlying infrastructure.</p>
+<p><strong>Why this framing matters.</strong> First, economics: because cloud is a <em>service</em>, capital expenditure (CapEx — buying servers) shifts to operational expenditure (OpEx — paying per use), which lowers the barrier to entry for startups and eliminates idle-capacity waste. Second, organization: IT teams shift from "managing hardware" to "managing services." Third, risk: security, availability, and compliance responsibilities are distributed between provider and customer — a division defined by the <em>service model</em> (IaaS/PaaS/SaaS), not by the technology.</p>
+<p class="callout co-exam"><strong>Exam focus:</strong> If an exam asks "Why is cloud computing called a service delivery model rather than a technology?", the answer centers on two ideas: (1) it is technology-agnostic (the same model applies across different underlying implementations), and (2) it describes <em>how</em> resources are consumed (as a metered service), not <em>what</em> the resources are. The utility analogy (water/electricity) is the standard illustration — worth memorizing.</p>
+<hr />
+<h3 id="why-cloud-computing">Why "Cloud Computing"?</h3>
+<p><strong>Intuition.</strong> The name has two parts — "cloud" and "computing" — and each has a specific, traceable origin. Neither part is accidental.</p>
+<p><strong>The "Cloud" metaphor.</strong> In traditional network engineering diagrams, the public Internet — and any wide-area network infrastructure outside a diagram's immediate scope — was drawn as a cloud shape. The cloud was a deliberate abstraction: it meant "we do not know or care what is inside this part of the network — traffic goes in one side and comes out the other." This convention predates cloud computing by decades. When IT resources — servers, storage, applications — were moved inside that cloud (delivered over the Internet from remote data centers), the metaphor extended naturally. Resources are "in the cloud" — inside that abstract, location-independent infrastructure. The user does not know or care which physical data center their VM is running in. <strong>Key point:</strong> "Cloud" is a metaphor for the Internet; an abstraction of the Internet and the infrastructure that underpins it.</p>
+<p><strong>The "Computing" part.</strong> Computing refers to computing <em>services</em> — the functional capabilities provided by remote infrastructure. This includes not just raw computation (CPU cycles) but the full range of resources a computer can provide: processing, storage, memory, networking, and applications. The slides specify: "a sufficiently powerful computer capable of providing a range of functionalities, resources, and storage." In practice, the "computer" behind a cloud service is an entire data center of thousands of machines, but from the consumer's perspective it behaves like a single, infinitely scalable computing resource.</p>
+<p class="callout"><strong>The synthesis (exam-ready one-liner):</strong> Cloud computing = the delivery of on-demand, measurable computing services over the Internet.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Word</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cloud</td>
+<td>Over the Internet / abstract remote infrastructure</td>
+</tr>
+<tr>
+<td>Computing</td>
+<td>Compute services: processing, storage, networking, applications</td>
+</tr>
+<tr>
+<td>Together</td>
+<td>On-demand, metered IT services delivered via the Internet</td>
+</tr>
+</tbody>
+</table></div>
+<p class="callout co-exam"><strong>Exam focus:</strong></p>
+<ul>
+<li>"Cloud" traces to the cloud symbol in network diagrams representing the Internet as an abstraction — a direct exam question.</li>
+<li>The two-part etymology question ("what does 'cloud' mean? what does 'computing' mean?") is a common short-answer format.</li>
+<li>The one-line synthesis — "delivery of on-demand, measurable computing services over the Internet" — is a concise answer worth memorizing.</li>
+</ul>
+<hr />
+<h3 id="key-takeaways">Key Takeaways</h3>
+<ul>
+<li><strong>Cloud computing is a service delivery model, not a technology.</strong> It describes <em>how</em> IT is consumed (on-demand, metered, via the network), not <em>what</em> hardware implements it.</li>
+<li><strong>The NIST definition is the authoritative, exam-standard definition.</strong> Quote it exactly; it maps directly to the five essential characteristics.</li>
+<li><strong>"Rapidly provisioned and released" = Rapid Elasticity</strong> (bidirectional scaling); <strong>"minimal management effort or service provider interaction" = On-Demand Self-Service.</strong> These phrase-to-characteristic mappings are high-frequency exam targets.</li>
+<li><strong>The utility computing analogy</strong> (water/electricity) explains the economic model: pay-per-use, no owned infrastructure, scaling handled by the provider. CapEx becomes OpEx.</li>
+<li><strong>"Cloud" is a metaphor</strong> derived from the cloud symbol used in network diagrams to represent the Internet as an abstraction.</li>
+<li><strong>"Computing" refers to the full range of IT services</strong> — processing, storage, networking, and applications — not just raw CPU cycles.</li>
+<li><strong>Network connectivity is the prerequisite for cloud access.</strong> Without a network connection, all other cloud characteristics become irrelevant — the resources are inaccessible regardless of how well they are provisioned.</li>
+</ul></div></section>
+<section id="s4" class="section"><div class="section-head"><span class="section-num">4</span><div><h2 class="section-title">Origin &amp; Development</h2><p class="section-sub">Serial &rarr; parallel &rarr; distributed &rarr; grid &rarr; cloud</p></div></div><div class="content"><p>The history of cloud computing is not a sudden invention but the end point of a long evolutionary chain. Understanding where cloud came from — starting with the birth of networked communication and progressing through serial, parallel, distributed, and grid computing — reveals <em>why</em> cloud computing looks the way it does and what problems each step was designed to solve. Each paradigm inherited the strengths of its predecessor and addressed its key limitations, culminating in the cloud model of on-demand, internet-scale infrastructure sharing.</p>
+
+<div class="diagram timeline" aria-label="Evolution of computing paradigms">
+  <div class="tl-stage e1"><div class="tl-dot">1</div><h4>Serial</h4><p>One CPU, one instruction at a time.</p><span class="tl-mem">Single CPU</span></div>
+  <div class="tl-arrow">&rarr;</div>
+  <div class="tl-stage e2"><div class="tl-dot">2</div><h4>Parallel</h4><p>Many processors solve parts at once.</p><span class="tl-mem">Shared OR distributed memory</span></div>
+  <div class="tl-arrow">&rarr;</div>
+  <div class="tl-stage e3"><div class="tl-dot">3</div><h4>Distributed</h4><p>Networked computers coordinate by messages.</p><span class="tl-mem">Each: own memory</span></div>
+  <div class="tl-arrow">&rarr;</div>
+  <div class="tl-stage e4"><div class="tl-dot">4</div><h4>Grid</h4><p>Aggregates dispersed resources into one virtual super-computer.</p><span class="tl-mem">Cross-domain</span></div>
+  <div class="tl-arrow">&rarr;</div>
+  <div class="tl-stage e5"><div class="tl-dot">5</div><h4>Cloud</h4><p>On-demand, elastic, metered sharing over the Internet.</p><span class="tl-mem">Fully abstracted</span></div>
+</div>
+<h3 id="a-brief-history-of-the-internet-tcpip">A Brief History of the Internet (TCP/IP)</h3>
+<p>Cloud computing does not exist in isolation — it sits entirely on top of the global Internet. To understand cloud, you must first understand what made the Internet possible.</p>
+<p><strong>Background and origins.</strong> In the late 1960s, the United States Department of Defense funded ARPANET, an experimental network designed to allow computers at different universities and research institutions to communicate. The core insight driving ARPANET was <em>packet switching</em>: instead of maintaining a dedicated physical circuit between two endpoints (as telephone networks did), data is chopped into discrete packets, each routed independently across the network, and reassembled at the destination. Packet switching made networks far more resilient — if one node failed, packets could route around it — and far more efficient, because the same physical links could be shared by many simultaneous conversations.</p>
+<p><strong>TCP/IP as the universal language.</strong> Early networking efforts produced many incompatible protocols. The breakthrough that created the modern Internet was the <strong>TCP/IP protocol suite</strong> — Transmission Control Protocol (TCP) and Internet Protocol (IP). IP handles <em>addressing and routing</em>: every machine on the network gets an IP address, and packets are forwarded hop-by-hop toward their destination. TCP sits on top of IP and handles <em>reliability</em>: it breaks data into segments, numbers them, ensures they all arrive, and requests retransmission of any that are lost. Together, TCP/IP provided a common, vendor-neutral language that any computer on any network could speak. By the early 1980s, TCP/IP became the standard for ARPANET, and the Internet — literally "a network of networks" — emerged as any collection of independently administered networks that all agreed to speak TCP/IP.</p>
+<p><strong>Why this matters for cloud.</strong> Cloud computing is, at its core, the delivery of computing resources <em>over the Internet</em>. Without TCP/IP providing a universal, reliable, global communication substrate, there would be no mechanism to reach a remote data center, spin up a virtual machine, or transfer data to object storage. The Internet is the delivery channel that makes every cloud service possible.</p>
+<hr />
+<h3 id="serial-computing">Serial Computing</h3>
+<p><strong>Intuition.</strong> Serial computing is the simplest mental model: one worker, one task at a time, doing each step in strict order before moving to the next. It mirrors the way most people learn programming — write a sequence of instructions, the CPU executes them one by one, done.</p>
+<p><strong>Precise explanation (the mechanics).</strong> In serial computing: (1) a problem is decomposed into a <strong>discrete, ordered series of instructions</strong>; (2) those instructions are loaded onto and executed by a <strong>single CPU</strong>; (3) <strong>only one instruction executes at any point in time</strong> — the processor finishes instruction <em>n</em> before starting instruction <em>n+1</em>; (4) there is no overlap, no simultaneity, no sharing of work.</p>
+<p><strong>Example / analogy.</strong> Think of a single chef cooking a five-course meal alone: they finish the soup, then start the salad, then the entrée, and so on. Nothing is done in parallel. If each course takes 20 minutes, the full meal takes 100 minutes.</p>
+<p><strong>The limitation.</strong> The fundamental bottleneck is time. A complex scientific simulation, a large database sort, or a physics engine contains billions of operations. On a single CPU executing instructions sequentially, complex problems take prohibitively long. There is also a hard physical ceiling: a single CPU can only be made so fast before heat dissipation and transistor physics become insurmountable barriers (historically called hitting the "clock speed wall" in the early 2000s).</p>
+<p><strong>Exam focus.</strong> Know the three defining characteristics: <em>single CPU, one instruction at a time, sequential ordering</em>. Know that the core problem is time — serial execution of complex problems is slow.</p>
+<hr />
+<h3 id="parallel-computing">Parallel Computing</h3>
+<p><strong>Intuition.</strong> If one worker is too slow, hire many workers and split the job. Parallel computing divides a problem into parts that can be worked on simultaneously, by multiple processors, so the total time drops dramatically.</p>
+<p><strong>Precise explanation (the mechanics).</strong> In parallel computing: (1) a problem is broken into <strong>discrete parts</strong> that can be solved <em>concurrently</em>; (2) each part is itself broken down into a series of instructions; (3) instructions from <strong>each part execute simultaneously</strong> across multiple processors; (4) a <strong>unified control mechanism</strong> (typically shared memory and synchronization primitives like locks or barriers) <strong>coordinates the entire process</strong> — ensuring partial results are combined correctly and processors do not overwrite each other's data.</p>
+<p>The key architectural feature is <strong>memory</strong>. Parallel computing systems can be:</p>
+<ul>
+<li><strong>Shared memory:</strong> all processors access a single, common memory space (e.g., a multi-core CPU in your laptop — all cores read and write the same RAM).</li>
+<li><strong>Distributed memory:</strong> each processor has its own private memory, and processors communicate by explicitly passing messages (e.g., MPI-based clusters).</li>
+</ul>
+<p><strong>Example / analogy.</strong> Now imagine ten chefs in the same kitchen with a shared pantry. Chef 1 makes soup, Chef 2 makes the salad, Chef 3 makes the entrée — simultaneously. Because they share the same workspace, they can grab ingredients from the same shelves without coordinating complex supply chains. The meal that took 100 minutes now takes roughly 20 minutes.</p>
+<p><strong>Benefits.</strong> (1) <strong>Time savings</strong> — problems that would take hours serially can be solved in minutes. (2) <strong>Cost savings</strong> — solving problems faster means less CPU time consumed. (3) <strong>Scale</strong> — problems that are <em>too large</em> for a single machine's memory or compute can now be tackled by combining many processors.</p>
+<p><strong>How it advances on serial computing.</strong> Serial computing uses 1 processor; parallel computing uses <em>N</em> processors working simultaneously. Serial is bounded by one CPU's speed; parallel is bounded by how well a problem can be divided and how well the parallel overhead (synchronization, coordination) is managed.</p>
+<p><strong>Exam focus.</strong> Know the four mechanics above. Know that parallel computing can use <em>either</em> shared or distributed memory — this distinction is the key to differentiating it from distributed computing.</p>
+<hr />
+<h3 id="distributed-computing">Distributed Computing</h3>
+<p><strong>Intuition.</strong> Parallel computing typically assumes processors that are physically close and connected by fast, dedicated hardware. Distributed computing broadens the picture: the "processors" are now fully independent <em>computers</em> connected by a network, potentially across a building, a city, or the planet. Each machine is autonomous and brings its own memory, storage, and operating system.</p>
+<p><strong>Precise explanation (the mechanics).</strong> A distributed system: (1) <strong>distributes different components</strong> of an application (or different data partitions) to <strong>different networked computers</strong>; (2) those computers <strong>communicate and coordinate</strong> using a <strong>unified messaging mechanism</strong> — typically a network protocol (TCP/IP-based messages, remote procedure calls, or message queues); (3) the components <strong>work together to achieve a common goal</strong>, even though they are physically separate and have no shared memory.</p>
+<p><strong>Example / analogy.</strong> A shipping company with warehouses in three cities: New York, Chicago, and Los Angeles. Each warehouse manages its own inventory (its own memory). When a customer orders something, the system routes the order to whichever warehouse has the item and communicates the fulfillment status back via messages. No single warehouse can directly reach into another's inventory — they must <em>ask</em> via messages. This is fundamentally different from parallel computing's shared pantry.</p>
+<p><strong>Key benefits.</strong> <em>Easier resource sharing</em> (storage, CPU, and data held by one machine can be accessed by others through messaging); <em>load balancing</em> (work can be routed to whichever computer has available capacity); <em>specialization</em> (different parts of a pipeline can run on machines best suited to that task, e.g., a GPU machine for rendering, a large-memory machine for database queries).</p>
+<p><strong>How it advances on parallel computing.</strong> Parallel computing typically requires purpose-built multiprocessor hardware. Distributed computing can use <em>commodity computers connected by a network</em>, dramatically lowering cost and increasing flexibility. It also scales geographically in ways that shared-memory parallel systems cannot.</p>
+<p><strong>Exam focus.</strong> Memorize the core mechanics: <em>different components on different networked computers, unified messaging, common goal</em>. Know the three benefits listed above. And critically — know the memory distinction (next).</p>
+<hr />
+<h3 id="the-parallel-vs-distributed-distinction-classic-exam-trap">The Parallel vs. Distributed Distinction (Classic Exam Trap)</h3>
+<p>This is explicitly called out in the lecture slides as a point of contrast, and it is a frequent exam question.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Parallel Computing</th>
+<th>Distributed Computing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Core goal</td>
+<td>Use multiple processors simultaneously</td>
+<td>Use multiple networked computers collaboratively</td>
+</tr>
+<tr>
+<td><strong>Memory model</strong></td>
+<td><strong>Can use SHARED memory (all processors see same RAM) OR distributed memory</strong></td>
+<td><strong>Each computer has its OWN private memory — no shared memory</strong></td>
+</tr>
+<tr>
+<td>Communication</td>
+<td>Via shared memory reads/writes OR message passing (MPI)</td>
+<td>Always via network messages</td>
+</tr>
+<tr>
+<td>Physical proximity</td>
+<td>Typically same machine or rack</td>
+<td>Can be anywhere on the network</td>
+</tr>
+<tr>
+<td>Coordination mechanism</td>
+<td>Shared memory + synchronization primitives, or MPI</td>
+<td>Unified messaging protocol</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>The one-sentence answer to the exam question:</strong> Both parallel and distributed computing use parallelism to achieve higher performance, but they differ in memory model — in parallel computing the processors <em>can share memory</em>, while in distributed computing each computer <em>has its own private memory</em> and communicates exclusively through messages.</p>
+<hr />
+<h3 id="grid-computing">Grid Computing</h3>
+<p><strong>Intuition.</strong> Distributed computing assumes you own or manage all the machines. Grid computing says: what if you could <em>aggregate</em> computing resources from machines that already exist — across an entire organization, or even across the Internet — and treat them as one giant virtual supercomputer?</p>
+<p><strong>Precise explanation (the mechanics).</strong> Per IBM's definition (cited in the lecture): a <strong>grid aggregates compute resources dispersed across a local network or even the Internet</strong>, making end users (or client applications) believe they have access to a <strong>super and virtual computer</strong>. Key characteristics: resources (CPUs, storage, instruments) may belong to <strong>different administrative domains</strong> — different departments, universities, or companies; a <strong>middleware layer</strong> (the grid software) abstracts away the heterogeneity of the underlying machines, presenting a unified interface; jobs are submitted to the grid, which schedules and routes them to available resources; the user does not need to know <em>which</em> physical machine their job runs on.</p>
+<p><strong>Example / analogy.</strong> SETI@home (the famous volunteer computing project) distributed the analysis of radio telescope data across millions of personal computers worldwide. Each volunteer's idle CPU contributed to a global computation. From the perspective of the researchers, they had access to an enormous virtual supercomputer assembled from donated resources — this is the grid computing ideal.</p>
+<p><strong>How it advances on distributed computing.</strong> Distributed computing still typically assumes a managed set of machines under a single administrator's control. Grid computing explicitly handles <em>cross-organizational, heterogeneous, widely-dispersed</em> resources under different administrative domains. The scale and the emphasis on resource aggregation across organizational boundaries is the leap.</p>
+<p><strong>The limitation that cloud solves.</strong> Grid computing requires significant technical setup: users must install grid middleware, have accounts on grid nodes, and often understand the underlying infrastructure. Access is not always on-demand or self-service, and billing and provisioning are typically handled offline. This friction is exactly what cloud computing was designed to eliminate.</p>
+<p><strong>Exam focus.</strong> Know the IBM definition: <em>aggregates dispersed compute resources to give users the illusion of a single virtual supercomputer</em>. Know that grid is a <em>special type of distributed computing</em>. Know how it transitions to cloud.</p>
+<hr />
+<h3 id="cloud-computing">Cloud Computing</h3>
+<p><strong>Intuition.</strong> Cloud computing takes the grid computing vision — massive aggregated compute power available to anyone — and adds <em>on-demand self-service, elastic provisioning, pay-per-use billing, and abstraction of all underlying infrastructure</em>. You do not manage servers; you consume computing as a utility, the way you consume electricity from the power grid.</p>
+<p><strong>Precise explanation (the mechanics).</strong> The lecture defines cloud computing as: <em>a new way of infrastructure sharing</em> — resources (servers, storage, networking, software) are pooled and shared across many users; <em>a revolutionary computing model</em> because it allows the <strong>sharing of super computational power over the Internet</strong>; users access resources on demand, through a network (typically the Internet), without needing to understand the physical infrastructure beneath. The cloud model is characterized by the five NIST essential characteristics: on-demand self-service, broad network access, resource pooling, rapid elasticity, and measured service.</p>
+<p><strong>Example / analogy.</strong> Electricity from the power grid. You do not own a generator, you do not know which power plant your electricity came from, and you pay only for what you consume. If you need more power for a large appliance, you just plug it in — you do not call the power company to provision more capacity days in advance. Cloud computing delivers compute and storage the same way.</p>
+<p><strong>How it advances on grid computing.</strong> Grid computing made large-scale compute accessible but required specialized middleware, technical expertise, and pre-arranged access. Cloud computing makes the same scale accessible to <em>anyone with a credit card and a browser</em>, through self-service portals and standardized APIs. It adds elasticity (scale up and down automatically), utility billing (pay only for what you use), and complete abstraction (you never need to think about the physical servers). Crucially, cloud providers operate <em>massive, standardized data centers</em> and pass the economies of scale on to consumers — something grid computing's federated model could not achieve.</p>
+<p><strong>Exam focus.</strong> Know the definition: <em>new way of infrastructure sharing; sharing of super computational power over the Internet</em>. Know it is positioned as a "revolutionary" model. Understand how it solves the limitations of each predecessor — especially relative to grid (self-service, elasticity, billing, abstraction).</p>
+<hr />
+<h3 id="comparison-table-all-five-paradigms">Comparison Table: All Five Paradigms</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Dimension</th>
+<th>Serial</th>
+<th>Parallel</th>
+<th>Distributed</th>
+<th>Grid</th>
+<th>Cloud</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>How work is split</strong></td>
+<td>Not split — strictly sequential</td>
+<td>Divided into concurrent parts</td>
+<td>Divided across networked components</td>
+<td>Jobs routed to dispersed resources by middleware</td>
+<td>Workloads allocated across pooled data center resources by platform</td>
+</tr>
+<tr>
+<td><strong>Memory model</strong></td>
+<td>Single CPU's memory</td>
+<td>Shared OR per-processor private memory</td>
+<td>Each node has its own private memory</td>
+<td>Each node has its own private memory</td>
+<td>Abstracted; user never manages physical memory directly</td>
+</tr>
+<tr>
+<td><strong>Coordination</strong></td>
+<td>None (single thread)</td>
+<td>Shared memory + sync, or message passing (MPI)</td>
+<td>Unified messaging protocol over a network</td>
+<td>Grid middleware (job scheduler, resource broker)</td>
+<td>Cloud platform APIs, virtualization, orchestration</td>
+</tr>
+<tr>
+<td><strong>Location of resources</strong></td>
+<td>Single machine</td>
+<td>Single machine / tightly coupled cluster</td>
+<td>Multiple networked machines (one org)</td>
+<td>Dispersed across networks, often multiple orgs</td>
+<td>Massive remote data centers; over the Internet</td>
+</tr>
+<tr>
+<td><strong>Admin ownership</strong></td>
+<td>Single user/machine</td>
+<td>Single system owner</td>
+<td>Typically one organization</td>
+<td>Multiple organizations (federated)</td>
+<td>Third-party provider; consumed as a service</td>
+</tr>
+<tr>
+<td><strong>Scale</strong></td>
+<td>One CPU</td>
+<td>Many processors, one system</td>
+<td>Many machines, one network</td>
+<td>Global network of heterogeneous systems</td>
+<td>Effectively unlimited (elastic, provider-managed)</td>
+</tr>
+<tr>
+<td><strong>User abstraction</strong></td>
+<td>None</td>
+<td>Low (manage threads/processes)</td>
+<td>Medium (manage nodes + comms)</td>
+<td>Medium-high (submit jobs to middleware)</td>
+<td>High (see only a service interface)</td>
+</tr>
+<tr>
+<td><strong>Key benefit</strong></td>
+<td>Simplicity</td>
+<td>Speed via simultaneous execution</td>
+<td>Flexibility, load balancing, specialization</td>
+<td>Access to vast pooled resources across orgs</td>
+<td>On-demand, elastic, utility-billed computing at global scale</td>
+</tr>
+<tr>
+<td><strong>Key limitation</strong></td>
+<td>Slow for complex problems</td>
+<td>Needs parallelizable problems + hardware</td>
+<td>Needs managed infrastructure</td>
+<td>Technical setup; not self-service</td>
+<td>Network-dependent; data-sovereignty concerns</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h3 id="key-takeaways">Key Takeaways</h3>
+<ul>
+<li><strong>The Internet is the prerequisite for cloud.</strong> TCP/IP — rooted in ARPANET's packet-switching principles — created the universal, reliable network that cloud services are delivered over. Without it, "the cloud" is just a local server.</li>
+<li><strong>Serial to Parallel: the move from one processor to many.</strong> Serial is bounded by single-CPU speed. Parallel breaks problems into concurrent parts across multiple processors, delivering major time and cost savings.</li>
+<li><strong>Parallel vs. Distributed — the memory distinction is the exam answer.</strong> Both use parallelism for performance. The difference is memory: parallel systems <em>can</em> share memory; distributed systems give each computer its <em>own private memory</em> and communicate exclusively through messages.</li>
+<li><strong>Distributed computing makes heterogeneous networks viable.</strong> Networked machines with independent memory and a unified messaging layer achieve geographic flexibility, load balancing, and specialization that parallel hardware cannot.</li>
+<li><strong>Grid computing is distributed computing at organizational scale.</strong> A grid aggregates resources from across a local network or the Internet — potentially from multiple organizations — and presents a single virtual supercomputer. It is a <em>special type</em> of distributed computing (IBM definition).</li>
+<li><strong>Cloud computing solves grid computing's friction.</strong> Cloud adds on-demand self-service, rapid elasticity, and utility billing (pay only for what you use), making super-scale computing accessible to any user via a browser or API call.</li>
+<li><strong>The evolution is a story of increasing abstraction.</strong> Each step — serial → parallel → distributed → grid → cloud — gives users more power while hiding more of the underlying complexity.</li>
+<li><strong>Cloud is infrastructure sharing at Internet scale.</strong> The lecture's precise framing: cloud is <em>a new way of infrastructure sharing</em> that enables <em>sharing of super computational power over the Internet</em>.</li>
+</ul></div></section>
+<section id="s5" class="section"><div class="section-head"><span class="section-num">5</span><div><h2 class="section-title">Cloud Computing Models</h2><p class="section-sub">Deployment models and service models</p></div></div><div class="content"><p>Cloud computing models answer two separate questions that students routinely conflate. <strong>Deployment models</strong> answer <em>who owns, controls, and has access to the infrastructure</em> — they define the boundary of the cloud environment (public internet, a private data center, a shared community platform, or some combination). <strong>Service models</strong> answer <em>which layer of the technology stack you are renting from a provider</em> — they define how much of the stack the provider manages versus how much you manage yourself. You can mix them freely: a company can run a SaaS application on a private cloud, or consume IaaS from a public cloud. Keeping these two dimensions separate is essential for exam questions that ask you to classify a scenario.</p>
+<h3 id="deployment-models">Deployment Models</h3>
+
+<div class="diagram cards4" aria-label="Cloud deployment models">
+  <div class="dp-card dp-pub"><h4>Public</h4><p>Provider-owned, multi-tenant, over the Internet, pay-per-use.</p><span class="chip">e.g. Google Translate</span></div>
+  <div class="dp-card dp-priv"><h4>Private</h4><p>One organisation; data in its own firewalled data center.</p><span class="chip">Max control</span></div>
+  <div class="dp-card dp-hyb"><h4>Hybrid</h4><p>Public + private combined; sensitive data on-prem, bursts to public.</p><span class="chip">Flexible</span></div>
+  <div class="dp-card dp-com"><h4>Community</h4><p>Shared by organisations with common needs (security, compliance).</p><span class="chip">Healthcare / finance</span></div>
+</div>
+<h4 id="public-cloud">Public Cloud</h4>
+<p class="callout co-intuition"><strong>Intuition:</strong> Think of public utilities — electricity or water. You plug in, consume what you need, and pay the bill. You do not own the power plant.</p>
+<p class="callout co-precise"><strong>Precise explanation:</strong> The public cloud is the earliest and best-known form of cloud computing. Infrastructure (servers, storage, networking) is built, owned, and operated by a third-party cloud service provider (CSP) and delivered over the public Internet to any paying customer. Resources are shared across many tenants (multi-tenancy), though each tenant's data is logically isolated. End users access services on a subscription or pay-per-use basis. The CSP takes full responsibility for hardware procurement, maintenance, capacity planning, physical security, and upgrades.</p>
+<p class="callout co-example"><strong>Example:</strong> Google Translate — a user anywhere in the world opens a browser, sends text, and gets a translation back. The user has no knowledge of or access to the underlying servers.</p>
+<p class="callout co-pros"><strong>Pros:</strong> No capital expenditure (CapEx) — pure operational expenditure (OpEx); virtually unlimited on-demand scalability; zero maintenance burden on the customer; fastest path to deploying new services.</p>
+<p class="callout co-cons"><strong>Cons:</strong> Less control over data location and security posture; dependent on Internet connectivity; potential for vendor lock-in; not suitable for workloads with strict regulatory data-residency requirements.</p>
+<p class="callout co-exam"><strong>Exam focus:</strong> Public cloud = provider-owned infrastructure + shared multi-tenant environment + Internet access + pay-per-use. When a slide gives "Google Translate" as the cloud example, it is illustrating public cloud AND SaaS simultaneously — know both angles.</p>
+<h4 id="private-cloud">Private Cloud</h4>
+<p class="callout co-intuition"><strong>Intuition:</strong> Think of a corporate headquarters with its own power generator, security guards at every door, and no shared walls with neighbors. Everything is yours; nothing is shared.</p>
+<p class="callout co-precise"><strong>Precise explanation:</strong> A private cloud is deployed exclusively for a single enterprise or organization. All data resides in the organization's own data center (on-premises) or in a dedicated hosted facility. Access is controlled by the organization's own ingress firewalls — outside parties cannot reach the resources. Crucially, a private cloud can be built on top of an enterprise's existing legacy architecture, making it a viable migration path for organizations that cannot or will not move to a public cloud. The organization itself handles management and administration, or contracts a managed service provider to do so on its behalf.</p>
+<p class="callout co-example"><strong>Example:</strong> A national bank running its core transaction-processing systems on a virtualized private data center that only internal employees and verified partners can access.</p>
+<p class="callout co-pros"><strong>Pros:</strong> Maximum control over data, security policies, and compliance; no multi-tenancy (no "noisy neighbors"); customizable to existing legacy systems; meets strict regulatory requirements (e.g., HIPAA, PCI-DSS, data-residency rules).</p>
+<p class="callout co-cons"><strong>Cons:</strong> High upfront CapEx for hardware and data center infrastructure; the organization bears full responsibility for maintenance, upgrades, and capacity planning; scalability is limited by physical hardware owned; slower to provision new capacity than public cloud.</p>
+<p class="callout co-exam"><strong>Exam focus:</strong> Private cloud = organization-owned infrastructure + organization-controlled access + data never leaves the enterprise perimeter. The firewall-controlled ingress and legacy-architecture compatibility are specific slide points — exam-friendly details.</p>
+<h4 id="hybrid-cloud">Hybrid Cloud</h4>
+<p class="callout co-intuition"><strong>Intuition:</strong> Think of a company that keeps its safe (critical documents) in a private vault, but uses a public storage unit for the bulk of less-sensitive inventory. Best of both worlds, but you must manage logistics between two locations.</p>
+<p class="callout co-precise"><strong>Precise explanation:</strong> A hybrid cloud combines two or more distinct cloud environments — most commonly a private cloud (or on-premises data center) with one or more public clouds — connected by technology that enables data and application portability. The defining characteristic is intentional integration: workloads can move between environments, or data can be split across them according to policy. A common pattern is keeping core, sensitive data assets on-premises for maximum security and compliance while offloading variable, less-sensitive workloads to a public cloud for cost efficiency and elasticity (leveraging on-demand, pay-per-use access). This practice is sometimes called <strong>cloud bursting</strong> — the private environment handles baseline load and "bursts" into the public cloud during peak demand.</p>
+<p class="callout co-example"><strong>Example:</strong> A hospital keeps patient medical records in a private cloud (regulatory compliance) but uses a public cloud for its patient appointment scheduling portal and analytics workloads.</p>
+<p class="callout co-pros"><strong>Pros:</strong> Flexibility to place each workload in the most appropriate environment; cost optimization (pay-per-use for variable workloads, owned hardware for stable, high-utilization workloads); security/compliance for sensitive data plus agility for everything else.</p>
+<p class="callout co-cons"><strong>Cons:</strong> <strong>More complex setup</strong> — the slide explicitly flags this. Compatibility between heterogeneous infrastructure platforms (different APIs, networking models, identity systems) requires significant integration engineering. Higher operational overhead from managing two or more environments and the connections between them. Data transfer between environments may incur latency and egress costs.</p>
+<p class="callout co-exam"><strong>Exam focus:</strong> Hybrid = combination of deployment types + intentional integration + the tradeoff is complexity vs. flexibility. The slide's exact language — "keep core data assets on-premises for maximum security while putting other data on public clouds for cost efficiency" — is a model exam question stem. Also know the downside: <em>compatibility issues between heterogeneous infrastructure platforms</em>.</p>
+<h4 id="community-cloud">Community Cloud</h4>
+<p class="callout co-intuition"><strong>Intuition:</strong> Think of a professional trade association — multiple competing law firms share a single secure document platform built specifically for legal compliance, splitting the cost while all benefiting from purpose-built features none of them could afford alone.</p>
+<p class="callout co-precise"><strong>Precise explanation:</strong> A community cloud is a shared infrastructure platform built and managed by a leading organization within a specific industry or community, and shared among several member organizations of that community. What distinguishes it from a public cloud is that access is restricted to community members, and the infrastructure is purpose-built to address the community's common concerns: similar security requirements, privacy regulations, performance benchmarks, and compliance mandates. The governance model sits between private (too expensive for one organization alone) and public (too open and generic for the specialized requirements).</p>
+<p class="callout co-example"><strong>Examples:</strong> <em>Transportation cloud</em> — airlines, logistics companies, and port authorities sharing a platform optimized for real-time tracking and customs compliance. <em>Financial cloud</em> — banks and insurance companies sharing infrastructure pre-certified for financial regulations. <em>Healthcare cloud</em> — hospitals and clinics sharing infrastructure pre-configured for health-data compliance and medical-imaging performance requirements.</p>
+<p class="callout co-pros"><strong>Pros:</strong> Cost-sharing among members (more capable than any single member could afford alone); purpose-built for domain-specific requirements (compliance, security, performance); more control and trust than a public cloud, with less cost burden than a fully private cloud.</p>
+<p class="callout co-cons"><strong>Cons:</strong> Governance can be complex — multiple organizations must agree on policies and management decisions; less flexible than a public cloud for workloads outside the community's core use case; smaller scale economy than a major public CSP.</p>
+<p class="callout co-exam"><strong>Exam focus:</strong> Community cloud = shared by a defined group of organizations + common concerns (security, privacy, compliance, performance) + domain-specific examples (transportation, financial, healthcare). Students often forget community cloud exists — it is the fourth model and does appear on exams.</p>
+<h4 id="deployment-models-comparison">Deployment Models Comparison</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Dimension</th>
+<th>Public Cloud</th>
+<th>Private Cloud</th>
+<th>Hybrid Cloud</th>
+<th>Community Cloud</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Who owns infrastructure</strong></td>
+<td>CSP (third-party)</td>
+<td>The enterprise itself</td>
+<td>Mixed (enterprise + CSP)</td>
+<td>Community's lead organization</td>
+</tr>
+<tr>
+<td><strong>Who manages it</strong></td>
+<td>CSP entirely</td>
+<td>Enterprise (or its managed provider)</td>
+<td>Shared — each part by its owner</td>
+<td>Lead organization / shared governance</td>
+</tr>
+<tr>
+<td><strong>Who can access it</strong></td>
+<td>Anyone (paying subscribers)</td>
+<td>Only the owning organization</td>
+<td>Authorized users in each part</td>
+<td>Member organizations of the community</td>
+</tr>
+<tr>
+<td><strong>Security control</strong></td>
+<td>Low (provider-controlled)</td>
+<td>High (enterprise-controlled)</td>
+<td>Medium-to-high (depends on design)</td>
+<td>Medium (shared policies among members)</td>
+</tr>
+<tr>
+<td><strong>Cost model</strong></td>
+<td>Pure OpEx (pay-per-use)</td>
+<td>High CapEx + ongoing OpEx</td>
+<td>Mixed CapEx + OpEx</td>
+<td>Shared CapEx + OpEx among members</td>
+</tr>
+<tr>
+<td><strong>Scalability</strong></td>
+<td>Virtually unlimited</td>
+<td>Limited by owned hardware</td>
+<td>Scalable public portion</td>
+<td>Limited to community's shared capacity</td>
+</tr>
+<tr>
+<td><strong>Compliance fit</strong></td>
+<td>Requires careful vetting</td>
+<td>Best for strict regulations</td>
+<td>Configurable by workload type</td>
+<td>Purpose-built for domain compliance</td>
+</tr>
+<tr>
+<td><strong>Best for</strong></td>
+<td>Startups, variable workloads, public apps</td>
+<td>Banks, governments, healthcare core</td>
+<td>Mixed workload sensitivity</td>
+<td>Industry consortia with shared needs</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="service-models">Service Models</h3>
+<p>The three service models are best understood as a <strong>layered stack</strong>: each layer builds on the one below it, and each model hands you the stack at a different height. The provider manages everything below the handoff line; you manage everything above it.</p>
+<h4 id="the-layered-stack-and-responsibility-split">The Layered Stack and Responsibility Split</h4>
+<div class="diagram stack-matrix" aria-label="Service model responsibility matrix"><div class="sm-grid"><div class="sm-head sm-corner">Stack layer</div><div class="sm-head h-onp">On-Prem</div><div class="sm-head h-iaas">IaaS</div><div class="sm-head h-paas">PaaS</div><div class="sm-head h-saas">SaaS</div><div class="sm-layer">Applications</div><div class="sm-cell you">You</div><div class="sm-cell you">You</div><div class="sm-cell you">You</div><div class="sm-cell prov">Provider</div><div class="sm-layer">Data</div><div class="sm-cell you">You</div><div class="sm-cell you">You</div><div class="sm-cell you">You</div><div class="sm-cell you">You*</div><div class="sm-layer">Runtime</div><div class="sm-cell you">You</div><div class="sm-cell you">You</div><div class="sm-cell prov">Provider</div><div class="sm-cell prov">Provider</div><div class="sm-layer">Middleware</div><div class="sm-cell you">You</div><div class="sm-cell you">You</div><div class="sm-cell prov">Provider</div><div class="sm-cell prov">Provider</div><div class="sm-layer">Operating System</div><div class="sm-cell you">You</div><div class="sm-cell you">You</div><div class="sm-cell prov">Provider</div><div class="sm-cell prov">Provider</div><div class="sm-layer">Virtualization</div><div class="sm-cell you">You</div><div class="sm-cell prov">Provider</div><div class="sm-cell prov">Provider</div><div class="sm-cell prov">Provider</div><div class="sm-layer">Servers</div><div class="sm-cell you">You</div><div class="sm-cell prov">Provider</div><div class="sm-cell prov">Provider</div><div class="sm-cell prov">Provider</div><div class="sm-layer">Storage</div><div class="sm-cell you">You</div><div class="sm-cell prov">Provider</div><div class="sm-cell prov">Provider</div><div class="sm-cell prov">Provider</div><div class="sm-layer">Networking</div><div class="sm-cell you">You</div><div class="sm-cell prov">Provider</div><div class="sm-cell prov">Provider</div><div class="sm-cell prov">Provider</div></div><div class="sm-legend"><span><span class="key you"></span> You manage</span><span><span class="key prov"></span> Provider manages</span><span class="sm-note">* data resides on provider infrastructure</span></div></div>
+<ul>
+<li><strong>IaaS</strong> gives you virtual compute, storage, and networking. You take it from there.</li>
+<li><strong>PaaS</strong> adds the OS, middleware, and runtime on top of IaaS. You bring your application code and data.</li>
+<li><strong>SaaS</strong> adds a complete application on top of PaaS. You just use it.</li>
+</ul>
+<h4 id="the-pizza-as-a-service-analogy">The "Pizza as a Service" Analogy</h4>
+
+<div class="diagram pizza" aria-label="Pizza as a Service analogy">
+  <div class="pz-bar"><span>You manage more</span><span class="pz-arrow">&larr;&nbsp;control&nbsp;&nbsp;|&nbsp;&nbsp;convenience&nbsp;&rarr;</span><span>Provider manages more</span></div>
+  <div class="pz-cards">
+    <div class="pz-card"><h5>On-premises</h5><p>Homemade pizza</p></div>
+    <div class="pz-card"><h5>IaaS</h5><p>Take-and-bake</p></div>
+    <div class="pz-card"><h5>PaaS</h5><p>Pizza delivery</p></div>
+    <div class="pz-card"><h5>SaaS</h5><p>Dining out</p></div>
+  </div>
+</div>
+<p>This classic analogy maps the service models to how much of the meal preparation you outsource:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Pizza analogy</th>
+<th>You handle</th>
+<th>Provider handles</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>On-Premises</strong></td>
+<td>Make pizza at home from scratch</td>
+<td>Everything: ingredients, oven, recipe</td>
+<td>Nothing</td>
+</tr>
+<tr>
+<td><strong>IaaS</strong></td>
+<td>Take-and-bake (buy raw dough/toppings, use your oven)</td>
+<td>Assembling and baking</td>
+<td>Ingredients and raw materials</td>
+</tr>
+<tr>
+<td><strong>PaaS</strong></td>
+<td>Pizza delivery (assembled, hot, to your door)</td>
+<td>Eating (consuming the app)</td>
+<td>Everything except your toppings (code/data)</td>
+</tr>
+<tr>
+<td><strong>SaaS</strong></td>
+<td>Dining out at a restaurant</td>
+<td>Just eating</td>
+<td>Everything — kitchen, staff, menu, cleaning</td>
+</tr>
+</tbody>
+</table></div>
+<p>The more you move toward SaaS, the less you manage and the less you can customize. This is the fundamental cloud trade-off: <strong>control vs. convenience</strong>.</p>
+<h4 id="iaas-infrastructure-as-a-service">IaaS — Infrastructure as a Service</h4>
+<p class="callout co-intuition"><strong>Intuition:</strong> You rent the raw building materials and tools. You still have to construct the building yourself — but you do not have to own the quarry.</p>
+<p class="callout co-precise"><strong>Precise explanation:</strong> IaaS is the most foundational service model. Rather than purchasing physical servers, data center space, storage hardware, or network equipment, the client uses those resources as a fully outsourced, on-demand service. The provider virtualizes the physical infrastructure and delivers it over a network. The client receives virtual machines (compute), virtual storage (block, object, or file), and virtual networking (VPCs, load balancers, firewalls), and has root/admin access to the virtual machines, managing everything from the operating system upward.</p>
+<p class="callout co-prov"><strong>What the provider manages:</strong> physical servers, racks, power, cooling, and data center facilities; storage hardware; physical networking (switches, routers, cables); the hypervisor / virtualization layer.</p>
+<p class="callout co-you"><strong>What you manage:</strong> the operating system (installation, patching, hardening); middleware, runtime, and application frameworks; applications and data; security above the hypervisor (OS firewall, identity, encryption).</p>
+<p class="callout"><strong>Real-world product examples:</strong> AWS EC2 (Elastic Compute Cloud); Microsoft Azure Virtual Machines; Huawei Elastic Cloud Server (ECS); Google Compute Engine (GCE).</p>
+<p class="callout co-exam"><strong>Exam focus:</strong> IaaS = provider owns and manages physical infrastructure + you manage OS and above. The slide definition explicitly names "storage devices, actual servers, and network components" as what is encompassed. Key exam question: "A company rents virtual machines and installs its own operating system and database — which service model?" → IaaS.</p>
+<h4 id="paas-platform-as-a-service">PaaS — Platform as a Service</h4>
+<p class="callout co-intuition"><strong>Intuition:</strong> You rent a fully equipped commercial kitchen. The stoves, ovens, refrigerators, and utensils are all there and maintained. You bring your recipes and ingredients (code and data) and cook. You do not manage the kitchen equipment.</p>
+<p class="callout co-precise"><strong>Precise explanation:</strong> PaaS delivers a complete computing platform that supports the full lifecycle of building, testing, deploying, and managing applications. It sits on top of IaaS and adds: the operating system (managed and patched by the provider), middleware (message queues, caching layers, API gateways), application runtime environments (Node.js, Python, Java, .NET), databases, and development tools. The developer interacts with the platform through APIs and CLIs, deploying application code without ever provisioning or configuring virtual machines, so they can focus purely on writing application logic.</p>
+<p class="callout co-prov"><strong>What the provider manages:</strong> everything IaaS manages (physical infrastructure) plus the operating system (patching, updates, hardening), middleware and runtime environment, managed database engines, and scaling/load-balancing/availability of the platform itself.</p>
+<p class="callout co-you"><strong>What you manage:</strong> your application code and logic; your data; configuration of the application (not the platform); access control to your application.</p>
+<p class="callout"><strong>Real-world product examples:</strong> Google App Engine; Heroku; Microsoft Azure App Service; AWS Elastic Beanstalk.</p>
+<p class="callout co-exam"><strong>Exam focus:</strong> PaaS = provider manages OS + middleware + runtime + you manage application code and data. The slide's definition is precise: "delivers a computing platform required to support the complete life cycle of building and delivering applications (the OS on top of the hardware resources; and the middleware and application runtime environment on top of the OS)." Each layer in that parenthetical is examinable. Key exam question: "A developer deploys code to a platform without configuring any virtual machines — which model?" → PaaS.</p>
+<h4 id="saas-software-as-a-service">SaaS — Software as a Service</h4>
+<p class="callout co-intuition"><strong>Intuition:</strong> You dine at a restaurant. You did not buy groceries, you do not cook, you do not wash dishes. You sit down, order, eat, and leave. The entire experience is delivered to you as a finished service.</p>
+<p class="callout co-precise"><strong>Precise explanation:</strong> SaaS is the highest-level service model. Complete, ready-to-use software applications are delivered to the end user over the Internet, accessed through a web browser (or a thin client), with no installation required on the user's device. The provider manages the entire stack — infrastructure, platform, application code, updates, patches, security, and availability. The user simply subscribes and uses the software. SaaS eliminates the traditional burden of software procurement, installation, license management, version upgrades, and patch cycles. Data is stored in the provider's cloud, though enterprise SaaS products typically offer data-export capabilities.</p>
+<p class="callout co-prov"><strong>What the provider manages:</strong> the complete stack — infrastructure, OS, runtime, middleware, application code; all software updates, patches, and version upgrades; availability, performance, and disaster recovery; security of the application layer.</p>
+<p class="callout co-you"><strong>What you manage:</strong> your data within the application; user account management and access control (who in your organization can use it); application-level configuration (workflows, settings) where the software permits.</p>
+<p class="callout"><strong>Real-world product examples:</strong> Google Translate (the lecture's own example); Gmail / Google Workspace; Microsoft Office 365; Salesforce; Zoom / Slack.</p>
+<p class="callout co-exam"><strong>Exam focus:</strong> SaaS = full application delivered over the Internet via browser + zero installation/maintenance burden on the subscriber + provider manages everything. The slide explicitly mentions: "saves the complexity of software installation, maintenance, upgrades, and patches" and "delivered over the Internet, accessed by a subscriber through a browser." Key exam question: "A user accesses a word processor through a browser with no software installed locally — which model?" → SaaS. When the slide gives Google Translate as the cloud example, it is simultaneously illustrating public cloud (deployment) and SaaS (service) — that dual classification is a common exam trap.</p>
+<h4 id="service-models-responsibility-table">Service Models Responsibility Table</h4>
+<p>Who manages each layer of the stack across all four environments. <strong>You</strong> = customer responsibility. <strong>Provider</strong> = CSP responsibility.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Stack Layer</th>
+<th>On-Premises</th>
+<th>IaaS</th>
+<th>PaaS</th>
+<th>SaaS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Applications</strong></td>
+<td>You</td>
+<td>You</td>
+<td>You</td>
+<td>Provider</td>
+</tr>
+<tr>
+<td><strong>Data</strong></td>
+<td>You</td>
+<td>You</td>
+<td>You</td>
+<td>You*</td>
+</tr>
+<tr>
+<td><strong>Runtime</strong></td>
+<td>You</td>
+<td>You</td>
+<td>Provider</td>
+<td>Provider</td>
+</tr>
+<tr>
+<td><strong>Middleware</strong></td>
+<td>You</td>
+<td>You</td>
+<td>Provider</td>
+<td>Provider</td>
+</tr>
+<tr>
+<td><strong>Operating System</strong></td>
+<td>You</td>
+<td>You</td>
+<td>Provider</td>
+<td>Provider</td>
+</tr>
+<tr>
+<td><strong>Virtualization</strong></td>
+<td>You</td>
+<td>Provider</td>
+<td>Provider</td>
+<td>Provider</td>
+</tr>
+<tr>
+<td><strong>Physical Servers</strong></td>
+<td>You</td>
+<td>Provider</td>
+<td>Provider</td>
+<td>Provider</td>
+</tr>
+<tr>
+<td><strong>Storage (hardware)</strong></td>
+<td>You</td>
+<td>Provider</td>
+<td>Provider</td>
+<td>Provider</td>
+</tr>
+<tr>
+<td><strong>Networking (physical)</strong></td>
+<td>You</td>
+<td>Provider</td>
+<td>Provider</td>
+<td>Provider</td>
+</tr>
+</tbody>
+</table></div>
+<p>*In SaaS, the customer generates and owns the data, but it resides on provider infrastructure; data-portability rights depend on the contract.</p>
+<p class="callout"><strong>Reading this table for exam purposes:</strong> the "You" entries shift progressively to the left as you move from SaaS toward On-Premises. The dividing line between "You" and "Provider" is the defining characteristic of each service model — IaaS: the line is at Virtualization (provider) vs. OS (you); PaaS: at OS (provider) vs. Application/Data (you); SaaS: at Application (provider) vs. Data configuration (you).</p>
+<h4 id="key-takeaways">Key Takeaways</h4>
+<ul>
+<li><strong>Deployment models define the boundary of ownership and access</strong> (who can reach the infrastructure and who owns it); <strong>service models define the depth of outsourcing</strong> (which layers the provider manages). These are orthogonal dimensions — never conflate them.</li>
+<li><strong>Public cloud</strong> = CSP-owned, Internet-accessible, multi-tenant, pure pay-per-use. No CapEx, maximum scalability, minimum control.</li>
+<li><strong>Private cloud</strong> = enterprise-owned, firewall-controlled, single-tenant. Maximum control and compliance, highest cost, limited scalability.</li>
+<li><strong>Hybrid cloud</strong> = intentional combination of private and public, splitting workloads by sensitivity. Primary tradeoff: flexibility and cost optimization vs. integration complexity.</li>
+<li><strong>Community cloud</strong> = shared by a defined group with common requirements (security, compliance, performance). The fourth model — students forget it. Examples: transportation, financial, healthcare clouds.</li>
+<li><strong>IaaS</strong> hands you virtual compute/storage/network; you manage everything from the OS upward. Best for teams that need infrastructure control without owning hardware.</li>
+<li><strong>PaaS</strong> hands you a complete runtime platform; you manage only your application code and data. Best for developers who want to focus on code, not infrastructure.</li>
+<li><strong>SaaS</strong> hands you a complete application via browser; you manage nothing technical. Google Translate is the slide's canonical example — simultaneously public cloud (deployment) and SaaS (service).</li>
+<li><strong>The abstraction ladder is IaaS &lt; PaaS &lt; SaaS.</strong> Each higher model includes all layers of the one below it, managed by the provider.</li>
+</ul></div></section>
+    <section id="glossary" class="section"><div class="section-head"><span class="section-num">G</span><div><h2 class="section-title">Glossary</h2><p class="section-sub">Key terms, defined</p></div></div><input type="search" id="glossSearch" class="gloss-search" placeholder="Filter terms (e.g. elasticity, IaaS, grid)..."><div class="gloss-grid"><div class="gterm"><h4>Broad network access</h4><p>Characteristic 2: capabilities are available over the network through standard mechanisms, usable from any device.</p></div><div class="gterm"><h4>CapEx vs OpEx</h4><p>Capital expenditure (buy hardware upfront) vs operational expenditure (pay-per-use). Cloud shifts CapEx to OpEx.</p></div><div class="gterm"><h4>CDN</h4><p>Content Delivery Network: geographically distributed edge nodes that serve content close to users for low latency.</p></div><div class="gterm"><h4>Cloud bursting</h4><p>A hybrid pattern: the private environment handles baseline load and 'bursts' into the public cloud at peak.</p></div><div class="gterm"><h4>Cloud computing</h4><p>A service delivery model for on-demand, network-accessed, metered computing resources drawn from a shared pool — not a single technology.</p></div><div class="gterm"><h4>Community cloud</h4><p>Infrastructure shared by several organisations with common concerns (security, privacy, compliance) — e.g. healthcare/finance.</p></div><div class="gterm"><h4>CSP</h4><p>Cloud Service Provider: the company that builds and operates cloud infrastructure (e.g. Huawei Cloud, AWS, Azure, GCP).</p></div><div class="gterm"><h4>Distributed computing</h4><p>Independent networked computers, each with its own memory, coordinating via messages toward a common goal.</p></div><div class="gterm"><h4>Elastic Cloud Server (ECS)</h4><p>Huawei Cloud's virtual machine product — the canonical IaaS compute example. Equivalent to AWS EC2 / Azure VM.</p></div><div class="gterm"><h4>Flavour / Instance type</h4><p>A predefined template of hardware specs (vCPU, RAM, disk) for a VM — like choosing a laptop's spec tier.</p></div><div class="gterm"><h4>Grid computing</h4><p>A special type of distributed computing that aggregates dispersed, cross-domain resources into one virtual supercomputer (IBM).</p></div><div class="gterm"><h4>Horizontal scaling</h4><p>Scale out / in: changing the NUMBER of instances (add or remove servers).</p></div><div class="gterm"><h4>Hybrid cloud</h4><p>An intentional combination of private and public (or community) clouds, splitting workloads by sensitivity.</p></div><div class="gterm"><h4>Hypervisor</h4><p>The virtualization layer that carves physical servers into isolated virtual machines.</p></div><div class="gterm"><h4>IaaS</h4><p>Infrastructure as a Service: rent virtual servers, storage, networking. You manage the OS and everything above it.</p></div><div class="gterm"><h4>Measured service</h4><p>Characteristic 5: resource usage is metered (by duration, quota, or data volume), enabling billing, quotas, and reporting.</p></div><div class="gterm"><h4>Metering</h4><p>The technical measurement of resource usage. Distinct from billing — billing is merely based on metering data.</p></div><div class="gterm"><h4>Multi-tenancy</h4><p>Multiple independent customers (tenants) sharing the same physical infrastructure, logically isolated from one another.</p></div><div class="gterm"><h4>NIST SP 800-145</h4><p>The US National Institute of Standards and Technology publication that gives the standard definition, 5 characteristics, 3 service models, and 4 deployment models.</p></div><div class="gterm"><h4>Object / Block / File storage</h4><p>Three storage types: object (buckets of blobs, e.g. media), block (raw volumes for VMs), file (shared filesystems).</p></div><div class="gterm"><h4>On-demand self-service</h4><p>Characteristic 1: a consumer provisions resources unilaterally and automatically, without human interaction with the provider.</p></div><div class="gterm"><h4>PaaS</h4><p>Platform as a Service: rent OS + middleware + runtime. You manage only your application code and data.</p></div><div class="gterm"><h4>Packet switching</h4><p>Splitting data into independently routed packets reassembled at the destination; resilient and efficient. Basis of the Internet.</p></div><div class="gterm"><h4>Parallel computing</h4><p>Multiple processors solving concurrent parts of a problem; memory can be shared OR distributed.</p></div><div class="gterm"><h4>Private cloud</h4><p>Cloud infrastructure dedicated to a single organisation, in its own firewalled data center; max control and compliance.</p></div><div class="gterm"><h4>Provisioning</h4><p>Allocating and configuring computing resources for use; in cloud this is automated and near-instant.</p></div><div class="gterm"><h4>Public cloud</h4><p>Provider-owned, multi-tenant infrastructure offered to anyone over the Internet on a pay-per-use basis.</p></div><div class="gterm"><h4>Rapid elasticity</h4><p>Characteristic 4: resources scale out/in (or up/down) quickly, manually or by policy, to match demand.</p></div><div class="gterm"><h4>Resource pooling</h4><p>Characteristic 3: provider resources are pooled in a multi-tenant model and dynamically assigned at fine granularity, hiding physical differences.</p></div><div class="gterm"><h4>SaaS</h4><p>Software as a Service: a finished application delivered over the Internet via browser. You manage nothing technical.</p></div><div class="gterm"><h4>Serial computing</h4><p>One CPU executing one instruction at a time, sequentially. Slow for complex problems.</p></div><div class="gterm"><h4>TCP/IP</h4><p>The protocol suite (IP = addressing/routing, TCP = reliable delivery) that makes the Internet — the substrate of cloud — work.</p></div><div class="gterm"><h4>Utility computing</h4><p>Delivering computing like a public utility (water/electricity): metered, on-demand, no owned infrastructure.</p></div><div class="gterm"><h4>vCPU</h4><p>A virtual CPU presented to a VM; mapped by the hypervisor onto physical cores/threads (not necessarily 1:1).</p></div><div class="gterm"><h4>Vertical scaling</h4><p>Scale up / down: changing the SIZE of a single instance (more or fewer vCPU/RAM).</p></div><div class="gterm"><h4>Virtualization</h4><p>Abstracting physical hardware into multiple virtual resources, enabling pooling and multi-tenancy.</p></div></div></section>
+    <section id="cheat" class="section cheat"><div class="section-head"><span class="section-num">&#9733;</span><div><h2 class="section-title">Exam Cheat-Sheet</h2><p class="section-sub">Condensed one-page revision</p></div></div><div class="content cheat-content"><p><strong>One-page revision summary — read this last, the night before the exam.</strong></p>
+<h3>The definition (memorize verbatim)</h3>
+<blockquote>
+<p>"Cloud computing is a model for enabling <strong>ubiquitous, convenient, on-demand network access</strong> to a <strong>shared pool of configurable computing resources</strong> (e.g., networks, servers, storage, applications, and services) that can be <strong>rapidly provisioned and released</strong> with <strong>minimal management effort or service provider interaction</strong>." — NIST SP 800-145</p>
+</blockquote>
+<p>One-liner: <em>the delivery of on-demand, measurable computing services over the Internet.</em> It is a <strong>service delivery model, not a technology.</strong> "Cloud" = metaphor for the Internet (the cloud symbol in network diagrams); "Computing" = processing, storage, networking, applications.</p>
+<h3>The 5 characteristics (NIST) — and their keywords</h3>
+<ol>
+<li><strong>On-demand self-service</strong> — provision resources yourself, automatically, <em>without human interaction with the provider.</em> (Unilateral)</li>
+<li><strong>Broad network access</strong> — reachable over standard networks from any device. (Ubiquitous)</li>
+<li><strong>Resource pooling</strong> — shared <strong>multi-tenant</strong> pool, allocated at finest granularity; hides physical differences (AMD vs Intel). (Multi-tenant)</li>
+<li><strong>Rapid elasticity</strong> — scale <strong>out/in</strong> (horizontal = number of servers) or <strong>up/down</strong> (vertical = size of a server); manual or policy-based. Benefit: cost reduction with business continuity. (Elastic)</li>
+<li><strong>Measured service</strong> — usage metered (duration / quota / data volume). <strong>Metering ≠ billing; billing is based on metering.</strong> (Metered)</li>
+</ol>
+<h3>Evolution of computing (know the chain + the memory rule)</h3>
+<p>Serial → Parallel → Distributed → Grid → Cloud. Internet substrate = <strong>TCP/IP</strong> (packet switching, from ARPANET).</p>
+<ul>
+<li><strong>Serial:</strong> single CPU, one instruction at a time, sequential.</li>
+<li><strong>Parallel:</strong> many processors, problem split into concurrent parts; memory <strong>shared OR distributed.</strong></li>
+<li><strong>Distributed:</strong> independent networked computers, each with <strong>its own private memory</strong>, coordinate by <strong>messages</strong>.</li>
+<li><strong>Parallel vs Distributed = MEMORY:</strong> parallel <em>can share</em> memory; distributed = each has <em>own</em> memory. (Classic exam trap.)</li>
+<li><strong>Grid:</strong> special type of distributed computing; aggregates dispersed resources into one <strong>virtual supercomputer</strong> (IBM).</li>
+<li><strong>Cloud:</strong> new way of infrastructure sharing; adds self-service, elasticity, pay-per-use, full abstraction over the Internet.</li>
+</ul>
+<h3>Deployment models — WHO owns/accesses</h3>
+<ul>
+<li><strong>Public:</strong> provider-owned, multi-tenant, Internet, pay-per-use (e.g. Google Translate).</li>
+<li><strong>Private:</strong> single org, own data center, firewall-controlled; can reuse legacy architecture.</li>
+<li><strong>Hybrid:</strong> public + private combined; sensitive data on-prem, burst to public; downside = compatibility complexity.</li>
+<li><strong>Community:</strong> shared by orgs with common concerns (security/privacy/compliance) — transportation, financial, healthcare clouds.</li>
+</ul>
+<h3>Service models — WHAT layer you rent (IaaS &lt; PaaS &lt; SaaS)</h3>
+<ul>
+<li><strong>IaaS:</strong> rent virtual servers/storage/network; you manage <strong>OS and up.</strong> (AWS EC2, Huawei ECS)</li>
+<li><strong>PaaS:</strong> rent OS + middleware + runtime; you manage <strong>code + data only.</strong> (App Engine, Heroku)</li>
+<li><strong>SaaS:</strong> full app via browser; you manage <strong>nothing technical.</strong> (Gmail, Google Translate)</li>
+<li>Pizza-as-a-Service: On-prem = homemade · IaaS = take-and-bake · PaaS = delivery · SaaS = dining out.</li>
+</ul>
+<h3>The traps that catch people</h3>
+<ul>
+<li>Metering is <strong>not</strong> billing.</li>
+<li>Horizontal (out/in, count) vs vertical (up/down, size) scaling.</li>
+<li>Deployment model (ownership/access) is <strong>independent</strong> of service model (stack layer) — you can mix them.</li>
+<li>Google Translate = <strong>public cloud + SaaS</strong> at the same time.</li>
+<li>Measured service is <strong>not</strong> in the one-sentence NIST definition (it is the 5th characteristic, added right after).</li>
+</ul></div></section>
+
+    <footer class="footer">
+      <p>Generated as a study aid from <em>Lecture 01 &mdash; A Brief Introduction to Cloud Computing</em>. Definitions follow NIST SP 800-145; vendor examples are illustrative.</p>
+    </footer>
+  </main>
+</div>
+
+<button id="topBtn" title="Back to top" aria-label="Back to top">&uarr;</button>
+<script>(function(){
+  "use strict";
+  var root = document.documentElement;
+
+  // ---- theme ----
+  try{
+    var saved = localStorage.getItem("cc-theme");
+    if(saved){ root.setAttribute("data-theme", saved); }
+    else if(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches){
+      root.setAttribute("data-theme","dark");
+    }
+  }catch(e){}
+  var themeBtn = document.getElementById("themeBtn");
+  if(themeBtn){
+    themeBtn.addEventListener("click", function(){
+      var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      try{ localStorage.setItem("cc-theme", next); }catch(e){}
+    });
+  }
+
+  // ---- scroll progress + back-to-top ----
+  var bar = document.getElementById("progress");
+  var topBtn = document.getElementById("topBtn");
+  function onScroll(){
+    var h = document.documentElement;
+    var sc = h.scrollTop || document.body.scrollTop;
+    var max = (h.scrollHeight - h.clientHeight) || 1;
+    var pct = Math.min(100, (sc / max) * 100);
+    if(bar) bar.style.width = pct + "%";
+    if(topBtn){ if(sc > 600) topBtn.classList.add("show"); else topBtn.classList.remove("show"); }
+  }
+  window.addEventListener("scroll", onScroll, {passive:true});
+  onScroll();
+  if(topBtn){ topBtn.addEventListener("click", function(){ window.scrollTo({top:0, behavior:"smooth"}); }); }
+
+  // ---- active nav via IntersectionObserver ----
+  var links = Array.prototype.slice.call(document.querySelectorAll(".toc a"));
+  var map = {};
+  links.forEach(function(a){
+    var id = a.getAttribute("href").slice(1);
+    map[id] = a;
+  });
+  var sections = Array.prototype.slice.call(document.querySelectorAll("section[id]"));
+  if("IntersectionObserver" in window){
+    var current = null;
+    var obs = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){
+          var id = en.target.id;
+          if(map[id] && id !== current){
+            current = id;
+            links.forEach(function(l){ l.classList.remove("active"); });
+            map[id].classList.add("active");
+          }
+        }
+      });
+    }, {rootMargin:"-20% 0px -70% 0px", threshold:0});
+    sections.forEach(function(s){ obs.observe(s); });
+  }
+
+  // ---- glossary filter ----
+  var search = document.getElementById("glossSearch");
+  if(search){
+    var terms = Array.prototype.slice.call(document.querySelectorAll(".gterm"));
+    search.addEventListener("input", function(){
+      var q = search.value.trim().toLowerCase();
+      terms.forEach(function(t){
+        var txt = t.textContent.toLowerCase();
+        t.style.display = (q === "" || txt.indexOf(q) !== -1) ? "" : "none";
+      });
+    });
+  }
+
+  // ---- close mobile nav after click ----
+  links.forEach(function(a){
+    a.addEventListener("click", function(){
+      var det = a.closest("details");
+      if(det && window.innerWidth <= 760){ det.removeAttribute("open"); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

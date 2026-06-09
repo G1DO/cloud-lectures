@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lecture 7 — Virtualization Features | Cloud Computing Study Guide</title>
+<style>
+  :root{
+    --bg:#f6f7fb; --surface:#ffffff; --surface-2:#f0f2f8; --ink:#1c2230; --ink-soft:#48526b;
+    --muted:#6b7488; --line:#e2e6ef; --line-strong:#cdd4e3;
+    --brand:#3b5bdb; --brand-soft:#e7ecff; --brand-ink:#21338c;
+    --accent:#0c8599; --accent-soft:#dff5f8;
+    --ok:#2b8a3e; --ok-soft:#e6f4ea; --warn:#e8590c; --warn-soft:#fff0e6;
+    --danger:#c92a2a; --danger-soft:#ffe9e9; --purple:#7048e8; --purple-soft:#efe9ff;
+    --shadow:0 1px 2px rgba(20,30,60,.06),0 8px 24px rgba(20,30,60,.07);
+    --radius:14px; --maxw:1180px;
+    --svg-stroke:#48526b; --svg-fill:#ffffff; --svg-grid:#e2e6ef;
+  }
+  html[data-theme="dark"]{
+    --bg:#0e1116; --surface:#161a22; --surface-2:#1d222c; --ink:#e8ecf4; --ink-soft:#c2c9d6;
+    --muted:#8b94a7; --line:#272d39; --line-strong:#39414f;
+    --brand:#7a93ff; --brand-soft:#1b2440; --brand-ink:#aebcff;
+    --accent:#3bc9db; --accent-soft:#10303a;
+    --ok:#69db7c; --ok-soft:#10301a; --warn:#ffa94d; --warn-soft:#3a2410;
+    --danger:#ff8787; --danger-soft:#3a1717; --purple:#b197fc; --purple-soft:#231a3d;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.45);
+    --svg-stroke:#aeb6c6; --svg-fill:#1d222c; --svg-grid:#2b3240;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth; scroll-padding-top:84px}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.68; font-size:16.5px; -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--brand); text-decoration:none}
+  a:hover{text-decoration:underline}
+
+  /* ---------- Top bar ---------- */
+  header.topbar{
+    position:sticky; top:0; z-index:50; background:color-mix(in srgb,var(--surface) 88%,transparent);
+    backdrop-filter:saturate(180%) blur(10px); border-bottom:1px solid var(--line);
+  }
+  .topbar-inner{max-width:var(--maxw); margin:0 auto; padding:12px 22px; display:flex; align-items:center; gap:16px}
+  .brandmark{display:flex; align-items:center; gap:11px; font-weight:800; letter-spacing:-.2px; font-size:15px}
+  .brandmark .dot{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--brand),var(--purple));
+    display:grid;place-items:center;color:#fff;font-size:15px;box-shadow:var(--shadow)}
+  .brandmark small{display:block;font-weight:600;color:var(--muted);font-size:11.5px;letter-spacing:.3px}
+  .topbar .spacer{flex:1}
+  .pill{font-size:12px;font-weight:700;color:var(--brand-ink);background:var(--brand-soft);
+    padding:5px 11px;border-radius:999px;border:1px solid color-mix(in srgb,var(--brand) 25%,transparent)}
+  .theme-btn{cursor:pointer;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);
+    width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-size:16px}
+  .theme-btn:hover{background:var(--surface-2)}
+
+  /* ---------- Layout ---------- */
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 22px; display:grid;
+    grid-template-columns:264px minmax(0,1fr); gap:38px; align-items:start}
+  nav.toc{position:sticky; top:74px; align-self:start; max-height:calc(100vh - 90px); overflow:auto;
+    padding:18px 4px 30px; font-size:14px}
+  nav.toc h4{margin:14px 0 8px; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted)}
+  nav.toc a{display:block; color:var(--ink-soft); padding:5px 12px; border-radius:8px; border-left:2px solid transparent; line-height:1.35}
+  nav.toc a:hover{background:var(--surface-2); text-decoration:none}
+  nav.toc a.active{color:var(--brand-ink); background:var(--brand-soft); border-left-color:var(--brand); font-weight:650}
+  nav.toc a.sub{padding-left:24px; font-size:13px}
+
+  main{padding:26px 0 80px; min-width:0}
+
+  /* ---------- Hero ---------- */
+  .hero{background:linear-gradient(150deg,var(--surface),var(--surface-2));
+    border:1px solid var(--line); border-radius:var(--radius); padding:30px 32px; box-shadow:var(--shadow); margin-bottom:30px}
+  .hero .kicker{color:var(--brand-ink);font-weight:750;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+  .hero h1{margin:8px 0 6px; font-size:33px; line-height:1.12; letter-spacing:-.5px}
+  .hero p.lead{margin:10px 0 0; color:var(--ink-soft); font-size:16.5px; max-width:70ch}
+  .hero .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+  .hero .meta span{font-size:12.5px;font-weight:600;color:var(--ink-soft);background:var(--surface);
+    border:1px solid var(--line);padding:6px 11px;border-radius:8px}
+  .obj{margin-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .obj div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:14px;color:var(--ink-soft)}
+  .obj b{color:var(--ink)}
+
+  /* ---------- Sections ---------- */
+  section{margin:0 0 14px; scroll-margin-top:84px}
+  .sec-card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+    padding:28px 30px; box-shadow:var(--shadow); margin-bottom:26px}
+  h2.sec{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--brand-ink);margin:36px 4px 14px;
+    display:flex;align-items:center;gap:10px}
+  h2.sec .num{background:var(--brand);color:#fff;width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font-size:12px}
+  h3{font-size:22px;letter-spacing:-.3px;margin:6px 0 6px}
+  h4.sub{font-size:17px;margin:24px 0 6px;color:var(--ink); display:flex; align-items:baseline; gap:9px}
+  h4.sub .tag{font-size:11px;font-weight:700;color:var(--muted);background:var(--surface-2);padding:2px 8px;border-radius:6px;white-space:nowrap}
+  p{margin:11px 0}
+  .slideref{font-size:11.5px;font-weight:700;color:var(--accent);background:var(--accent-soft);
+    padding:2px 8px;border-radius:6px;letter-spacing:.02em;white-space:nowrap}
+  strong{color:var(--ink)}
+  .lead-in{color:var(--ink-soft);font-size:15.5px;border-left:3px solid var(--brand);padding-left:14px;margin:4px 0 18px}
+
+  /* ---------- Callouts ---------- */
+  .call{border-radius:12px;padding:14px 16px 14px 16px;margin:18px 0;border:1px solid var(--line);
+    background:var(--surface-2);position:relative;font-size:15px}
+  .call .ct{font-weight:800;font-size:12.5px;letter-spacing:.05em;text-transform:uppercase;display:flex;align-items:center;gap:8px;margin-bottom:5px}
+  .call p{margin:6px 0}
+  .call.mech{background:var(--brand-soft);border-color:color-mix(in srgb,var(--brand) 30%,transparent)}
+  .call.mech .ct{color:var(--brand-ink)}
+  .call.exam{background:var(--ok-soft);border-color:color-mix(in srgb,var(--ok) 35%,transparent)}
+  .call.exam .ct{color:var(--ok)}
+  .call.trap{background:var(--danger-soft);border-color:color-mix(in srgb,var(--danger) 35%,transparent)}
+  .call.trap .ct{color:var(--danger)}
+  .call.bg{background:var(--purple-soft);border-color:color-mix(in srgb,var(--purple) 32%,transparent)}
+  .call.bg .ct{color:var(--purple)}
+  .call.note{background:var(--warn-soft);border-color:color-mix(in srgb,var(--warn) 35%,transparent)}
+  .call.note .ct{color:var(--warn)}
+
+  /* ---------- Tables ---------- */
+  .tbl-wrap{overflow-x:auto;margin:20px 0;border:1px solid var(--line);border-radius:12px}
+  table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:540px}
+  caption{caption-side:top;text-align:left;font-weight:700;font-size:13.5px;color:var(--muted);padding:0 0 9px 2px}
+  th,td{padding:11px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+  thead th{background:var(--surface-2);color:var(--ink);font-size:13px;letter-spacing:.02em;border-bottom:2px solid var(--line-strong);position:sticky}
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr:nth-child(even){background:color-mix(in srgb,var(--surface-2) 55%,transparent)}
+  td b{color:var(--ink)}
+  .yes{color:var(--ok);font-weight:700}.no{color:var(--danger);font-weight:700}.mid{color:var(--warn);font-weight:700}
+
+  /* ---------- Figures / SVG ---------- */
+  figure{margin:22px 0;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:18px 16px 10px}
+  figure svg{display:block;width:100%;height:auto;max-width:760px;margin:0 auto}
+  figcaption{font-size:13px;color:var(--muted);text-align:center;margin-top:10px;padding:0 8px}
+  .svg-stroke{stroke:var(--svg-stroke)} .svg-fillsurface{fill:var(--svg-fill)}
+  text{font-family:inherit}
+
+  /* ---------- Misc ---------- */
+  ul.clean{margin:12px 0;padding-left:0;list-style:none}
+  ul.clean li{position:relative;padding:5px 0 5px 26px}
+  ul.clean li::before{content:"";position:absolute;left:4px;top:13px;width:7px;height:7px;border-radius:2px;background:var(--brand)}
+  ul.std{margin:11px 0;padding-left:22px}ul.std li{margin:5px 0}
+  ol.std{margin:11px 0;padding-left:22px}ol.std li{margin:6px 0}
+  code{background:var(--surface-2);border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-size:.9em;
+    font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;color:var(--brand-ink)}
+  .kbd{font-family:ui-monospace,monospace}
+  hr.soft{border:none;border-top:1px solid var(--line);margin:26px 0}
+
+  /* Glossary */
+  .gloss{display:grid;gap:0}
+  .gloss div{padding:13px 2px;border-bottom:1px solid var(--line)}
+  .gloss dt{font-weight:750;color:var(--ink);font-size:15.5px}
+  .gloss dd{margin:4px 0 0;color:var(--ink-soft);font-size:14.5px}
+
+  .recap{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:6px}
+  .recap .card{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+  .recap .card h5{margin:0 0 6px;font-size:15px}
+  .recap .card p{margin:0;font-size:14px;color:var(--ink-soft)}
+
+  .examlist{counter-reset:e;list-style:none;margin:6px 0;padding:0}
+  .examlist li{counter-increment:e;position:relative;padding:9px 0 9px 42px;border-bottom:1px dashed var(--line);font-size:15px}
+  .examlist li::before{content:counter(e);position:absolute;left:0;top:8px;width:27px;height:27px;border-radius:8px;
+    background:var(--ok-soft);color:var(--ok);font-weight:800;font-size:13px;display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--ok) 30%,transparent)}
+
+  .totop{position:fixed;right:22px;bottom:22px;width:46px;height:46px;border-radius:13px;background:var(--brand);color:#fff;
+    border:none;cursor:pointer;font-size:20px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .25s;z-index:60}
+  .totop.show{opacity:1;pointer-events:auto}
+  footer.foot{max-width:var(--maxw);margin:0 auto;padding:30px 22px 60px;color:var(--muted);font-size:13px;text-align:center}
+
+  @media (max-width:920px){
+    .wrap{grid-template-columns:1fr;gap:0}
+    nav.toc{display:none}
+    .obj,.recap{grid-template-columns:1fr}
+    .hero h1{font-size:27px}
+    .sec-card{padding:22px 18px}
+  }
+</style>
+<link rel="stylesheet" href="mobile.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brandmark">
+      <span class="dot">☁</span>
+      <span>Cloud Computing<small>Midterm · Lecture 7 Study Guide</small></span>
+    </div>
+    <span class="spacer"></span>
+    <span class="pill">Virtualization Features</span>
+    <button class="theme-btn" id="themeBtn" title="Toggle dark mode" aria-label="Toggle theme">🌙</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- ============ TOC ============ -->
+  <nav class="toc" id="toc">
+    <h4>Contents</h4>
+    <a href="#overview">Overview &amp; objectives</a>
+    <a href="#cluster">1 · What is a cluster?</a>
+    <h4>Cluster features</h4>
+    <a href="#ha" class="sub">2.1 High Availability (HA)</a>
+    <a href="#lb" class="sub">2.2 Load balancing</a>
+    <a href="#ha-vs-lb" class="sub">HA vs load balancing</a>
+    <a href="#scale" class="sub">2.3 Easy scalability</a>
+    <a href="#overcommit" class="sub">2.4 Memory overcommitment</a>
+    <h4>VM features</h4>
+    <a href="#deploy" class="sub">3.1 Quick deployment</a>
+    <a href="#tpl-vs-clone" class="sub">Template vs clone</a>
+    <a href="#hotadd" class="sub">3.2 Hot-add resources</a>
+    <a href="#console" class="sub">3.3 VM console</a>
+    <a href="#snapshot" class="sub">3.4 VM snapshots</a>
+    <h4>Reference</h4>
+    <a href="#glossary">Key-terms glossary</a>
+    <a href="#exam">Likely exam points</a>
+  </nav>
+
+  <main>
+    <!-- ============ HERO ============ -->
+    <div class="hero" id="overview">
+      <div class="kicker">Huawei HCIA-style · Lecture 07</div>
+      <h1>Virtualization Features</h1>
+      <p class="lead">You already know what a VM is. This lecture is about <b>when and where</b> you use them — the features a virtualization platform layers on top of bare VMs to deliver availability, performance, elasticity, and manageability at cluster scale.</p>
+      <div class="meta">
+        <span>40 slides</span><span>2 big halves: Cluster features + VM features</span><span>Comprehensive deep-dive</span>
+      </div>
+      <div class="obj">
+        <div><b>Objective 1.</b> Understand the core virtualization features — what each one is and the mechanism that makes it work.</div>
+        <div><b>Objective 2.</b> Understand <b>where and when</b> each feature is used, and the trade-offs and failure modes behind it.</div>
+      </div>
+    </div>
+
+    <p class="lead-in">The lecture splits into two halves. <b>Cluster features</b> (HA, load balancing, scalability, memory overcommitment) are properties of a <em>group</em> of hosts working as a pool. <b>VM features</b> (quick deployment, hot-add, console, snapshots) are capabilities of <em>individual</em> VMs. Both rest on the same foundation: the cluster and shared storage.</p>
+
+    <!-- ================= SECTION 1: CLUSTER ================= -->
+    <h2 class="sec"><span class="num">1</span> Foundation: what is a cluster?</h2>
+    <section id="cluster" class="sec-card">
+      <h3>A cluster turns many servers into one pooled, redundant resource <span class="slideref">Slides 4–5</span></h3>
+      <p>A <strong>cluster</strong> is a group of computers that collectively provide resources to users, and it must contain all three resource types: <strong>compute, storage, and network</strong>. The point of clustering is to <strong>overcome the limits of a single physical host</strong> — both its hard capacity ceiling (its own CPU/RAM) and its single point of failure (itself). Pool the servers and capacity becomes the sum of members, while any one member can die without taking the service down.</p>
+
+      <h4 class="sub">Why all three resource types are mandatory <span class="tag">compute · storage · network</span></h4>
+      <p>A running VM is not just CPU cycles — it is <strong>state on a disk</strong> plus <strong>reachability on a network</strong>. So a usable cluster needs all three planes, and crucially they must be coherent <em>across</em> hosts, not host-local:</p>
+      <ul class="clean">
+        <li><strong>Compute nodes (hypervisor hosts)</strong> — provide CPU + memory and actually run the VMs. This is where the "overcome single-host limits" happens.</li>
+        <li><strong>Storage</strong> — holds each VM's persistent disk. A virtualization cluster uses <strong>shared storage</strong> (SAN / NAS / distributed storage) reachable by <em>every</em> host. This is the load-bearing requirement (see below).</li>
+        <li><strong>Network</strong> — binds the pool together: a management network (heartbeats/control), a storage network, the VM/service network (user traffic), and a migration network. If the network is unreliable, heartbeats, shared-storage access, and migration all break.</li>
+      </ul>
+
+      <figure>
+        <svg viewBox="0 0 720 300" role="img" aria-label="Cluster architecture: compute nodes over shared storage on a common network">
+          <defs>
+            <marker id="ar" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="var(--svg-stroke)"/></marker>
+          </defs>
+          <!-- network bus -->
+          <rect x="40" y="120" width="640" height="20" rx="6" class="svg-fillsurface" stroke="var(--brand)" stroke-width="1.5"/>
+          <text x="360" y="134" text-anchor="middle" font-size="12" font-weight="700" fill="var(--brand-ink)">Network (management · storage · VM · migration)</text>
+          <!-- compute nodes -->
+          <g font-size="12" fill="var(--ink)">
+            <g>
+              <rect x="60" y="34" width="150" height="66" rx="9" class="svg-fillsurface" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+              <text x="135" y="52" text-anchor="middle" font-weight="700">Compute node 1</text>
+              <rect x="74" y="62" width="55" height="26" rx="5" fill="var(--brand-soft)" stroke="var(--brand)"/><text x="101" y="79" text-anchor="middle" font-size="11" fill="var(--brand-ink)">VM</text>
+              <rect x="140" y="62" width="55" height="26" rx="5" fill="var(--brand-soft)" stroke="var(--brand)"/><text x="167" y="79" text-anchor="middle" font-size="11" fill="var(--brand-ink)">VM</text>
+            </g>
+            <g>
+              <rect x="285" y="34" width="150" height="66" rx="9" class="svg-fillsurface" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+              <text x="360" y="52" text-anchor="middle" font-weight="700">Compute node 2</text>
+              <rect x="299" y="62" width="55" height="26" rx="5" fill="var(--brand-soft)" stroke="var(--brand)"/><text x="326" y="79" text-anchor="middle" font-size="11" fill="var(--brand-ink)">VM</text>
+              <rect x="365" y="62" width="55" height="26" rx="5" fill="var(--brand-soft)" stroke="var(--brand)"/><text x="392" y="79" text-anchor="middle" font-size="11" fill="var(--brand-ink)">VM</text>
+            </g>
+            <g>
+              <rect x="510" y="34" width="150" height="66" rx="9" class="svg-fillsurface" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+              <text x="585" y="52" text-anchor="middle" font-weight="700">Compute node 3</text>
+              <rect x="524" y="62" width="55" height="26" rx="5" fill="var(--brand-soft)" stroke="var(--brand)"/><text x="551" y="79" text-anchor="middle" font-size="11" fill="var(--brand-ink)">VM</text>
+              <rect x="590" y="62" width="55" height="26" rx="5" fill="var(--brand-soft)" stroke="var(--brand)"/><text x="617" y="79" text-anchor="middle" font-size="11" fill="var(--brand-ink)">VM</text>
+            </g>
+          </g>
+          <!-- connectors to bus -->
+          <path d="M135,100 L135,120" class="svg-stroke" stroke-width="1.5"/>
+          <path d="M360,100 L360,120" class="svg-stroke" stroke-width="1.5"/>
+          <path d="M585,100 L585,120" class="svg-stroke" stroke-width="1.5"/>
+          <!-- shared storage -->
+          <rect x="170" y="190" width="380" height="78" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>
+          <text x="360" y="214" text-anchor="middle" font-size="13" font-weight="800" fill="var(--accent)">SHARED STORAGE</text>
+          <text x="360" y="234" text-anchor="middle" font-size="11.5" fill="var(--ink-soft)">VM data disks (durable state) — reachable by every host</text>
+          <text x="360" y="252" text-anchor="middle" font-size="11" fill="var(--muted)">config files live on the compute node · disks live here</text>
+          <path d="M360,140 L360,190" class="svg-stroke" stroke-width="1.5" marker-end="url(#ar)"/>
+        </svg>
+        <figcaption>The cluster pools compute, network and shared storage. Because every VM's <b>data disk sits on shared storage</b>, any host can run any VM — the precondition for HA, load balancing and live migration.</figcaption>
+      </figure>
+
+      <h4 class="sub">The config-file vs data-disk split — the crux of everything that follows</h4>
+      <p>A VM is stored as two very different things: small <strong>configuration files</strong> (the VM definition — vCPU count, memory size, NIC/MAC, and pointers to the disks) and large <strong>data disks</strong> (the OS, apps, databases — the durable state). The slide's model puts <strong>data disks on shared storage</strong> and <strong>config files on the compute node</strong>.</p>
+      <div class="call mech">
+        <div class="ct">⚙ Why the split is what makes HA &amp; migration possible</div>
+        <p>The disk is the part that <b>cannot be lost and cannot be recreated</b>. Putting it on shared storage <b>decouples durable state from any one host</b>: when a host dies, the disk is untouched and reachable from every survivor, so another host can attach it and run the VM. If the disk lived on the dead host's <em>local</em> drives, it would be gone the instant the host failed — HA and migration would be impossible. The config, by contrast, is cheap to reconstruct, which is why the management plane keeps an inventory of every VM's definition.</p>
+      </div>
+      <div class="call bg">
+        <div class="ct">◆ Background — the invariant vs the implementation detail</div>
+        <p>"Config on the compute node" is one valid design (libvirt/KVM-style). Other platforms (VMware) keep the <em>whole</em> VM folder — config <b>and</b> disk — on the shared datastore, which also survives the host. The detail of where the config lives varies; the invariant that holds in <b>every</b> design is: <b>the data disk must live on shared storage.</b></p>
+      </div>
+    </section>
+
+    <!-- ================= SECTION 2: CLUSTER FEATURES ================= -->
+    <h2 class="sec"><span class="num">2</span> Virtual cluster features</h2>
+    <p class="lead-in"><span class="slideref">Slide 6</span> The four cluster features: <b>1) High Availability</b>, <b>2) Load Balancing</b>, <b>3) Scalability</b>, <b>4) Memory Overcommitment</b>. The first two are about <em>availability and performance</em>; the last two are about <em>capacity</em>.</p>
+
+    <!-- ===== HA ===== -->
+    <section id="ha" class="sec-card">
+      <h3>2.1 High Availability (HA) — reactive fault recovery <span class="slideref">Slides 7–10</span></h3>
+      <p>With the <strong>HA</strong> feature, if a node in the cluster becomes faulty, the VMs on that node are <strong>automatically brought back up on a healthy host</strong>. The slide lists two issues HA must address: <strong>detecting host faults</strong> and <strong>handling VM startup failures</strong>.</p>
+
+      <div class="call trap">
+        <div class="ct">✕ Exam trap — "migrate" really means "restart"</div>
+        <p>The slide says VMs are "migrated" to a working host. After a host has <b>already failed</b> you <b>cannot live-migrate</b> its VMs — live migration copies a <em>running</em> VM's memory from a live source, and the source is dead. What HA actually does is <b>restart (cold-boot)</b> the VMs on a surviving host from their disk images on shared storage. Recovery is <b>crash-consistent at best</b>; everything in RAM (caches, in-flight transactions, TCP sessions) is lost. <b>Live migration requires a living source.</b></p>
+      </div>
+
+      <figure>
+        <svg viewBox="0 0 720 290" role="img" aria-label="HA failover: failed host's VM is restarted on a healthy host from shared storage">
+          <defs><marker id="ar2" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ok)"/></marker></defs>
+          <!-- failed host -->
+          <rect x="46" y="40" width="190" height="92" rx="10" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="1.8"/>
+          <text x="141" y="62" text-anchor="middle" font-size="13" font-weight="800" fill="var(--danger)">Host A — FAULTY</text>
+          <rect x="70" y="74" width="64" height="40" rx="6" class="svg-fillsurface" stroke="var(--danger)" stroke-dasharray="4 3"/><text x="102" y="98" text-anchor="middle" font-size="11" fill="var(--danger)">VM (down)</text>
+          <text x="186" y="98" text-anchor="middle" font-size="26" fill="var(--danger)">✕</text>
+          <!-- healthy host -->
+          <rect x="484" y="40" width="190" height="92" rx="10" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="1.8"/>
+          <text x="579" y="62" text-anchor="middle" font-size="13" font-weight="800" fill="var(--ok)">Host B — HEALTHY</text>
+          <rect x="546" y="74" width="64" height="40" rx="6" class="svg-fillsurface" stroke="var(--ok)" stroke-width="1.6"/><text x="578" y="98" text-anchor="middle" font-size="11" fill="var(--ok)">VM (re-booted)</text>
+          <!-- heartbeat -->
+          <path d="M236,70 H484" class="svg-stroke" stroke-width="1.4" stroke-dasharray="2 6"/>
+          <text x="360" y="62" text-anchor="middle" font-size="11" fill="var(--muted)">heartbeat lost ✕ → fence Host A</text>
+          <!-- restart arrow -->
+          <path d="M236,108 q124,46 248,0" fill="none" stroke="var(--ok)" stroke-width="2.2" marker-end="url(#ar2)"/>
+          <text x="360" y="150" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ok)">RESTART from disk (not live migration — RAM state lost)</text>
+          <!-- shared storage -->
+          <rect x="220" y="196" width="280" height="66" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>
+          <text x="360" y="223" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--accent)">SHARED STORAGE</text>
+          <text x="360" y="242" text-anchor="middle" font-size="11" fill="var(--ink-soft)">VM disk survives — reachable by Host B</text>
+          <path d="M360,180 V196" class="svg-stroke" stroke-width="1.4"/>
+          <path d="M141,132 q0,40 200,56" fill="none" class="svg-stroke" stroke-width="1.1" stroke-dasharray="3 3"/>
+          <path d="M579,132 q0,40 -200,56" fill="none" class="svg-stroke" stroke-width="1.1" stroke-dasharray="3 3"/>
+        </svg>
+        <figcaption>HA = detect the fault (heartbeat) → confirm/fence the dead host → re-boot its VMs on a survivor from the shared disk. Availability is restored; in-memory state is not.</figcaption>
+      </figure>
+
+      <h4 class="sub">Issue 1 — Detecting host faults <span class="tag">heartbeat</span></h4>
+      <p><span class="slideref">Slide 9</span> To tell whether a node is faulty, the management plane <strong>periodically exchanges communication (heartbeats)</strong> with all nodes. If communication with a node fails past a timeout, the node <strong>may</strong> be faulty. Robust systems use <em>multiple</em> heartbeat paths (e.g. network <em>and</em> datastore heartbeats) so they can distinguish "host dead" from "host's management NIC down but host fine."</p>
+      <div class="call mech">
+        <div class="ct">⚙ Why "may be faulty," never "is faulty"</div>
+        <p>Lost communication is <b>fundamentally ambiguous</b>. A timeout can mean the host is (1) genuinely dead, (2) <b>alive but network-partitioned</b> — still running its VMs and still writing to shared storage, or (3) just transiently stalled. A failure detector can only observe "I stopped hearing from it"; it <b>cannot distinguish a crashed node from a slow or isolated one</b> by timeout alone. That is an unavoidable property of failure detection in distributed systems — hence the hedge.</p>
+      </div>
+      <div class="call bg">
+        <div class="ct">◆ Background — split-brain &amp; fencing (why real HA is more than "restart somewhere")</div>
+        <p>Acting on a false positive is dangerous. If a host is only network-isolated but the cluster wrongly declares it dead and restarts its VMs elsewhere, you get <b>two copies of the same VM writing to the same disk → data corruption</b>. This is <b>split-brain</b>. Defenses: <b>fencing / STONITH</b> (forcibly power off the suspect host via IPMI/iLO before restarting its VMs), <b>quorum/voting</b> (only the majority partition may act; the minority self-fences), and <b>disk locking</b>. Shared storage makes HA possible <em>and</em> makes split-brain catastrophic — same feature, two edges.</p>
+      </div>
+
+      <h4 class="sub">Issue 2 — Handling VM startup failures <span class="tag">service-plane HA</span></h4>
+      <p><span class="slideref">Slide 10</span> When the VM restarts on another host, its services may fail to auto-start — even the OS may fail to boot — and recovery may be slow. Host-level HA only guarantees the VM is <em>powered on somewhere</em>; it does not guarantee the <em>application is healthy</em>. Two failure layers sit above the host: the guest OS may not boot cleanly (hard-crash filesystem inconsistency), and services inside may not come up (dependency ordering, bad state). This is why a second tier — <strong>service-plane / application HA (active-standby)</strong> — is needed: if the active VM cannot be restored, services recover on a <strong>standby</strong> VM.</p>
+
+      <div class="tbl-wrap">
+        <table>
+          <caption>The two tiers of HA — a favourite exam contrast</caption>
+          <thead><tr><th>&nbsp;</th><th>Host / infrastructure HA</th><th>Service-plane / application HA</th></tr></thead>
+          <tbody>
+            <tr><td><b>Recovers from</b></td><td>Dead host / hardware</td><td>Dead OS / application / service</td></tr>
+            <tr><td><b>Mechanism</b></td><td>Cold-restart the VM from the shared disk</td><td>A redundant <b>standby</b> instance takes over the role</td></tr>
+            <tr><td><b>In-memory / session state</b></td><td class="no">Lost</td><td class="yes">Can be preserved (via replication)</td></tr>
+            <tr><td><b>Recovery time (RTO)</b></td><td>Minutes (boot + service start)</td><td>Seconds (standby already running)</td></tr>
+            <tr><td><b>Blind spot</b></td><td>Can't see app-level failures; VM may boot but app stays broken</td><td>Costs ~2× resources (standby idle/semi-idle)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===== LOAD BALANCING ===== -->
+    <section id="lb" class="sec-card">
+      <h3>2.2 Load balancing — proactive resource optimization <span class="slideref">Slides 11–14</span></h3>
+      <p>Picture four hosts running eight identical VMs. Over time the <strong>third host gets overloaded</strong>. The system automatically detects the heavy load and <strong>migrates VMs off it onto lighter hosts</strong>. In a virtualization environment, load balancing works <strong>on the compute nodes based on host CPU and memory usage</strong>: the management system watches all physical resources, runs an intelligent scheduling algorithm to find the optimal host, and migrates VMs there.</p>
+
+      <figure>
+        <svg viewBox="0 0 720 250" role="img" aria-label="Load balancing: VMs migrate from an overloaded host to lighter hosts">
+          <defs><marker id="ar3" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--brand)"/></marker></defs>
+          <g font-size="11">
+            <!-- host 1 -->
+            <rect x="30" y="120" width="150" height="96" rx="9" class="svg-fillsurface" stroke="var(--svg-stroke)"/><text x="105" y="138" text-anchor="middle" font-weight="700" fill="var(--ink)">Host 1 · light</text>
+            <rect x="46" y="150" width="50" height="24" rx="4" fill="var(--brand-soft)" stroke="var(--brand)"/>
+            <!-- host 2 -->
+            <rect x="200" y="120" width="150" height="96" rx="9" class="svg-fillsurface" stroke="var(--svg-stroke)"/><text x="275" y="138" text-anchor="middle" font-weight="700" fill="var(--ink)">Host 2 · light</text>
+            <rect x="216" y="150" width="50" height="24" rx="4" fill="var(--brand-soft)" stroke="var(--brand)"/>
+            <!-- host 3 overloaded -->
+            <rect x="370" y="44" width="150" height="172" rx="9" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="1.8"/><text x="445" y="62" text-anchor="middle" font-weight="800" fill="var(--warn)">Host 3 · HOT</text>
+            <rect x="386" y="74" width="50" height="22" rx="4" fill="#ffd8a8" stroke="var(--warn)"/><rect x="452" y="74" width="50" height="22" rx="4" fill="#ffd8a8" stroke="var(--warn)"/>
+            <rect x="386" y="102" width="50" height="22" rx="4" fill="#ffd8a8" stroke="var(--warn)"/><rect x="452" y="102" width="50" height="22" rx="4" fill="#ffd8a8" stroke="var(--warn)"/>
+            <rect x="386" y="130" width="50" height="22" rx="4" fill="#ffd8a8" stroke="var(--warn)"/><rect x="452" y="130" width="50" height="22" rx="4" fill="#ffd8a8" stroke="var(--warn)"/>
+            <!-- host 4 -->
+            <rect x="540" y="120" width="150" height="96" rx="9" class="svg-fillsurface" stroke="var(--svg-stroke)"/><text x="615" y="138" text-anchor="middle" font-weight="700" fill="var(--ink)">Host 4 · light</text>
+            <rect x="556" y="150" width="50" height="24" rx="4" fill="var(--brand-soft)" stroke="var(--brand)"/>
+            <!-- migration arrows -->
+            <path d="M386,86 q-160,-30 -300,52" fill="none" stroke="var(--brand)" stroke-width="2" marker-end="url(#ar3)"/>
+            <path d="M502,86 q150,-30 113,42" fill="none" stroke="var(--brand)" stroke-width="2" marker-end="url(#ar3)"/>
+          </g>
+          <text x="360" y="234" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--brand-ink)">live-migrate VMs from the hot host → lighter hosts (CPU/memory balanced)</text>
+        </svg>
+        <figcaption>Virtualization load balancing distributes <b>whole VMs across hosts</b> by live migration, driven by host CPU/memory — not by spraying network packets across servers.</figcaption>
+      </figure>
+
+      <div class="call trap">
+        <div class="ct">✕ Don't conflate two different "load balancing" meanings</div>
+        <p>The slide gives the generic definition ("distribute traffic across network devices") then silently switches to the virtualization meaning. <b>Network/traffic load balancing</b> distributes <b>requests</b> across backend servers (HAProxy/NGINX/ELB). <b>Virtualization load balancing</b> distributes <b>whole VMs across physical hosts</b> by <b>live migration</b>, balanced on host CPU/memory (VMware calls it DRS). On this exam, "load balancing" means the second one.</p>
+      </div>
+
+      <h4 class="sub">The scheduler acts at two distinct moments</h4>
+      <ul class="clean">
+        <li><strong>Initial placement</strong> (at VM creation/power-on) — pick the optimal host given current cluster-wide CPU/memory and constraints. No migration; the VM simply <em>starts</em> in the right place.</li>
+        <li><strong>Runtime rebalancing</strong> (during operation) — as load drifts, periodically compute a per-host load and cluster imbalance score; if a host crosses a threshold, <strong>live-migrate</strong> VMs off it onto lighter hosts.</li>
+      </ul>
+
+      <h4 class="sub">The three advantages <span class="tag">Slide 14</span></h4>
+      <div class="recap">
+        <div class="card"><h5>High performance</h5><p>Spreading VMs so no host is a hotspot eliminates contention (CPU "ready" time, memory pressure). It <b>redistributes</b> capacity to remove bottlenecks — it does not add capacity.</p></div>
+        <div class="card"><h5>Transparency</h5><p>Users see "a service," not the host topology. Live migration moves a VM with negligible downtime, so rebalancing — and adding/removing hosts — is invisible to apps and users.</p></div>
+        <div class="card"><h5>High reliability</h5><p>VMs aren't pinned to one host and spare capacity is spread around, so a host or link failure doesn't interrupt service — survivors absorb the load.</p></div>
+      </div>
+
+      <div class="call note">
+        <div class="ct">⚠ The cost the slide omits — migration isn't free</div>
+        <p>Live migration copies a VM's RAM over the network (overhead on both hosts) and briefly <b>stuns</b> the VM at cutover (tens of ms). Set thresholds too aggressively and you get <b>thrashing</b> — VMs ping-pong between hosts and the migration overhead itself becomes the load. Mitigations: hysteresis, minimum residency time, and cost-benefit gating (migrate only if benefit &gt; cost).</p>
+      </div>
+    </section>
+
+    <!-- ===== HA vs LB ===== -->
+    <section id="ha-vs-lb" class="sec-card">
+      <h3>HA vs Load Balancing — and live migration as the shared mechanism</h3>
+      <p>This distinction is high-value. <strong>HA is reactive</strong> (acts <em>after</em> a failure, to restore availability). <strong>Load balancing is proactive</strong> (acts during <em>healthy</em> operation, to optimize performance). They even use the underlying primitive <strong>oppositely</strong>: load balancing live-migrates <em>healthy</em> VMs; HA cannot live-migrate a <em>dead</em> host's VMs, so it restarts them instead.</p>
+      <div class="tbl-wrap">
+        <table>
+          <caption>HA vs Load Balancing</caption>
+          <thead><tr><th>Dimension</th><th>High Availability (HA)</th><th>Load Balancing</th></tr></thead>
+          <tbody>
+            <tr><td><b>Trigger</b></td><td>Host/node <b>failure</b> (lost heartbeat)</td><td>Resource <b>imbalance</b> — a host's CPU/memory crosses a threshold</td></tr>
+            <tr><td><b>Goal</b></td><td>Recover service, minimize downtime (<b>availability</b>)</td><td>Optimize performance &amp; utilization (<b>efficiency</b>)</td></tr>
+            <tr><td><b>Nature</b></td><td>Reactive — after a failure</td><td>Proactive — during healthy operation</td></tr>
+            <tr><td><b>Mechanism</b></td><td><b>Restart / cold-boot</b> VMs on a survivor</td><td><b>Live-migrate</b> running VMs to lighter hosts</td></tr>
+            <tr><td><b>Source host state</b></td><td>Dead / faulty</td><td>Alive &amp; healthy</td></tr>
+            <tr><td><b>In-memory VM state</b></td><td class="no">Lost (hard reboot)</td><td class="yes">Preserved (memory copied)</td></tr>
+            <tr><td><b>Prerequisite</b></td><td>Shared storage</td><td>Shared storage <b>+</b> migration network</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===== SCALABILITY ===== -->
+    <section id="scale" class="sec-card">
+      <h3>2.3 Easy scalability <span class="slideref">Slides 15–17</span></h3>
+      <p>In virtualization, all resources are <strong>pooled</strong> to carry service VMs. When service volume grows, you <strong>add resources to the pool</strong> — in practice, you just add servers (and storage) to the cluster. You don't redesign the architecture or manually migrate workloads; the platform absorbs the new nodes. The slide's example: a cluster of four servers and three storage devices runs low on capacity, and the administrator <strong>adds servers/storage without affecting services</strong>.</p>
+
+      <div class="call note">
+        <div class="ct">⚠ Slide wording is awkward</div>
+        <p>Slide 16 says "add resources to the pool <em>without having to add hardware resources</em> … you only need to add servers." Adding servers <em>is</em> adding hardware. The intended meaning: you don't have to <b>redesign or manually re-host workloads</b> — you drop new nodes into the existing pool and the scheduler uses them.</p>
+      </div>
+
+      <figure>
+        <svg viewBox="0 0 720 210" role="img" aria-label="Scale-out: add a server to the resource pool, VMs rebalance onto it">
+          <defs><marker id="ar4" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ok)"/></marker></defs>
+          <rect x="24" y="40" width="320" height="140" rx="12" fill="var(--surface-2)" stroke="var(--line-strong)"/>
+          <text x="184" y="32" text-anchor="middle" font-size="12" font-weight="700" fill="var(--muted)">Resource pool — near full</text>
+          <g font-size="10">
+            <rect x="44" y="60" width="86" height="50" rx="7" class="svg-fillsurface" stroke="var(--svg-stroke)"/><text x="87" y="89" text-anchor="middle" fill="var(--ink)">server + VMs</text>
+            <rect x="142" y="60" width="86" height="50" rx="7" class="svg-fillsurface" stroke="var(--svg-stroke)"/><text x="185" y="89" text-anchor="middle" fill="var(--ink)">server + VMs</text>
+            <rect x="240" y="60" width="86" height="50" rx="7" class="svg-fillsurface" stroke="var(--svg-stroke)"/><text x="283" y="89" text-anchor="middle" fill="var(--ink)">server + VMs</text>
+            <rect x="44" y="120" width="282" height="44" rx="7" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="185" y="147" text-anchor="middle" fill="var(--accent)">shared storage</text>
+          </g>
+          <path d="M352,110 H408" stroke="var(--ok)" stroke-width="2.4" marker-end="url(#ar4)"/>
+          <text x="380" y="100" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ok)">+ add</text>
+          <rect x="420" y="40" width="276" height="140" rx="12" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="1.6"/>
+          <text x="558" y="32" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ok)">Pool grown — scale-out</text>
+          <g font-size="10">
+            <rect x="436" y="60" width="80" height="50" rx="7" class="svg-fillsurface" stroke="var(--svg-stroke)"/><text x="476" y="89" text-anchor="middle" fill="var(--ink)">server</text>
+            <rect x="524" y="60" width="80" height="50" rx="7" class="svg-fillsurface" stroke="var(--svg-stroke)"/><text x="564" y="89" text-anchor="middle" fill="var(--ink)">server</text>
+            <rect x="612" y="60" width="68" height="50" rx="7" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="1.6" stroke-dasharray="4 3"/><text x="646" y="83" text-anchor="middle" fill="var(--ok)" font-weight="700">NEW</text><text x="646" y="98" text-anchor="middle" fill="var(--ok)">server</text>
+            <rect x="436" y="120" width="244" height="44" rx="7" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="558" y="147" text-anchor="middle" fill="var(--accent)">shared storage (+ device)</text>
+          </g>
+        </svg>
+        <figcaption>"Add servers/storage to the cluster" = <b>scale-out (horizontal)</b>. Live migration then rebalances existing VMs onto the new node — no service interruption.</figcaption>
+      </figure>
+
+      <div class="tbl-wrap">
+        <table>
+          <caption>Two ways to scale — know both precisely</caption>
+          <thead><tr><th>&nbsp;</th><th>Scale-up (vertical)</th><th>Scale-out (horizontal)</th></tr></thead>
+          <tbody>
+            <tr><td><b>What changes</b></td><td>Make a single unit <b>bigger</b></td><td>Add <b>more units</b></td></tr>
+            <tr><td><b>Example</b></td><td>Hot-add vCPU/RAM to one VM; bigger server</td><td>Add servers/storage to the cluster <span class="slideref">Slide 17</span></td></tr>
+            <tr><td><b>Count of nodes</b></td><td>Unchanged</td><td>Increases</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="call mech">
+        <div class="ct">⚙ Why scaling is non-disruptive under virtualization</div>
+        <p>Because a VM is a logical object <b>decoupled</b> from specific silicon, new capacity is just "more pool." Three mechanisms keep it seamless: <b>hot-add</b> (grow a VM with no reboot), <b>live migration</b> (rebalance running VMs onto new nodes), and <b>cluster schedulers</b> (auto-redistribute). On bare metal you'd buy a bigger box and migrate the OS+app, or add a box and manually re-shard — both need downtime. Virtualization replaces "rebuild &amp; migrate" with "add node to pool + live-migrate."</p>
+      </div>
+    </section>
+
+    <!-- ===== MEMORY OVERCOMMIT ===== -->
+    <section id="overcommit" class="sec-card">
+      <h3>2.4 Memory overcommitment <span class="slideref">Slides 18–25</span></h3>
+      <p><strong>Memory overcommitment</strong> lets VMs be assigned <strong>more memory in aggregate than the host physically has</strong>, to raise <strong>VM density</strong>. The slide's example: three VMs × 2 GB = <strong>6 GB assigned on a 4 GB host</strong>. Three techniques make it work: <strong>memory sharing, memory ballooning, and memory swapping</strong>.</p>
+
+      <div class="recap">
+        <div class="card"><h5>Why it's usually safe</h5><p>A VM's <b>working set</b> (pages it actively touches) is far smaller than its allocation, and different VMs' peaks are largely uncorrelated (<b>statistical multiplexing</b>). The host only needs to cover the <em>combined working set</em>, not the sum of allocations.</p></div>
+        <div class="card"><h5>The risk</h5><p>Overcommit is a bet on uncorrelated demand. If many VMs claim their full RAM at once, the host must reclaim hard — ballooning, then <b>swapping to disk</b> — and latency spikes. Worst case: <b>thrashing</b> and performance collapse.</p></div>
+      </div>
+
+      <figure>
+        <svg viewBox="0 0 720 230" role="img" aria-label="The three memory overcommit techniques side by side">
+          <!-- SHARING -->
+          <g>
+            <text x="120" y="22" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--brand-ink)">Sharing</text>
+            <rect x="40" y="34" width="50" height="34" rx="5" fill="var(--brand-soft)" stroke="var(--brand)"/><text x="65" y="55" text-anchor="middle" font-size="10" fill="var(--brand-ink)">VM1</text>
+            <rect x="150" y="34" width="50" height="34" rx="5" fill="var(--brand-soft)" stroke="var(--brand)"/><text x="175" y="55" text-anchor="middle" font-size="10" fill="var(--brand-ink)">VM2</text>
+            <rect x="95" y="92" width="50" height="34" rx="5" fill="var(--brand-soft)" stroke="var(--brand)"/><text x="120" y="113" text-anchor="middle" font-size="10" fill="var(--brand-ink)">VM3</text>
+            <rect x="90" y="150" width="60" height="40" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/><text x="120" y="167" text-anchor="middle" font-size="9.5" fill="var(--accent)">1 shared</text><text x="120" y="180" text-anchor="middle" font-size="9.5" fill="var(--accent)">page (RO)</text>
+            <path d="M65,68 L112,150" stroke="var(--svg-stroke)" stroke-width="1.1"/><path d="M175,68 L128,150" stroke="var(--svg-stroke)" stroke-width="1.1"/><path d="M120,126 L120,150" stroke="var(--svg-stroke)" stroke-width="1.1"/>
+            <text x="120" y="212" text-anchor="middle" font-size="9.5" fill="var(--muted)">identical pages → 1 frame, copy-on-write</text>
+          </g>
+          <line x1="245" y1="20" x2="245" y2="206" stroke="var(--line)" stroke-dasharray="3 4"/>
+          <!-- BALLOONING -->
+          <g>
+            <text x="365" y="22" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--purple)">Ballooning</text>
+            <rect x="282" y="40" width="62" height="60" rx="6" class="svg-fillsurface" stroke="var(--svg-stroke)"/><text x="313" y="34" text-anchor="middle" font-size="9.5" fill="var(--muted)">VM1 · 20%</text>
+            <circle cx="313" cy="74" r="17" fill="var(--purple-soft)" stroke="var(--purple)" stroke-width="1.4"/><text x="313" y="78" text-anchor="middle" font-size="9" fill="var(--purple)">balloon↑</text>
+            <rect x="386" y="40" width="62" height="60" rx="6" class="svg-fillsurface" stroke="var(--svg-stroke)"/><text x="417" y="34" text-anchor="middle" font-size="9.5" fill="var(--muted)">VM2/3 · 70%</text>
+            <rect x="394" y="52" width="46" height="40" rx="4" fill="var(--ok-soft)" stroke="var(--ok)"/><text x="417" y="76" text-anchor="middle" font-size="9" fill="var(--ok)">+RAM</text>
+            <path d="M333,118 q32,28 64,0" fill="none" stroke="var(--purple)" stroke-width="1.8" marker-end="url(#ar3)"/>
+            <text x="365" y="150" text-anchor="middle" font-size="9.5" fill="var(--muted)">reclaim idle RAM from</text>
+            <text x="365" y="163" text-anchor="middle" font-size="9.5" fill="var(--muted)">VM1 → give to VM2/3</text>
+            <text x="365" y="184" text-anchor="middle" font-size="9" fill="var(--muted)">guest driver picks cold pages</text>
+          </g>
+          <line x1="490" y1="20" x2="490" y2="206" stroke="var(--line)" stroke-dasharray="3 4"/>
+          <!-- SWAPPING -->
+          <g>
+            <text x="608" y="22" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--warn)">Swapping</text>
+            <rect x="560" y="40" width="96" height="40" rx="6" class="svg-fillsurface" stroke="var(--svg-stroke)"/><text x="608" y="64" text-anchor="middle" font-size="10" fill="var(--ink)">VM memory</text>
+            <rect x="560" y="138" width="96" height="46" rx="6" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="1.5"/><text x="608" y="158" text-anchor="middle" font-size="9.5" fill="var(--warn)">DISK</text><text x="608" y="172" text-anchor="middle" font-size="9.5" fill="var(--warn)">(slow)</text>
+            <path d="M608,80 L608,138" stroke="var(--warn)" stroke-width="1.8" marker-end="url(#ar3)"/>
+            <text x="668" y="112" text-anchor="middle" font-size="9.5" fill="var(--muted)">cold</text><text x="668" y="124" text-anchor="middle" font-size="9.5" fill="var(--muted)">pages</text>
+            <text x="608" y="206" text-anchor="middle" font-size="9" fill="var(--muted)">last resort — disk ≫ slower than RAM</text>
+          </g>
+        </svg>
+        <figcaption>Three overcommit techniques, ordered by cost. <b>Sharing</b> dedups identical pages; <b>ballooning</b> reclaims idle guest RAM cooperatively; <b>swapping</b> pages to disk as a last resort.</figcaption>
+      </figure>
+
+      <h4 class="sub">Memory sharing <span class="tag">Slides 20–21 · best, "free-ish"</span></h4>
+      <p>The hypervisor scans guest pages, hashes their contents, and finds <strong>identical pages</strong> across VMs (same OS kernel, shared libraries, zero pages). Identical pages collapse onto <strong>one physical frame, marked read-only</strong>. When a VM writes, a <strong>copy-on-write</strong> fault makes a private copy for that VM — so sharing is safe and transparent. In the slide's example, if the three VMs run the same OS/data, enough pages are byte-identical that <strong>6 GB of guest memory fits in 4 GB physical</strong>.</p>
+      <div class="call trap">
+        <div class="ct">✕ Slide imprecision</div>
+        <p>Slide 20's "the three VMs read data from the same physical memory" reads as if <em>all</em> memory is shared. It is specifically <b>identical-content pages</b>, shared <b>read-only with copy-on-write</b>. Sharing creates no memory from nothing — it only removes duplicates, so the 6 GB figure is a best case that depends on how much content is identical.</p>
+      </div>
+
+      <h4 class="sub">Memory ballooning <span class="tag">Slides 22–23 · cooperative</span></h4>
+      <p>A <strong>balloon driver</strong> inside the guest OS lets the hypervisor reclaim idle memory. The hypervisor <strong>inflates</strong> the balloon: the driver allocates and pins guest pages (telling the guest "this memory is in use"), and the hypervisor reassigns those physical frames to needier VMs. To return memory it <strong>deflates</strong> the balloon. In the slide's example, VM1 uses only 20% of its 2 GB while VM2/VM3 are at 70%; the hypervisor inflates VM1's balloon and hands the freed RAM to VM2/VM3.</p>
+      <div class="call mech">
+        <div class="ct">⚙ Why the guest cooperates (the whole point)</div>
+        <p>Only the <b>guest OS knows which pages are idle/reclaimable</b> (its free lists, page cache). When the balloon inflates, the guest gives up its <em>least useful</em> pages first. This is far better than the hypervisor blindly guessing — and it's why "applications are not aware": it all happens inside the guest's normal memory management.</p>
+      </div>
+      <div class="call trap">
+        <div class="ct">✕ Trap — slide 22's "total cannot exceed physical memory"</div>
+        <p>That is true of <b>ballooning</b> (it only <em>redistributes</em> existing physical RAM, never manufactures more). But do <b>not</b> read it as a property of overcommit in general — overcommit by definition allows <em>assigned</em> memory to exceed physical. When real demand genuinely exceeds physical RAM and ballooning can't reclaim enough, the system <b>must</b> go past physical by paging to disk — which is exactly what swapping handles.</p>
+      </div>
+
+      <h4 class="sub">Memory swapping <span class="tag">Slide 24 · last resort</span></h4>
+      <p>The hypervisor writes guest pages out to a <strong>swap area on disk</strong> (the slide's "external storage is virtualized into memory"), freeing physical frames; when a guest touches a swapped-out page it faults and the page is read back. It's the last resort for two reasons: the <strong>latency gap is enormous</strong> (DRAM ≈ tens of ns; SSD ≈ tens of µs; HDD ≈ ms — up to ~1,000–100,000× slower), and the hypervisor is <strong>"blind"</strong> — unlike ballooning it doesn't know which guest pages are cold, so it may swap out <em>hot</em> pages. Heavy swapping → thrashing.</p>
+
+      <div class="tbl-wrap">
+        <table>
+          <caption>The three memory-overcommit techniques compared</caption>
+          <thead><tr><th>Technique</th><th>How it works</th><th>Performance cost</th><th>Who acts</th><th>When used</th></tr></thead>
+          <tbody>
+            <tr><td><b>Sharing</b></td><td>Dedup identical pages to one read-only frame; copy-on-write on writes</td><td class="yes">Lowest</td><td>Hypervisor (guest unaware)</td><td>Always-on background</td></tr>
+            <tr><td><b>Ballooning</b></td><td>Balloon driver pins idle guest pages; hypervisor reclaims those frames</td><td class="mid">Low–moderate</td><td>Guest driver + hypervisor cooperate</td><td>When host memory gets tight</td></tr>
+            <tr><td><b>Swapping</b></td><td>Hypervisor writes guest pages to disk; faults them back on access</td><td class="no">Highest</td><td>Hypervisor (blind to guest)</td><td>Last resort</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>Preference order:</strong> Sharing → Ballooning → Swapping. <strong>Advantages</strong> (Slide 25): lower cost and higher VM density at a fixed memory size — when memory is sufficient VMs use all physical RAM; when it's tight, overcommit policies release free memory.</p>
+    </section>
+
+    <!-- ================= SECTION 3: VM FEATURES ================= -->
+    <h2 class="sec"><span class="num">3</span> Virtualization (VM) features</h2>
+    <p class="lead-in">The second half moves from the cluster to the individual VM: how VMs are <b>deployed fast</b>, grown live (<b>hot-add</b>), managed out-of-band (<b>console</b>), and protected with point-in-time <b>snapshots</b>.</p>
+
+    <!-- ===== QUICK DEPLOYMENT ===== -->
+    <section id="deploy" class="sec-card">
+      <h3>3.1 Quick VM deployment <span class="slideref">Slides 27–30</span></h3>
+      <p>When you buy an <strong>Elastic Cloud Server (ECS)</strong> on a public cloud, a VM with an OS is generated in the background, far faster than installing an OS on a PC. The reason is fundamental: a quick-deployed VM is <strong>not freshly installed — it's a copy of a disk that already has the OS on it</strong>.</p>
+      <div class="call mech">
+        <div class="ct">⚙ Why VM provisioning is so much faster than a PC install</div>
+        <p>Two reasons dominate. <b>(1) It's a copy, not an installation</b> — the expensive work (writing and configuring the OS) was done once when the <b>golden image</b> was built; deployment just duplicates the finished result. <b>(2) Homogeneous virtual hardware</b> — every VM gets the same emulated/paravirtual devices, so the OS never does the slow, failure-prone work of hardware detection and driver hunting. The ECS doesn't run an installer for you; it instantiates a pre-built image, then customizes identity on first boot.</p>
+      </div>
+      <p>The lecture gives two methods: <strong>templates</strong> and <strong>cloning</strong>.</p>
+
+      <h4 class="sub">Method A — VM templates <span class="tag">golden master</span></h4>
+      <p>A <strong>template</strong> is a copy of a VM containing its <strong>disks + configuration files</strong> — a reusable golden master with the OS, patches, and baseline software pre-installed. Deploying from it skips OS install and most configuration. Critically, <strong>once created a template cannot be started or modified</strong>: this protects it from accidental edits and means it <strong>consumes no compute resources</strong> (it just sits in storage). To update it you must <strong>convert template → VM</strong>, edit, then <strong>convert VM → template</strong>.</p>
+      <figure>
+        <svg viewBox="0 0 720 180" role="img" aria-label="Template deploys many identical VMs; clone is an exact copy of one VM">
+          <defs><marker id="ar5" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="var(--brand)"/></marker></defs>
+          <!-- template -->
+          <rect x="30" y="58" width="118" height="64" rx="9" fill="var(--brand-soft)" stroke="var(--brand)" stroke-width="1.8"/>
+          <text x="89" y="84" text-anchor="middle" font-size="12" font-weight="800" fill="var(--brand-ink)">TEMPLATE</text>
+          <text x="89" y="102" text-anchor="middle" font-size="10" fill="var(--brand-ink)">🔒 immutable</text>
+          <g font-size="10" fill="var(--ink)">
+            <path d="M148,78 L210,52" stroke="var(--brand)" stroke-width="1.4" marker-end="url(#ar5)"/>
+            <path d="M148,90 L210,90" stroke="var(--brand)" stroke-width="1.4" marker-end="url(#ar5)"/>
+            <path d="M148,102 L210,128" stroke="var(--brand)" stroke-width="1.4" marker-end="url(#ar5)"/>
+            <rect x="214" y="38" width="86" height="28" rx="5" class="svg-fillsurface" stroke="var(--svg-stroke)"/><text x="257" y="56" text-anchor="middle">VM 1 (unique ID)</text>
+            <rect x="214" y="76" width="86" height="28" rx="5" class="svg-fillsurface" stroke="var(--svg-stroke)"/><text x="257" y="94" text-anchor="middle">VM 2 (unique ID)</text>
+            <rect x="214" y="114" width="86" height="28" rx="5" class="svg-fillsurface" stroke="var(--svg-stroke)"/><text x="257" y="132" text-anchor="middle">VM n (unique ID)</text>
+          </g>
+          <text x="165" y="168" text-anchor="middle" font-size="10.5" fill="var(--muted)">one master → many customized VMs</text>
+          <line x1="360" y1="20" x2="360" y2="160" stroke="var(--line)" stroke-dasharray="3 4"/>
+          <!-- clone -->
+          <rect x="404" y="58" width="118" height="64" rx="9" class="svg-fillsurface" stroke="var(--svg-stroke)" stroke-width="1.6"/>
+          <text x="463" y="84" text-anchor="middle" font-size="12" font-weight="800" fill="var(--ink)">SOURCE VM</text>
+          <text x="463" y="102" text-anchor="middle" font-size="10" fill="var(--muted)">IP 10.0.0.5</text>
+          <path d="M522,90 L584,90" stroke="var(--danger)" stroke-width="1.6" marker-end="url(#ar5)"/>
+          <rect x="588" y="58" width="112" height="64" rx="9" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="1.6"/>
+          <text x="644" y="80" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--danger)">CLONE</text>
+          <text x="644" y="98" text-anchor="middle" font-size="10" fill="var(--danger)">IP 10.0.0.5 ⚠</text>
+          <text x="644" y="112" text-anchor="middle" font-size="9" fill="var(--danger)">same hostname</text>
+          <text x="552" y="150" text-anchor="middle" font-size="10.5" fill="var(--muted)">exact copy → identity collision</text>
+          <text x="552" y="166" text-anchor="middle" font-size="10" fill="var(--danger)">can't run both at once</text>
+        </svg>
+        <figcaption>A <b>template</b> is a generalized master that deploys many uniquely-identified VMs. A <b>clone</b> is an exact point-in-time duplicate of one specific VM — including its IP and hostname.</figcaption>
+      </figure>
+      <div class="call note">
+        <div class="ct">⚠ "Cannot be started or modified" is a policy, not physics</div>
+        <p>It's a management-plane rule on the template object — the platform refuses to schedule or boot it. The disk bits are perfectly editable; the convert-to-VM step just clears the flag. The lock exists to prevent <b>drift</b> and guarantee a known-good reference.</p>
+      </div>
+      <div class="call bg">
+        <div class="ct">◆ Background — full vs linked clones, and generalization</div>
+        <p>Deploying from a template can make a <b>full clone</b> (complete independent disk copy — slower, more space, no dependency) or a <b>linked clone</b> (a copy-on-write delta pointing at the template's read-only base — near-instant, space-efficient, but dependent on the base, which is <em>why</em> the base must stay immutable). Good templates are <b>generalized</b> so each deployment gets a fresh identity: Windows <code>sysprep</code> strips the machine SID; Linux <code>cloud-init</code> injects hostname/IP/SSH keys at first boot.</p>
+      </div>
+
+      <h4 class="sub">Method B — VM cloning (replication) <span class="tag">exact copy</span></h4>
+      <p>Cloning <strong>completely copies the source VM at a specific point in time</strong> — disk contents <em>and</em> identity. Every cloned VM has the <strong>same hostname and IP as the source</strong>. Because two identical IPs on a LAN cause a conflict, the <strong>clone and source cannot be started at the same time</strong>.</p>
+      <div class="call mech">
+        <div class="ct">⚙ Why duplicate IP on a LAN is fatal</div>
+        <p>On one Layer-2 broadcast domain, hosts map IP→MAC using <b>ARP</b>. If two machines claim the same IP, <b>both answer ARP</b>: switch MAC tables and host ARP caches flap, frames go to the wrong machine, and OS <b>duplicate-address detection</b> disables the interface. An IP must be <b>unique within its subnet</b> — there's no tie-breaker. (Hostname clashes add DNS/AD/SID conflicts.)</p>
+      </div>
+      <div class="call trap">
+        <div class="ct">✕ Nuance — "can't run both" is true only of <em>un-customized</em> clones</div>
+        <p>The collision isn't inherent to cloning; it's fixed by <b>guest customization</b> after copying: assign a new hostname/IP and a fresh virtual MAC, regenerate the Windows SID (<code>sysprep</code>) or Linux <code>machine-id</code> + SSH host keys. That's exactly how templates (generalized clones) avoid the problem.</p>
+      </div>
+    </section>
+
+    <!-- ===== TEMPLATE VS CLONE ===== -->
+    <section id="tpl-vs-clone" class="sec-card">
+      <h3>Template vs Clone — a prime exam comparison</h3>
+      <p>The crux: a <strong>template</strong> is a generalized, immutable master for <em>repeatable mass deployment</em>; a <strong>clone</strong> is a one-off <em>exact duplicate</em> of a specific VM at a point in time, carrying its identity (and thus collision risk). <em>The template is the cookie cutter; the clone is a photocopy of one specific cookie — including its name tag.</em></p>
+      <div class="tbl-wrap">
+        <table>
+          <caption>Template vs Clone</caption>
+          <thead><tr><th>Aspect</th><th>Template</th><th>Clone</th></tr></thead>
+          <tbody>
+            <tr><td><b>Definition</b></td><td>Reusable golden master (disk image + config) derived from a VM</td><td>Complete point-in-time copy of a specific source VM</td></tr>
+            <tr><td><b>Mutability</b></td><td>Immutable / read-only; can't start or modify (convert to VM to edit)</td><td>Result is a normal, fully mutable, bootable VM</td></tr>
+            <tr><td><b>Identity / IP</b></td><td>Generalized — each deployment gets a fresh identity</td><td>Inherits hostname/IP/SID → <b>collision</b>; can't run with source until customized</td></tr>
+            <tr><td><b>Use case</b></td><td>Mass, repeatable, standardized provisioning</td><td>One-off duplicate (backup, test copy, "another of exactly this")</td></tr>
+            <tr><td><b>Customization</b></td><td>Designed to be customized on deploy (sysprep/cloud-init)</td><td>Exact copy by default; customizing is an extra manual step</td></tr>
+            <tr><td><b>Compute cost at rest</b></td><td>None (never scheduled)</td><td>N/A (it's a VM once created)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===== HOT-ADD ===== -->
+    <section id="hotadd" class="sec-card">
+      <h3>3.2 Hot-add resources <span class="slideref">Slides 32–33</span></h3>
+      <p><strong>Hot-add</strong> adds compute, storage, and network resources to a VM <strong>while it is running</strong>, with no downtime. The slide's example: a user's VM hits <strong>75% CPU and memory</strong>, hurting experience; hot-add brings CPU/memory online and usage drops back to normal. This is <strong>vertical scaling (scale-up) done online</strong> — make one VM bigger, as opposed to scale-out (more VMs).</p>
+      <figure>
+        <svg viewBox="0 0 720 150" role="img" aria-label="Hot-add CPU and memory to a running VM, usage drops from 75 percent">
+          <defs><marker id="ar6" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="var(--ok)"/></marker></defs>
+          <rect x="50" y="40" width="200" height="74" rx="10" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="1.8"/>
+          <text x="150" y="62" text-anchor="middle" font-size="12" font-weight="800" fill="var(--warn)">Running VM — 75%</text>
+          <rect x="74" y="74" width="152" height="16" rx="8" class="svg-fillsurface" stroke="var(--warn)"/><rect x="74" y="74" width="114" height="16" rx="8" fill="var(--warn)"/>
+          <text x="150" y="106" text-anchor="middle" font-size="10" fill="var(--warn)">CPU/mem pressure</text>
+          <g>
+            <path d="M256,77 H372" stroke="var(--ok)" stroke-width="2.4" marker-end="url(#ar6)"/>
+            <text x="314" y="58" text-anchor="middle" font-size="11" font-weight="800" fill="var(--ok)">+ vCPU  + RAM</text>
+            <text x="314" y="98" text-anchor="middle" font-size="10" fill="var(--muted)">online, no reboot</text>
+          </g>
+          <rect x="380" y="40" width="200" height="74" rx="10" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="1.8"/>
+          <text x="480" y="62" text-anchor="middle" font-size="12" font-weight="800" fill="var(--ok)">Same VM — ~45%</text>
+          <rect x="404" y="74" width="152" height="16" rx="8" class="svg-fillsurface" stroke="var(--ok)"/><rect x="404" y="74" width="68" height="16" rx="8" fill="var(--ok)"/>
+          <text x="480" y="106" text-anchor="middle" font-size="10" fill="var(--ok)">capacity grew → % fell</text>
+          <text x="640" y="80" text-anchor="middle" font-size="11" font-weight="700" fill="var(--muted)">= scale-up</text>
+        </svg>
+        <figcaption>Hot-add grows a running VM in place. Utilization% falls because total capacity (the denominator) grew — no outage required.</figcaption>
+      </figure>
+      <div class="call mech">
+        <div class="ct">⚙ Why hot-add needs both hardware and guest-OS support</div>
+        <p>It's a two-sided contract. The <b>virtual hardware</b> must expose hot-pluggable devices (ACPI CPU/memory hotplug, PCI hotplug for NICs). The <b>guest OS</b> must accept and "online" the new resource — a CPU isn't usable until the scheduler brings it online; RAM isn't usable until the memory subsystem maps it. If the guest kernel/edition lacks hotplug support, the resource is added but unused until reboot.</p>
+      </div>
+      <div class="call trap">
+        <div class="ct">✕ Key asymmetry — hot-ADD ≫ hot-REMOVE</div>
+        <p>Adding is far easier than removing. Easiest to add: <b>disk</b> and <b>NIC</b>; moderate: <b>memory</b>; harder: <b>CPU</b> (apps assume a fixed count at boot). Hardest of all: <b>memory hot-remove</b> — offlining RAM can fail if pages are pinned or fragmented. Shrinking a VM usually needs a reboot.</p>
+      </div>
+    </section>
+
+    <!-- ===== CONSOLE ===== -->
+    <section id="console" class="sec-card">
+      <h3>3.3 VM console control <span class="slideref">Slide 34</span></h3>
+      <p>The <strong>VM console</strong> is an independent management interface for operating a VM — every virtualization vendor provides one. Technically it's <strong>out-of-band access to the VM as if you were sitting at its physical monitor, keyboard, and mouse</strong>: the hypervisor captures the VM's emulated video framebuffer and feeds it emulated keyboard/mouse input, streamed to your client — completely independent of the guest OS's own network stack.</p>
+      <div class="call mech">
+        <div class="ct">⚙ Why it's essential — what SSH/RDP can't do</div>
+        <p>Because the console path goes through the <b>hypervisor/management plane, not the guest network</b>, it works when nothing else does: before the network/OS is up (no IP yet, mid-install), after you've locked yourself out with a bad firewall/network change, and for <b>boot-level troubleshooting</b> — kernel panics, <code>fsck</code> prompts, GRUB/boot menus, single-user mode, and BIOS/UEFI settings.</p>
+      </div>
+      <div class="call bg">
+        <div class="ct">◆ Background — the physical-server analogy</div>
+        <p>The VM console is the virtual equivalent of <b>KVM-over-IP / IPMI / iLO / iDRAC</b> on bare metal: on a physical server a hardware BMC gives remote screen+keyboard regardless of OS state; on a VM the <b>hypervisor plays that role</b> because it owns the emulated display. Implementations are typically built on <b>VNC</b> or <b>SPICE</b>, often proxied into a browser.</p>
+      </div>
+    </section>
+
+    <!-- ===== SNAPSHOTS ===== -->
+    <section id="snapshot" class="sec-card">
+      <h3>3.4 VM snapshots <span class="slideref">Slides 35–39</span></h3>
+      <p>A <strong>snapshot</strong> is a <strong>point-in-time</strong> capture of a VM's state — "like a photo" you can return to. The slide says it "contains complete data of the VM," which is true <em>logically</em> (you can reconstruct exactly how the VM looked) but usually not <em>physically</em> (it's normally a small delta, not a full copy — see below). You use a snapshot to <strong>restore the VM to that moment</strong>.</p>
+
+      <h4 class="sub">What a snapshot actually captures</h4>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Captured</th><th>Disk-only snapshot</th><th>Snapshot with memory</th></tr></thead>
+          <tbody>
+            <tr><td><b>Virtual disk blocks</b></td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+            <tr><td><b>RAM contents</b></td><td class="no">No</td><td class="yes">Yes (memory state file)</td></tr>
+            <tr><td><b>CPU / device state</b></td><td class="no">No</td><td class="yes">Yes</td></tr>
+            <tr><td><b>On restore</b></td><td>VM <b>boots</b> from the captured disk</td><td>VM <b>resumes</b> mid-execution</td></tr>
+            <tr><td><b>Consistency</b></td><td><b>Crash-consistent</b> (like pulling the power cord)</td><td>Live/resumable; <b>application-consistent</b> if quiesced first</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="call trap">
+        <div class="ct">✕ Biggest conceptual error this slide invites</div>
+        <p>Slide 35 calls a snapshot "a fully usable copy." That describes only the <b>copy/clone</b> type — a full independent duplicate. The everyday VM snapshot (and the one the slide-36 diagram draws) is a <b>delta that depends on the base disk</b>: delete the base and the snapshot is useless. The slide's own closing line — "can be either a <em>copy</em> or a <em>replication</em>" — is the distinction it under-explains. <b>Default snapshots are dependent, not independent.</b></p>
+      </div>
+
+      <h4 class="sub">How it works — redirect-on-write &amp; the snapshot chain <span class="tag">Slide 36</span></h4>
+      <p>The slide-36 model (base frozen read-only, writes go to the latest disk) is <strong>redirect-on-write</strong>. Creating a snapshot freezes the current disk <strong>read-only</strong> and adds a new empty <strong>delta disk</strong> on top. From then on, <strong>all writes go to the newest delta</strong>; <strong>reads check the top of the chain first</strong> and fall back down toward the base until the block is found. Multiple snapshots stack into a <strong>chain</strong>.</p>
+      <figure>
+        <svg viewBox="0 0 720 200" role="img" aria-label="Snapshot chain: original base read-only, snapshot 1 delta, snapshot 2 active read-write">
+          <defs><marker id="arr" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="var(--svg-stroke)"/></marker></defs>
+          <!-- base -->
+          <rect x="40" y="70" width="170" height="64" rx="9" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.7"/>
+          <text x="125" y="96" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--accent)">Original (base)</text>
+          <text x="125" y="116" text-anchor="middle" font-size="10.5" fill="var(--ink-soft)">🔒 read-only</text>
+          <!-- s1 -->
+          <rect x="258" y="70" width="170" height="64" rx="9" class="svg-fillsurface" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+          <text x="343" y="96" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--ink)">Snapshot 1</text>
+          <text x="343" y="116" text-anchor="middle" font-size="10.5" fill="var(--muted)">🔒 read-only delta</text>
+          <!-- s2 active -->
+          <rect x="476" y="70" width="180" height="64" rx="9" fill="var(--brand-soft)" stroke="var(--brand)" stroke-width="1.9"/>
+          <text x="566" y="92" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--brand-ink)">Snapshot 2 · ACTIVE</text>
+          <text x="566" y="112" text-anchor="middle" font-size="10.5" fill="var(--brand-ink)">read + write here</text>
+          <!-- chain links -->
+          <path d="M258,102 H210" stroke="var(--svg-stroke)" stroke-width="1.5" marker-end="url(#arr)"/>
+          <path d="M476,102 H428" stroke="var(--svg-stroke)" stroke-width="1.5" marker-end="url(#arr)"/>
+          <!-- write -->
+          <path d="M566,40 V70" stroke="var(--brand)" stroke-width="2.1" marker-end="url(#arr)"/>
+          <text x="566" y="34" text-anchor="middle" font-size="11" font-weight="700" fill="var(--brand-ink)">WRITE → top</text>
+          <!-- read -->
+          <path d="M620,150 q-260,28 -495,-12" fill="none" stroke="var(--warn)" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arr)"/>
+          <text x="360" y="184" text-anchor="middle" font-size="11" font-weight="700" fill="var(--warn)">READ → check newest first, fall back toward base</text>
+        </svg>
+        <figcaption>Redirect-on-write: the base never changes after a snapshot. Writes land in the active (newest) delta; a read walks the chain top-down. The defining test of ROW: <b>is the base modified after the snapshot? No.</b></figcaption>
+      </figure>
+      <div class="call bg">
+        <div class="ct">◆ Background — ROW vs COW (a real terminology trap)</div>
+        <p>VM delta snapshots are loosely <em>called</em> "copy-on-write" but mechanically they are <b>redirect-on-write</b> (ROW): freeze the base, redirect <em>new</em> writes to a delta. Classic storage-array <b>copy-on-write</b> (COW) does the opposite — it modifies the base in place and copies the <em>old</em> block aside first. ROW = cheap writes but read amplification + merge cost on cleanup; COW = a write penalty but cheap snapshot deletion. Slide 36 (read-only original + writes to newest delta) is <b>ROW</b>.</p>
+      </div>
+      <div class="call note">
+        <div class="ct">⚠ Why long snapshot chains are discouraged in production</div>
+        <p><b>Read amplification</b> — a read may walk several deltas to find a block, so reads slow as the chain grows. <b>Unbounded space</b> — every delta only grows, and a forgotten snapshot can fill the datastore and stall every VM on it. Keep snapshots <b>few and short-lived</b> (hours/days, not weeks), and consolidate promptly.</p>
+      </div>
+
+      <h4 class="sub">Create / Delete / Restore — the three operations <span class="tag">Slides 38–39</span></h4>
+      <figure>
+        <svg viewBox="0 0 720 300" role="img" aria-label="Create adds a delta; Delete merges a snapshot into its parent; Restore reverts to a snapshot">
+          <defs><marker id="arm" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--svg-stroke)"/></marker></defs>
+          <!-- CREATE row -->
+          <text x="14" y="34" font-size="12" font-weight="800" fill="var(--ok)">CREATE</text>
+          <g font-size="9.5" fill="var(--ink)">
+            <rect x="120" y="18" width="92" height="30" rx="6" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="166" y="37" text-anchor="middle">Original</text>
+            <rect x="232" y="18" width="92" height="30" rx="6" class="svg-fillsurface" stroke="var(--svg-stroke)"/><text x="278" y="37" text-anchor="middle">Snapshot 1</text>
+            <rect x="344" y="18" width="100" height="30" rx="6" fill="var(--brand-soft)" stroke="var(--brand)"/><text x="394" y="37" text-anchor="middle" fill="var(--brand-ink)">Snapshot 2 ·rw</text>
+            <path d="M232,33 H213" stroke="var(--svg-stroke)" marker-end="url(#arm)"/><path d="M344,33 H325" stroke="var(--svg-stroke)" marker-end="url(#arm)"/>
+            <text x="556" y="30" text-anchor="middle" font-size="10" fill="var(--muted)">freeze current,</text>
+            <text x="556" y="43" text-anchor="middle" font-size="10" fill="var(--muted)">add new delta (+1)</text>
+          </g>
+          <line x1="14" y1="64" x2="700" y2="64" stroke="var(--line)"/>
+          <!-- DELETE row -->
+          <text x="14" y="122" font-size="12" font-weight="800" fill="var(--warn)">DELETE</text>
+          <text x="14" y="138" font-size="9.5" fill="var(--muted)">= merge</text>
+          <g font-size="9.5" fill="var(--ink)">
+            <rect x="120" y="104" width="120" height="30" rx="6" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="180" y="123" text-anchor="middle">Original (+S1 merged)</text>
+            <rect x="344" y="104" width="100" height="30" rx="6" fill="var(--brand-soft)" stroke="var(--brand)"/><text x="394" y="123" text-anchor="middle" fill="var(--brand-ink)">Snapshot 2 ·rw</text>
+            <path d="M344,119 H240" stroke="var(--svg-stroke)" marker-end="url(#arm)"/>
+            <text x="292" y="100" text-anchor="middle" font-size="9" fill="var(--warn)">S1 committed ↓ into parent</text>
+            <text x="566" y="116" text-anchor="middle" font-size="10" fill="var(--muted)">chain shortens (−1);</text>
+            <text x="566" y="129" text-anchor="middle" font-size="10" fill="var(--ok)">current data KEPT</text>
+          </g>
+          <line x1="14" y1="156" x2="700" y2="156" stroke="var(--line)"/>
+          <!-- RESTORE row -->
+          <text x="14" y="216" font-size="12" font-weight="800" fill="var(--danger)">RESTORE</text>
+          <text x="14" y="232" font-size="9.5" fill="var(--muted)">= revert</text>
+          <g font-size="9.5" fill="var(--ink)">
+            <rect x="120" y="200" width="92" height="30" rx="6" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="166" y="219" text-anchor="middle">Original</text>
+            <rect x="232" y="200" width="100" height="30" rx="6" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="1.6"/><text x="282" y="219" text-anchor="middle" fill="var(--danger)">Snapshot 1 ◀</text>
+            <rect x="344" y="200" width="100" height="30" rx="6" class="svg-fillsurface" stroke="var(--svg-stroke)" stroke-dasharray="4 3" opacity="0.55"/><text x="394" y="219" text-anchor="middle" fill="var(--muted)">S2 dropped</text>
+            <path d="M232,215 H213" stroke="var(--svg-stroke)" marker-end="url(#arm)"/>
+            <path d="M330,238 q-30,16 -60,0" fill="none" stroke="var(--danger)" stroke-width="1.6" marker-end="url(#arm)"/>
+            <text x="282" y="258" text-anchor="middle" font-size="9.5" fill="var(--danger)">VM state set back to S1</text>
+            <text x="566" y="212" text-anchor="middle" font-size="10" fill="var(--muted)">changes after S1</text>
+            <text x="566" y="225" text-anchor="middle" font-size="10" fill="var(--danger)">DISCARDED</text>
+          </g>
+        </svg>
+        <figcaption>Three operations, three very different effects on the chain and on your current data. The middle one is the famous gotcha.</figcaption>
+      </figure>
+      <div class="call trap">
+        <div class="ct">✕ The #1 snapshot gotcha — "Delete" does NOT discard your data</div>
+        <p>Deleting a snapshot <b>does not roll back</b> and <b>does not throw away current data</b>. It <b>merges (commits)</b> that snapshot's delta into its parent and removes the marker, <b>shortening the chain</b>. In Slide 39, deleting Snapshot 1 merges it so the chain collapses to <b>Original → Snapshot 2</b>, and all your latest changes are preserved. "Delete = I lose my work" is wrong — that's <b>Restore</b>.</p>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <caption>Create vs Delete vs Restore</caption>
+          <thead><tr><th>Operation</th><th>What it does</th><th>Deltas</th><th>Your current data</th><th>Common misconception</th></tr></thead>
+          <tbody>
+            <tr><td><b>Create</b></td><td>Freeze current disk read-only, add a new active delta</td><td>+1 (lengthens)</td><td class="yes">Preserved (base + delta)</td><td>"It copies the whole disk" — no, it's an instant pointer op</td></tr>
+            <tr><td><b>Delete</b><br><span style="color:var(--muted);font-size:12px">(merge / consolidate)</span></td><td>Merge a snapshot's delta into its parent, then remove it</td><td>−1 (shortens)</td><td class="yes">Preserved — latest changes kept</td><td>"Delete = I lose my changes / it rolls back" — <b>WRONG</b></td></tr>
+            <tr><td><b>Restore</b><br><span style="color:var(--muted);font-size:12px">(revert / rollback)</span></td><td>Reset the VM to the snapshot's point in time</td><td>Later deltas dropped</td><td class="no">Discarded back to the snapshot point</td><td>"I keep my recent work" — no, work since the snapshot is lost</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4 class="sub">Use cases &amp; the critical limit <span class="tag">Slide 37</span></h4>
+      <p>Snapshots are great for <strong>fast rollback before risky changes</strong> (patching, upgrades, migrations), <strong>test/dev resets</strong>, and as a <strong>backup source</strong>: take a quick snapshot to get a stable static image, back up <em>from</em> the snapshot while the live VM keeps running, then delete it — this is what "reducing or eliminating the backup window" (Slide 37) means.</p>
+      <div class="call trap">
+        <div class="ct">✕ Critical exam point — a snapshot is NOT a backup</div>
+        <p>It lives on the <b>same storage as the base disk</b> → <b>shared fate</b>: if that datastore fails or the base is corrupted, the snapshot dies with it (a delta is worthless without its base). It is <b>dependent, not independent</b>, not off-site, not disaster recovery. It protects only against <b>logical</b> errors (accidental deletion, a bad upgrade), <b>never media failure</b>. A snapshot is an excellent <em>input to</em> a backup and a great <em>short-term</em> recovery point — it is not itself a backup.</p>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <caption>Snapshot vs Backup vs Clone</caption>
+          <thead><tr><th>Dimension</th><th>Snapshot (delta)</th><th>Backup</th><th>Clone</th></tr></thead>
+          <tbody>
+            <tr><td><b>Independent of source?</b></td><td class="no">No — delta depends on base</td><td class="yes">Yes — self-contained</td><td>Yes (full); linked = dependent</td></tr>
+            <tr><td><b>Storage location</b></td><td>Same datastore as base</td><td>Separate / off-site</td><td>Same or different</td></tr>
+            <tr><td><b>Survives source storage failure?</b></td><td class="no">No</td><td class="yes">Yes</td><td>Yes (if elsewhere)</td></tr>
+            <tr><td><b>Primary purpose</b></td><td>Short-term rollback point</td><td>Long-term recoverable copy / DR</td><td>Spin up a new usable VM</td></tr>
+            <tr><td><b>Creation speed</b></td><td>Instant, space-efficient</td><td>Slower; moves full/changed data</td><td>Full = slow; linked = fast</td></tr>
+            <tr><td><b>Typical lifespan</b></td><td>Hours–days</td><td>Weeks–years</td><td>As long as the VM is needed</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================= GLOSSARY ================= -->
+    <h2 class="sec"><span class="num">★</span> Key-terms glossary</h2>
+    <section id="glossary" class="sec-card">
+      <dl class="gloss">
+        <div><dt>Cluster</dt><dd>A group of cooperating compute + storage + network resources presented as one pooled, redundant resource — capacity and fault-tolerance beyond any single host.</dd></div>
+        <div><dt>Shared storage</dt><dd>Storage (SAN/NAS/distributed) reachable by <em>all</em> compute nodes, holding VM data disks so any host can run any VM. The precondition for HA and live migration.</dd></div>
+        <div><dt>High Availability (HA)</dt><dd>Cluster feature that detects host failure and automatically <b>restarts</b> the failed host's VMs on survivors to minimize downtime.</dd></div>
+        <div><dt>Heartbeat / fault detection</dt><dd>Periodic liveness signals between nodes (and to shared storage). Missing them past a timeout flags a node as <em>possibly</em> failed — "possibly," because a timeout can't tell a dead host from a slow or isolated one.</dd></div>
+        <div><dt>Split-brain / fencing <span style="color:var(--muted);font-weight:500">(background)</span></dt><dd>A false-positive fault detection causing two copies of one VM to run against the same disk and corrupt data. Prevented by fencing/STONITH, quorum/voting, and disk locking.</dd></div>
+        <div><dt>Live migration</dt><dd>Moving a <em>running</em> VM (including in-memory state) from one <b>healthy</b> host to another with near-zero downtime. Disk stays on shared storage; only RAM + CPU state moves. The mechanism behind load balancing.</dd></div>
+        <div><dt>Load balancing (virtualization)</dt><dd>Distributing <b>whole VMs across hosts</b> via live migration based on host CPU/memory, to avoid hotspots. Distinct from network load balancing, which distributes <em>requests</em>.</dd></div>
+        <div><dt>Active-standby / service-plane HA</dt><dd>Application-level redundancy where a standby instance takes over if the active fails — protects against guest-OS/app failures host-HA can't see, and recovers faster.</dd></div>
+        <div><dt>Resource pool</dt><dd>Aggregated CPU/memory/storage from many hosts, abstracted into one logical capacity that VMs draw from.</dd></div>
+        <div><dt>Scale-up (vertical)</dt><dd>Make a single unit bigger (more CPU/RAM/disk on one server or VM).</dd></div>
+        <div><dt>Scale-out (horizontal)</dt><dd>Add more units (more servers/storage nodes) to the cluster.</dd></div>
+        <div><dt>Memory overcommitment</dt><dd>Assigning VMs more memory in aggregate than the host physically has (Σ assigned &gt; physical RAM).</dd></div>
+        <div><dt>Working set</dt><dd>The pages a VM is actively using over a recent interval — normally much smaller than its allocation. Why overcommit usually works.</dd></div>
+        <div><dt>Memory sharing / page dedup</dt><dd>Collapsing byte-identical pages across VMs onto one read-only physical frame to save RAM.</dd></div>
+        <div><dt>Copy-on-write (COW)</dt><dd>A shared read-only page is privately copied at the moment a VM writes to it, so writers don't corrupt sharers.</dd></div>
+        <div><dt>Redirect-on-write (ROW)</dt><dd>Base frozen read-only; new writes redirected into a delta. The VM delta-disk snapshot model (Slide 36).</dd></div>
+        <div><dt>Balloon driver</dt><dd>Paravirtual guest driver the hypervisor inflates/deflates to reclaim or return idle guest memory, using the guest's own knowledge of cold pages.</dd></div>
+        <div><dt>Hypervisor swapping</dt><dd>Hypervisor paging guest memory to disk — transparent to the guest but slow and "blind" to which pages matter. Last-resort overcommit.</dd></div>
+        <div><dt>VM density</dt><dd>Number of VMs runnable per physical host; overcommit raises it.</dd></div>
+        <div><dt>Golden image / template</dt><dd>A pre-built, standardized, immutable master disk (+ config) used as the reference for repeatable deployments. Consumes no compute at rest.</dd></div>
+        <div><dt>Full clone vs linked clone</dt><dd>Full = independent disk copy (no dependency). Linked = copy-on-write delta referencing a shared read-only base (near-instant, dependent).</dd></div>
+        <div><dt>Guest customization (sysprep / cloud-init)</dt><dd>Post-copy step giving a clone a unique identity — new hostname/IP/MAC, Windows SID (<code>sysprep</code>) or Linux <code>machine-id</code>/SSH keys (<code>cloud-init</code>).</dd></div>
+        <div><dt>Hot-add</dt><dd>Adding CPU/memory/disk/NIC to a <em>running</em> VM with no reboot (online vertical scale-up). Needs ACPI/PCI hotplug + guest "onlining." Hot-remove is much harder.</dd></div>
+        <div><dt>VM console</dt><dd>Out-of-band, hypervisor-mediated screen+keyboard access to a VM (VNC/SPICE-based), independent of the guest network — the virtual analog of KVM-over-IP/IPMI.</dd></div>
+        <div><dt>Snapshot</dt><dd>A captured point-in-time state of a VM (disk, optionally memory/CPU). Usually a dependent delta, not a standalone copy. Not a backup.</dd></div>
+        <div><dt>Crash- vs application-consistent</dt><dd>Crash-consistent = like instant power loss (on-disk writes preserved, RAM lost). Application-consistent = taken after <em>quiescing</em> the guest, so buffers are flushed and the image is transactionally clean.</dd></div>
+        <div><dt>Delta / differencing disk</dt><dd>The child file storing all changes after a snapshot; depends on its read-only base disk.</dd></div>
+        <div><dt>Consolidate / merge vs revert / rollback</dt><dd>Merge = commit a delta into its parent (what <b>Delete</b> does; no data loss). Revert = reset the VM to a snapshot (what <b>Restore</b> does; discards changes since).</dd></div>
+      </dl>
+    </section>
+
+    <!-- ================= EXAM POINTS ================= -->
+    <h2 class="sec"><span class="num">✓</span> Likely exam points</h2>
+    <section id="exam" class="sec-card">
+      <p class="lead-in">High-yield facts and traps, distilled from the whole lecture. If you can explain each of these out loud, you understand Lecture 7.</p>
+      <ol class="examlist">
+        <li>A cluster <b>must include all three</b> resource types: compute, storage, network.</li>
+        <li><b>Data disks → shared storage; config files → compute node.</b> The disk-on-shared-storage is what makes HA and migration possible.</li>
+        <li>The four cluster features: <b>HA, Load Balancing, Scalability, Memory Overcommitment.</b></li>
+        <li><b>HA is reactive</b> (fault recovery); <b>Load Balancing is proactive</b> (performance optimization).</li>
+        <li>After a host dies, HA "migration" is really a <b>restart</b> — <b>in-memory state is lost</b>. Live migration needs a <b>living source</b> (favourite trap).</li>
+        <li>Fault detection = <b>heartbeats</b>; lost communication means a node <b>may</b> be faulty (could be dead, isolated, or just slow).</li>
+        <li>The two HA issues: <b>detecting host faults</b> and <b>handling VM startup failures</b> (→ service-plane/active-standby HA).</li>
+        <li>Virtualization load balancing balances <b>whole VMs across hosts by CPU/memory via live migration</b> — not network packets. Scheduler does <b>initial placement</b> + <b>runtime rebalancing</b>.</li>
+        <li>The three LB advantages: <b>high performance, transparency, high reliability.</b></li>
+        <li>"Add servers/storage to a cluster" = <b>scale-out (horizontal)</b>, not scale-up.</li>
+        <li>Three memory-overcommit techniques: <b>Sharing, Ballooning, Swapping</b>; preference order Sharing → Ballooning → Swapping.</li>
+        <li>Overcommit = <b>assigned memory &gt; physical</b>; safe because <b>working set ≪ allocation</b>. Sharing uses <b>identical pages + copy-on-write</b> (4 GB → 6 GB); ballooning uses a <b>guest balloon driver</b> (apps unaware); swapping uses <b>disk</b> and is the slow last resort.</li>
+        <li>Trap: "total memory cannot exceed physical" describes <b>ballooning</b> staying in-bounds, not overcommit in general.</li>
+        <li>VM deploy ≫ faster than a PC install because it's a <b>copy of a pre-installed image</b> with <b>no hardware/driver detection</b>.</li>
+        <li><b>Template</b> = disk + config, <b>immutable</b> (no start/modify), <b>consumes no compute</b>; edit via <b>convert-to-VM → edit → convert-back</b>.</li>
+        <li><b>Clone</b> = full point-in-time copy including <b>same hostname + IP</b> → <b>duplicate-IP conflict on a LAN</b> (ARP/MAC) → source &amp; clone <b>can't run simultaneously</b> until customized.</li>
+        <li><b>Hot-add</b> = add resources to a <b>running</b> VM (no downtime); it's <b>scale-up</b>; needs <b>guest-OS + ACPI</b> support; <b>hot-remove is harder than hot-add</b>.</li>
+        <li><b>VM console</b> = independent/out-of-band management interface; essential for <b>pre-network &amp; boot/BIOS troubleshooting</b>; analogous to <b>KVM-over-IP/IPMI</b>.</li>
+        <li>Snapshot = <b>point-in-time</b> capture; <b>disk-only = crash-consistent</b>, <b>+memory = resumable</b>. Slide 36 chain = <b>redirect-on-write</b> (base frozen, writes to newest delta, reads newest-first).</li>
+        <li><b>Delete a snapshot = merge/commit</b> into parent (current data kept); <b>Restore = revert</b> (discard changes since). And: <b>a snapshot is NOT a backup</b> (same storage, shared fate, depends on the base).</li>
+      </ol>
+    </section>
+
+  </main>
+</div>
+
+<button class="totop" id="totop" aria-label="Back to top">↑</button>
+<footer class="foot">
+  Study guide generated from <b>Lecture 07 — Virtualization Features</b> (40 slides). Deep-dive notes go beyond the slides; passages marked <b>Background</b> are added context, not slide content. Cross-check against your deck before the exam.
+</footer>
+
+<script>
+  // theme toggle
+  const tb=document.getElementById('themeBtn'), root=document.documentElement;
+  function setTheme(t){root.setAttribute('data-theme',t);tb.textContent=t==='dark'?'☀':'🌙';}
+  setTheme(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+  tb.addEventListener('click',()=>setTheme(root.getAttribute('data-theme')==='dark'?'light':'dark'));
+  // active TOC highlight
+  const links=[...document.querySelectorAll('nav.toc a')];
+  const map={}; links.forEach(a=>{const id=a.getAttribute('href').slice(1);const el=document.getElementById(id);if(el)map[id]=a;});
+  const obs=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.remove('active'));const a=map[e.target.id];if(a)a.classList.add('active');}});},{rootMargin:'-72px 0px -70% 0px',threshold:0});
+  Object.keys(map).forEach(id=>{const el=document.getElementById(id);if(el)obs.observe(el);});
+  // back to top
+  const tt=document.getElementById('totop');
+  addEventListener('scroll',()=>{tt.classList.toggle('show',scrollY>520);});
+  tt.addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));
+</script>
+</body>
+</html>
+                           

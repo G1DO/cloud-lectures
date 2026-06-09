@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cloud Computing Midterm Lectures</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f7fb;
+      --panel: #ffffff;
+      --ink: #172033;
+      --muted: #5b6475;
+      --line: #dfe3ec;
+      --accent: #2166c2;
+      --accent-dark: #174c94;
+      --ppt: #b74b25;
+      --shadow: 0 14px 36px rgba(23, 32, 51, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+
+    .page {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 40px 0 56px;
+    }
+
+    header {
+      margin-bottom: 28px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(32px, 5vw, 52px);
+      line-height: 1.05;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 0;
+      max-width: 760px;
+      color: var(--muted);
+      font-size: 18px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 24px 0 26px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+
+    .toolbar a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
+      padding: 8px 13px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      color: var(--accent-dark);
+      text-decoration: none;
+      font-weight: 700;
+      background: #f9fbff;
+    }
+
+    .toolbar a:hover,
+    .toolbar a:focus {
+      border-color: var(--accent);
+      outline: none;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .lecture {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-height: 230px;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+
+    .lecture h2 {
+      margin: 0;
+      font-size: 21px;
+      line-height: 1.25;
+      letter-spacing: 0;
+    }
+
+    .lecture p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .number {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      height: 42px;
+      margin-bottom: 2px;
+      border-radius: 8px;
+      background: #e9f1ff;
+      color: var(--accent-dark);
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: auto;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 40px;
+      padding: 9px 13px;
+      border-radius: 6px;
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .button:hover,
+    .button:focus {
+      background: var(--accent-dark);
+      outline: none;
+    }
+
+    .button.secondary {
+      border-color: #d7b6a6;
+      background: #fff7f3;
+      color: var(--ppt);
+    }
+
+    .button.secondary:hover,
+    .button.secondary:focus {
+      border-color: var(--ppt);
+      background: #ffe9dd;
+    }
+
+    footer {
+      margin-top: 28px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    @media (max-width: 620px) {
+      .page {
+        width: min(100% - 22px, 1120px);
+        padding-top: 24px;
+      }
+
+      .lecture {
+        min-height: 0;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="mobile.css">
+</head>
+<body>
+  <main class="page">
+    <header>
+      <h1>Cloud Computing Midterm Lectures</h1>
+      <p class="subtitle">A single home page for the study guides and original slide decks in this folder.</p>
+    </header>
+
+    <nav class="toolbar" aria-label="Lecture shortcuts">
+      <a href="#lecture-01">Lecture 01</a>
+      <a href="#lecture-02">Lecture 02</a>
+      <a href="#lecture-03">Lecture 03</a>
+      <a href="#lecture-04">Lecture 04</a>
+      <a href="#lecture-05">Lecture 05</a>
+      <a href="#lecture-06">Lecture 06</a>
+      <a href="#lecture-07">Lecture 07</a>
+      <a href="#lecture-08">Lecture 08</a>
+    </nav>
+
+    <section class="grid" aria-label="Lecture list">
+      <article class="lecture" id="lecture-01">
+        <div class="number">01</div>
+        <h2>A Brief Introduction to Cloud Computing</h2>
+        <p>NIST definition, essential characteristics, deployment models, service models, and cloud origins.</p>
+        <div class="links">
+          <a class="button" href="Lecture%2001%20-%20Study%20Guide.html">Study Guide</a>
+          <a class="button secondary" href="Lecture%2001.pptx">Slides</a>
+        </div>
+      </article>
+
+      <article class="lecture" id="lecture-02">
+        <div class="number">02</div>
+        <h2>Compute Virtualization, Part 1</h2>
+        <p>Foundations of compute virtualization and how virtual machines share physical compute resources.</p>
+        <div class="links">
+          <a class="button" href="Lecture%2002%20-%20Compute%20Virtualization%20(Study%20Guide).html">Study Guide</a>
+          <a class="button secondary" href="Lecture%2002.pptx">Slides</a>
+        </div>
+      </article>
+
+      <article class="lecture" id="lecture-03">
+        <div class="number">03</div>
+        <h2>Compute Virtualization, Part 2</h2>
+        <p>I/O virtualization, cloud virtualization, KVM, Xen, and the comparison between hypervisor designs.</p>
+        <div class="links">
+          <a class="button" href="Lecture%2003%20-%20Compute%20Virtualization%20Part%202%20(Explained).html">Study Guide</a>
+          <a class="button" href="Lecture%2003%20-%20Full%20Explanation.html">Full Explanation</a>
+          <a class="button secondary" href="Lecture%2003.pptx">Slides</a>
+        </div>
+      </article>
+
+      <article class="lecture" id="lecture-04">
+        <div class="number">04</div>
+        <h2>Network Basics for Cloud Computing</h2>
+        <p>Network virtualization, basic networking concepts, VLANs, and traffic flow in virtual networks.</p>
+        <div class="links">
+          <a class="button" href="Lecture%2004%20-%20Network%20Basics%20(Study%20Guide).html">Study Guide</a>
+          <a class="button secondary" href="Lecture%2004.pptx">Slides</a>
+        </div>
+      </article>
+
+      <article class="lecture" id="lecture-05">
+        <div class="number">05</div>
+        <h2>Network Basics for Cloud Computing</h2>
+        <p>Physical networks, TCP/IP, data-center architecture, bridged networking, NAT, and distributed virtual switches.</p>
+        <div class="links">
+          <a class="button" href="Lecture%2005%20-%20Network%20Basics%20(Study%20Guide).html">Study Guide</a>
+          <a class="button secondary" href="Lecture%2005.pptx">Slides</a>
+        </div>
+      </article>
+
+      <article class="lecture" id="lecture-06">
+        <div class="number">06</div>
+        <h2>Storage Virtualization</h2>
+        <p>RAID, SAN, NAS, block storage, file storage, LUNs, storage mapping, and replication models.</p>
+        <div class="links">
+          <a class="button" href="Lecture%2006%20-%20Storage%20Virtualization%20-%20Study%20Guide.html">Study Guide</a>
+          <a class="button secondary" href="Lecture%2006.pptx">Slides</a>
+        </div>
+      </article>
+
+      <article class="lecture" id="lecture-07">
+        <div class="number">07</div>
+        <h2>Virtualization Features</h2>
+        <p>Cluster foundations, virtual cluster features, and VM-level features used in cloud infrastructure.</p>
+        <div class="links">
+          <a class="button" href="Lecture-07-Virtualization-Features.html">Study Guide</a>
+          <a class="button secondary" href="Lecture%2007.pptx">Slides</a>
+        </div>
+      </article>
+
+      <article class="lecture" id="lecture-08">
+        <div class="number">08</div>
+        <h2>Cloud Computing Trends</h2>
+        <p>IoT, big data, AI, containers, edge and fog computing, microservices, and serverless computing.</p>
+        <div class="links">
+          <a class="button" href="Lecture%2008%20-%20Study%20Guide.html">Study Guide</a>
+          <a class="button secondary" href="Lecture%2008.pptx">Slides</a>
+        </div>
+      </article>
+    </section>
+
+    <footer>
+      Open this file locally as the course home page: index.html
+    </footer>
+  </main>
+</body>
+</html>

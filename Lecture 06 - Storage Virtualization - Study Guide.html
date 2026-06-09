@@ -1,0 +1,1593 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lecture 6 — Storage Virtualization | Study Guide</title>
+<style>
+:root{
+  --bg:#f6f7fb; --surface:#ffffff; --surface-2:#f0f2f8; --text:#1c2230; --muted:#5b6577;
+  --border:#e2e6ef; --shadow:0 1px 3px rgba(20,30,60,.07),0 8px 24px rgba(20,30,60,.06);
+  --accent:#4f46e5; --accent-soft:#eef0ff;
+  --blue:#2563eb; --blue-soft:#e8f0fe;
+  --amber:#b45309; --amber-soft:#fff4e2;
+  --purple:#7c3aed; --purple-soft:#f1ebfe;
+  --teal:#0e7490; --teal-soft:#e2f5fa;
+  --green:#15803d; --green-soft:#e6f6ec;
+  --red:#dc2626; --red-soft:#fdeaea;
+  /* diagram palette */
+  --d-physical:#94a3b8; --d-physical-soft:#e8edf3;
+  --d-logical:#0e7490; --d-logical-soft:#dcf2f8;
+  --d-virtual:#15803d; --d-virtual-soft:#e3f5e9;
+  --d-data:#2563eb; --d-data-soft:#dfeafe;
+  --d-parity:#d97706; --d-parity-soft:#fdeccf;
+  --d-parity2:#7c3aed; --d-parity2-soft:#ece2fd;
+  --d-danger:#dc2626; --d-danger-soft:#fbe1e1;
+  --d-line:#9aa6bd; --d-box:#ffffff; --d-text:#1c2230; --d-muted:#5b6577;
+  --radius:14px; --radius-sm:9px;
+  --maxw:940px; --sidebar:288px;
+}
+[data-theme="dark"]{
+  --bg:#0e1117; --surface:#171b24; --surface-2:#1e2430; --text:#e6e9f0; --muted:#9aa4b6;
+  --border:#2a3140; --shadow:0 1px 3px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.35);
+  --accent:#8b87f5; --accent-soft:#23233a;
+  --blue:#7eaaff; --blue-soft:#1b2740;
+  --amber:#fbbf24; --amber-soft:#34270f;
+  --purple:#c4a8ff; --purple-soft:#271a3d;
+  --teal:#5fd2e8; --teal-soft:#0f2a31;
+  --green:#6ee7a0; --green-soft:#10301d;
+  --red:#ff8b8b; --red-soft:#3a1717;
+  --d-physical:#7c8aa3; --d-physical-soft:#222a37;
+  --d-logical:#5fd2e8; --d-logical-soft:#0f2a31;
+  --d-virtual:#6ee7a0; --d-virtual-soft:#10301d;
+  --d-data:#7eaaff; --d-data-soft:#16223c;
+  --d-parity:#fbbf24; --d-parity-soft:#342611;
+  --d-parity2:#c4a8ff; --d-parity2-soft:#271a3d;
+  --d-danger:#ff8b8b; --d-danger-soft:#3a1717;
+  --d-line:#5a667d; --d-box:#1e2430; --d-text:#e6e9f0; --d-muted:#9aa4b6;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+  line-height:1.65;font-size:16px;-webkit-font-smoothing:antialiased}
+
+/* progress bar */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--accent),var(--teal));z-index:200;transition:width .1s linear}
+
+/* layout */
+.layout{display:flex;min-height:100vh}
+.sidebar{width:var(--sidebar);flex:0 0 var(--sidebar);position:sticky;top:0;height:100vh;overflow-y:auto;
+  background:var(--surface);border-right:1px solid var(--border);padding:22px 16px 60px}
+.brand{display:flex;align-items:center;gap:10px;margin:4px 6px 18px}
+.brand .logo{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--teal));
+  display:grid;place-items:center;color:#fff;font-weight:800;font-size:18px;flex:0 0 38px}
+.brand h1{font-size:15px;margin:0;line-height:1.25}
+.brand span{display:block;font-size:11.5px;color:var(--muted);font-weight:500}
+.navlist{list-style:none;margin:0;padding:0}
+.navlist .grp{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);
+  margin:16px 10px 6px;font-weight:700}
+.navlist a{display:block;color:var(--muted);text-decoration:none;font-size:13.5px;padding:6px 10px;border-radius:8px;
+  border-left:2px solid transparent;transition:.15s}
+.navlist a:hover{background:var(--surface-2);color:var(--text)}
+.navlist a.active{background:var(--accent-soft);color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.navlist a.sub{padding-left:22px;font-size:12.5px}
+
+/* main */
+.main{flex:1 1 auto;min-width:0;display:flex;justify-content:center;padding:0 28px 120px}
+.content{width:100%;max-width:var(--maxw);padding-top:30px}
+.tophdr{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.kicker{color:var(--accent);font-weight:700;font-size:13px;letter-spacing:.04em;text-transform:uppercase}
+.toolbtns{display:flex;gap:8px}
+.iconbtn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:9px;
+  padding:8px 12px;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:.15s}
+.iconbtn:hover{background:var(--surface-2);border-color:var(--accent)}
+h2.section{font-size:27px;margin:8px 0 4px;letter-spacing:-.01em;scroll-margin-top:20px}
+h3{font-size:20px;margin:34px 0 10px;letter-spacing:-.01em;scroll-margin-top:20px}
+h4{font-size:16px;margin:22px 0 8px;color:var(--text)}
+p{margin:11px 0}
+.lead{font-size:17px;color:var(--muted);margin:6px 0 18px}
+.hr{height:1px;background:var(--border);border:0;margin:40px 0}
+a.inline{color:var(--accent)}
+code{background:var(--surface-2);padding:1.5px 6px;border-radius:6px;font-size:13.5px;
+  font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+strong{color:var(--text)}
+mark{background:var(--amber-soft);color:var(--text);padding:0 4px;border-radius:4px}
+
+/* cards / callouts */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px 22px;margin:18px 0;box-shadow:var(--shadow)}
+.callout{border-radius:var(--radius-sm);padding:14px 16px 14px 16px;margin:16px 0;border:1px solid var(--border);
+  border-left-width:4px;background:var(--surface);font-size:15px}
+.callout .ctitle{font-weight:700;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px;display:flex;align-items:center;gap:7px}
+.callout p:first-of-type{margin-top:2px}.callout p:last-child{margin-bottom:0}
+.callout.def{border-left-color:var(--blue);background:var(--blue-soft)}.callout.def .ctitle{color:var(--blue)}
+.callout.warn{border-left-color:var(--red);background:var(--red-soft)}.callout.warn .ctitle{color:var(--red)}
+.callout.trap{border-left-color:var(--purple);background:var(--purple-soft)}.callout.trap .ctitle{color:var(--purple)}
+.callout.beyond{border-left-color:var(--teal);background:var(--teal-soft)}.callout.beyond .ctitle{color:var(--teal)}
+.callout.analogy{border-left-color:var(--green);background:var(--green-soft)}.callout.analogy .ctitle{color:var(--green)}
+.callout.key{border-left-color:var(--amber);background:var(--amber-soft)}.callout.key .ctitle{color:var(--amber)}
+
+/* tables */
+.tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:14px;background:var(--surface);min-width:520px}
+th,td{padding:10px 13px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top}
+thead th{background:var(--surface-2);font-size:12.5px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);position:sticky;top:0}
+tbody tr:nth-child(even){background:var(--surface-2)}
+tbody tr:hover{background:var(--accent-soft)}
+td strong{color:var(--text)}
+.tablewrap caption{caption-side:top;text-align:left;padding:12px 13px 0;font-weight:600;font-size:13.5px;color:var(--muted)}
+
+/* collapsible */
+details.collapse{border:1px solid var(--border);border-radius:var(--radius-sm);margin:14px 0;background:var(--surface);overflow:hidden}
+details.collapse>summary{cursor:pointer;padding:13px 16px;font-weight:600;font-size:14.5px;list-style:none;display:flex;align-items:center;gap:10px;user-select:none}
+details.collapse>summary::-webkit-details-marker{display:none}
+details.collapse>summary .chev{transition:.2s;color:var(--muted);font-size:13px;margin-left:auto}
+details.collapse[open]>summary .chev{transform:rotate(90deg)}
+details.collapse>summary .tag{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:2px 8px;border-radius:20px;background:var(--accent-soft);color:var(--accent)}
+details.collapse .body{padding:2px 18px 16px;border-top:1px solid var(--border)}
+details.collapse[data-kind="trap"]>summary .tag{background:var(--purple-soft);color:var(--purple)}
+details.collapse[data-kind="math"]>summary .tag{background:var(--teal-soft);color:var(--teal)}
+
+/* figure / svg */
+figure{margin:22px 0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:18px;box-shadow:var(--shadow)}
+figure svg{display:block;width:100%;height:auto}
+figcaption{margin-top:10px;font-size:13px;color:var(--muted);text-align:center}
+.svg-label{font:600 12px "Segoe UI",system-ui,sans-serif;fill:var(--d-text)}
+.svg-sub{font:500 10.5px "Segoe UI",system-ui,sans-serif;fill:var(--d-muted)}
+.svg-cell{font:700 12px "Segoe UI",system-ui,sans-serif;fill:var(--d-text)}
+.svg-title{font:700 13px "Segoe UI",system-ui,sans-serif;fill:var(--d-text)}
+
+/* pills */
+.pill{display:inline-block;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:20px;margin:2px 3px}
+.pill.slide{background:var(--surface-2);color:var(--muted)}
+.spine{background:linear-gradient(135deg,var(--accent-soft),var(--teal-soft));border:1px solid var(--border);
+  border-radius:var(--radius);padding:18px 22px;margin:18px 0;font-size:15.5px}
+.spine b{color:var(--accent)}
+
+/* quiz */
+.quiz-q{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+.quiz-q .qnum{font-size:12px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.05em}
+.quiz-q .qtext{font-weight:600;margin:4px 0 12px;font-size:15.5px}
+.quiz-opt{display:block;width:100%;text-align:left;border:1px solid var(--border);background:var(--surface);
+  color:var(--text);border-radius:9px;padding:10px 14px;margin:7px 0;cursor:pointer;font-size:14.5px;transition:.12s;font-family:inherit}
+.quiz-opt:hover{border-color:var(--accent);background:var(--accent-soft)}
+.quiz-opt.selected{border-color:var(--accent);background:var(--accent-soft);font-weight:600}
+.quiz-opt.correct{border-color:var(--green);background:var(--green-soft);font-weight:600}
+.quiz-opt.incorrect{border-color:var(--red);background:var(--red-soft)}
+.quiz-opt .mk{float:right;font-weight:800}
+.quiz-exp{display:none;margin-top:10px;padding:11px 14px;border-radius:9px;background:var(--surface-2);font-size:14px;border-left:3px solid var(--teal)}
+.quiz-exp.show{display:block}
+.quizbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:18px 0}
+.btn{border:0;border-radius:10px;padding:11px 20px;font-size:14.5px;font-weight:600;cursor:pointer;font-family:inherit;transition:.15s}
+.btn.primary{background:var(--accent);color:#fff}.btn.primary:hover{filter:brightness(1.08)}
+.btn.ghost{background:var(--surface);color:var(--text);border:1px solid var(--border)}.btn.ghost:hover{background:var(--surface-2)}
+#score{font-weight:700;font-size:15px}
+.scorebox{display:none;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px;margin:16px 0;box-shadow:var(--shadow)}
+.scorebox.show{display:flex}
+.scorering{font-size:22px;font-weight:800}
+
+/* misc */
+ul.clean{margin:11px 0;padding-left:20px}ul.clean li{margin:6px 0}
+ol.clean{margin:11px 0;padding-left:22px}ol.clean li{margin:7px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}}
+.mobtoggle{display:none}
+.tldr{background:var(--surface);border:1px dashed var(--accent);border-radius:var(--radius);padding:16px 20px;margin:16px 0}
+
+/* mobile */
+@media(max-width:980px){
+  .sidebar{position:fixed;z-index:150;transform:translateX(-100%);transition:transform .25s;box-shadow:var(--shadow)}
+  .sidebar.open{transform:translateX(0)}
+  .main{padding:0 16px 100px}
+  .mobtoggle{display:inline-flex}
+  .content{padding-top:18px}
+}
+@media print{
+  .sidebar,.toolbtns,#progress,.quizbar,.mobtoggle{display:none!important}
+  .main{padding:0}.card,figure,.tablewrap,.quiz-q{box-shadow:none;break-inside:avoid}
+  details.collapse{break-inside:avoid}details.collapse:not([open]) .body{display:block}
+  details.collapse>summary{pointer-events:none}.quiz-exp{display:block!important}
+}
+.backtop{position:fixed;right:22px;bottom:22px;width:44px;height:44px;border-radius:50%;background:var(--accent);
+  color:#fff;border:0;cursor:pointer;font-size:18px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.2s;z-index:120}
+.backtop.show{opacity:1;pointer-events:auto}
+</style>
+<link rel="stylesheet" href="mobile.css">
+</head>
+<body>
+<div id="progress"></div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="logo">6</div>
+      <h1>Storage Virtualization<span>Cloud Computing · Lecture 6</span></h1>
+    </div>
+    <nav>
+      <ul class="navlist">
+        <li><a href="#overview" class="active">Overview &amp; the Spine</a></li>
+        <li class="grp">A · Foundations &amp; RAID</li>
+        <li><a href="#a-why" class="sub">Why storage matters</a></li>
+        <li><a href="#a-das" class="sub">DAS, SSD vs HDD</a></li>
+        <li><a href="#a-arrays" class="sub">Storage arrays</a></li>
+        <li><a href="#a-raid" class="sub">RAID 0 / 1 / 5 / 6</a></li>
+        <li><a href="#a-parity" class="sub">Parity &amp; XOR rebuild</a></li>
+        <li><a href="#a-table" class="sub">RAID comparison</a></li>
+        <li class="grp">B · SAN, NAS, LUNs</li>
+        <li><a href="#b-blockfile" class="sub">Block vs File</a></li>
+        <li><a href="#b-san" class="sub">SAN &amp; protocols</a></li>
+        <li><a href="#b-lun" class="sub">LUNs</a></li>
+        <li><a href="#b-nas" class="sub">NAS</a></li>
+        <li><a href="#b-table" class="sub">SAN vs NAS</a></li>
+        <li class="grp">C · Virtualization &amp; Mapping</li>
+        <li><a href="#c-concept" class="sub">What virtualization is</a></li>
+        <li><a href="#c-stack" class="sub">The layered stack</a></li>
+        <li><a href="#c-paths" class="sub">Virtualized vs not</a></li>
+        <li><a href="#c-fs" class="sub">File systems</a></li>
+        <li><a href="#c-pvl" class="sub">Pool · Volume · LUN</a></li>
+        <li><a href="#c-map" class="sub">File-to-disk mapping</a></li>
+        <li class="grp">D · Centralized vs Distributed</li>
+        <li><a href="#d-central" class="sub">Centralized storage</a></li>
+        <li><a href="#d-dist" class="sub">Distributed storage</a></li>
+        <li><a href="#d-repl" class="sub">Replication</a></li>
+        <li><a href="#d-scale" class="sub">Scale-up vs scale-out</a></li>
+        <li><a href="#d-adv" class="sub">Advantages</a></li>
+        <li class="grp">Review</li>
+        <li><a href="#cheatsheet">Cheat sheet</a></li>
+        <li><a href="#quiz">Self-test quiz</a></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <div class="main">
+    <div class="content">
+      <div class="tophdr">
+        <div>
+          <div class="kicker">Cloud Computing · Midterm Study Guide</div>
+        </div>
+        <div class="toolbtns">
+          <button class="iconbtn mobtoggle" id="menuBtn" title="Menu">☰ Menu</button>
+          <button class="iconbtn" id="expandBtn" title="Expand all deep-dives">⊕ Expand all</button>
+          <button class="iconbtn" id="themeBtn" title="Toggle theme">🌙 Dark</button>
+        </div>
+      </div>
+      <!-- ===================== OVERVIEW ===================== -->
+      <h2 class="section" id="overview">Storage Virtualization — the whole picture</h2>
+      <p class="lead">How is data stored in the cloud, and how does that differ from traditional IT? This lecture walks from a single physical disk all the way up to the “cloud disk” a virtual machine sees — through RAID, SAN/NAS, LUNs, and the centralized-vs-distributed split.</p>
+
+      <div class="spine">
+        <b>The spine of the lecture — memorize this chain:</b><br>
+        Data is the enterprise’s most valuable asset → the simple way to store it (<b>DAS</b>, a disk bolted to one machine) doesn’t scale → so we centralize disks into <b>storage arrays</b> on a network → inside the array we group physical disks with <b>RAID</b> for speed and/or fault tolerance → we carve that capacity into <b>LUNs</b> and present them over <b>SAN (block)</b> or <b>NAS (file)</b> → a virtualization layer <b>pools</b> it all and hands the VM a single virtual disk → at scale we choose <b>centralized (RAID, scale-up)</b> or <b>distributed (replication, scale-out)</b> storage.
+      </div>
+
+      <h3 id="ov-roadmap">What this lecture covers (slides 3 &amp; 32)</h3>
+      <p>The deck repeats one agenda twice. Everything fits under three contrasts:</p>
+      <div class="grid2">
+        <div class="card" style="margin:6px 0">
+          <h4 style="margin-top:0">1 · Storage architecture for virtualization</h4>
+          <p style="margin-bottom:0">How physical disks are organized (RAID groups, storage arrays) and presented to hosts (block vs file, SAN vs NAS, LUNs).</p>
+        </div>
+        <div class="card" style="margin:6px 0">
+          <h4 style="margin-top:0">2 · Centralized vs Distributed</h4>
+          <p style="margin-bottom:0"><i>Where</i> the disks live and <i>who</i> manages them. Centralized = one controller + RAID; distributed = many commodity servers + replication.</p>
+        </div>
+        <div class="card" style="margin:6px 0">
+          <h4 style="margin-top:0">3 · Virtualized vs Non-virtualized</h4>
+          <p style="margin-bottom:0">Whether a <b>file system</b> sits on top of the storage. The presence of that file system is the entire distinction.</p>
+        </div>
+        <div class="card" style="margin:6px 0">
+          <h4 style="margin-top:0">How to use this guide</h4>
+          <p style="margin-bottom:0">Read top to bottom, open the <span class="tag" style="font-size:10px;background:var(--accent-soft);color:var(--accent);padding:1px 7px;border-radius:20px;font-weight:700">deep-dive</span> blocks for detail, then take the <a class="inline" href="#quiz">quiz</a>. Toggle dark mode and “Expand all” top-right.</p>
+        </div>
+      </div>
+
+      <div class="callout def">
+        <div class="ctitle">📘 Legend — how callouts are colour-coded</div>
+        <p style="margin:4px 0"><b style="color:var(--blue)">Definition</b> · <b style="color:var(--green)">Analogy</b> · <b style="color:var(--amber)">Key fact to memorize</b> · <b style="color:var(--purple)">Exam trap</b> · <b style="color:var(--teal)">Beyond the slide</b> (extra context, not on the deck) · <b style="color:var(--red)">Accuracy flag</b> (a place where the slide is wrong or loosely worded — corrected here).</p>
+      </div>
+
+      <div class="callout warn">
+        <div class="ctitle">⚠️ Three slide errors this guide corrects</div>
+        <p style="margin:4px 0">Your deck has a few slips worth knowing before the exam: (1) Slide 11 spells striping as <i>“stripping”</i>; (2) Slide 12 claims <i>“RAID 5 and 6 are similar to RAID 1”</i> — misleading (they use parity, not mirroring, and usually give <i>more</i> usable space, not less); (3) Slide 8 says RAID controllers <i>“make copies”</i> — only true for RAID 1. Each is flagged in context below.</p>
+      </div>
+
+      <hr class="hr">
+
+      <!-- ===================== SECTION A ===================== -->
+      <h2 class="section" id="a-why">A · Foundations &amp; RAID</h2>
+      <p class="lead">From “what is a hard disk” to “which RAID level does what.” This is the hardware floor the rest of the lecture stands on.</p>
+
+      <h3 id="a-why-h">Why storage gets special attention in the cloud <span class="pill slide">slides 2,5</span></h3>
+      <p>Compute is disposable — a VM can be destroyed and recreated in seconds. <strong>Data is the thing with lasting value.</strong> If a VM dies you relaunch it; if the data is lost, the business is hurt. So cloud storage design obsesses over four properties: <strong>durability</strong> (don’t lose it), <strong>availability</strong> (reach it now), <strong>performance</strong> (fast enough), and <strong>scalability</strong> (grows without re-architecting).</p>
+
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Aspect</th><th>Traditional IT</th><th>Cloud</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Where the disk lives</strong></td><td>Physically inside one server</td><td>In a shared pool, reached over a network</td></tr>
+            <tr><td><strong>What it is to the user</strong></td><td>A physical object (brand, RPM, bays)</td><td>An <strong>abstraction</strong> — you pick only capacity + performance tier</td></tr>
+            <tr><td><strong>Who manages physical detail</strong></td><td>The user/owner</td><td>The provider, hidden behind a service</td></tr>
+            <tr><td><strong>Scaling</strong></td><td>Buy a bigger box, often with downtime</td><td>Request more; the pool absorbs it</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>This shift <em>is</em> storage virtualization: an abstraction layer that pools physical storage so it <em>appears</em> to be one logical, centrally managed resource. Slide 5 nails the user’s side: <mark>cloud users care only about disk performance and capacity, not physical attributes.</mark> The engineer’s job is the rest — “converting physical hard disks to cloud disks,” which is just a stack of abstractions, each hiding the layer below.</p>
+
+      <figure>
+        <svg viewBox="0 0 720 250" role="img" aria-label="Abstraction stack from physical disks to a virtual machine">
+          <text x="360" y="20" text-anchor="middle" class="svg-title">From physical disks to the “cloud disk” a VM sees</text>
+          <!-- layers -->
+          <g>
+            <rect x="120" y="200" width="480" height="34" rx="7" fill="var(--d-physical-soft)" stroke="var(--d-physical)"/>
+            <text x="360" y="222" text-anchor="middle" class="svg-cell">Physical disks (HDD / SSD)</text>
+            <rect x="160" y="158" width="400" height="34" rx="7" fill="var(--d-physical-soft)" stroke="var(--d-physical)"/>
+            <text x="360" y="180" text-anchor="middle" class="svg-cell">RAID group (disks fused for speed / redundancy)</text>
+            <rect x="200" y="116" width="320" height="34" rx="7" fill="var(--d-logical-soft)" stroke="var(--d-logical)"/>
+            <text x="360" y="138" text-anchor="middle" class="svg-cell">Logical disk / LUN</text>
+            <rect x="240" y="74" width="240" height="34" rx="7" fill="var(--d-virtual-soft)" stroke="var(--d-virtual)"/>
+            <text x="360" y="96" text-anchor="middle" class="svg-cell">Virtual disk = “cloud disk”</text>
+            <rect x="290" y="36" width="140" height="30" rx="7" fill="var(--accent-soft)" stroke="var(--accent)"/>
+            <text x="360" y="56" text-anchor="middle" class="svg-cell">Virtual Machine</text>
+          </g>
+          <!-- arrows -->
+          <g stroke="var(--d-line)" stroke-width="1.5" fill="var(--d-line)">
+            <line x1="95" y1="209" x2="95" y2="50"/>
+            <polygon points="95,44 91,54 99,54"/>
+          </g>
+          <text x="78" y="135" transform="rotate(-90 78 135)" text-anchor="middle" class="svg-sub">each layer hides the detail below</text>
+          <text x="612" y="217" class="svg-sub">RAID grouping ↑</text>
+          <text x="612" y="175" class="svg-sub">carve into LUNs ↑</text>
+          <text x="612" y="133" class="svg-sub">virtualization ↑</text>
+          <text x="612" y="91" class="svg-sub">attach ↑</text>
+        </svg>
+        <figcaption>The core idea of the whole lecture: a tower of abstractions turning raw spinning platters into the clean disk a VM reads and writes.</figcaption>
+      </figure>
+
+      <h3 id="a-das">DAS — Direct-Attached Storage <span class="pill slide">slides 4,5</span></h3>
+      <div class="callout def">
+        <div class="ctitle">Definition</div>
+        <p><strong>DAS = digital storage directly attached to the computer accessing it</strong> (via a local bus — SATA/SAS/NVMe), as opposed to storage reached over a network. The disk in your laptop, or a drive inside a single server, is DAS. <strong>Exactly one host owns that block device.</strong> The two mainstream DAS media are <strong>SSD</strong> and <strong>HDD</strong>.</p>
+      </div>
+
+      <div class="tablewrap">
+        <table>
+          <caption>SSD vs HDD (both are DAS when directly attached)</caption>
+          <thead><tr><th></th><th>HDD — Hard Disk Drive</th><th>SSD — Solid-State Drive</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Technology</strong></td><td>Spinning magnetic platters + moving head</td><td>NAND flash, <strong>no moving parts</strong></td></tr>
+            <tr><td><strong>Speed / latency</strong></td><td>Slower (seek + rotational delay)</td><td>Much faster, very low latency, high IOPS</td></tr>
+            <tr><td><strong>Durability</strong></td><td>Mechanical → more fragile, more power, noisy</td><td>Rugged, silent, lower power</td></tr>
+            <tr><td><strong>Cost / GB</strong></td><td>Cheaper → bulk / cold / archival</td><td>Pricier → hot / performance data</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout key"><div class="ctitle">Memory hook</div><p><strong>HDD = capacity &amp; cost. SSD = speed &amp; durability.</strong> Both present to the OS as block devices, so RAID works on either.</p></div>
+
+      <h4>DAS’s three disadvantages — and <em>why</em> each one follows from the architecture</h4>
+      <p>The slide lists them; the marks come from explaining the cause. All three trace to one root: <strong>the disk is captive to a single server, with no network layer in front of it.</strong></p>
+      <ol class="clean">
+        <li><strong>No shared access.</strong> The disk is reachable only through that one host’s local bus — nothing publishes it to the network, so data is <em>islanded</em> per server. Others reach it only <em>through</em> that host (a bottleneck and single point of failure) or by copying it around (stale, wasteful).</li>
+        <li><strong>Overprovisioning at high cost.</strong> Because storage is captive, you must size <em>every</em> server for its own peak individually — you can’t lend one server’s spare space to another. Result: idle capacity stranded in one box while another starves, and you pay for all of it.</li>
+        <li><strong>Poor scalability.</strong> A server has a fixed number of drive bays and bus slots. When they fill you need a bigger chassis or a forklift upgrade — often with downtime — and storage growth is chained to the server’s lifecycle. Compute and storage can’t scale independently.</li>
+      </ol>
+
+      <figure>
+        <svg viewBox="0 0 720 270" role="img" aria-label="DAS siloed versus pooled network storage">
+          <text x="180" y="20" text-anchor="middle" class="svg-title">DAS — siloed</text>
+          <text x="545" y="20" text-anchor="middle" class="svg-title">Network storage — pooled</text>
+          <!-- DAS left: 3 servers each with captive disk -->
+          <g>
+            <rect x="40" y="40" width="80" height="62" rx="6" fill="var(--d-box)" stroke="var(--d-line)"/>
+            <rect x="58" y="60" width="44" height="26" rx="4" fill="var(--d-physical-soft)" stroke="var(--d-physical)"/>
+            <text x="80" y="77" text-anchor="middle" class="svg-sub">disk</text>
+            <text x="80" y="98" text-anchor="middle" class="svg-sub">Server 1</text>
+            <rect x="40" y="118" width="80" height="62" rx="6" fill="var(--d-box)" stroke="var(--d-line)"/>
+            <rect x="58" y="138" width="44" height="26" rx="4" fill="var(--d-physical-soft)" stroke="var(--d-physical)"/>
+            <text x="80" y="155" text-anchor="middle" class="svg-sub">disk</text>
+            <text x="80" y="176" text-anchor="middle" class="svg-sub">Server 2</text>
+            <rect x="40" y="196" width="80" height="62" rx="6" fill="var(--d-box)" stroke="var(--d-line)"/>
+            <rect x="58" y="216" width="44" height="26" rx="4" fill="var(--d-physical-soft)" stroke="var(--d-physical)"/>
+            <text x="80" y="233" text-anchor="middle" class="svg-sub">disk</text>
+            <text x="80" y="254" text-anchor="middle" class="svg-sub">Server 3</text>
+            <!-- red no-share -->
+            <line x1="150" y1="71" x2="150" y2="227" stroke="var(--d-danger)" stroke-width="1.5" stroke-dasharray="5 4"/>
+            <text x="168" y="150" class="svg-sub" fill="var(--d-danger)">no</text>
+            <text x="160" y="164" class="svg-sub" fill="var(--d-danger)">sharing</text>
+          </g>
+          <!-- right pooled -->
+          <g>
+            <rect x="360" y="44" width="70" height="34" rx="6" fill="var(--d-box)" stroke="var(--d-line)"/><text x="395" y="65" text-anchor="middle" class="svg-sub">Server 1</text>
+            <rect x="360" y="120" width="70" height="34" rx="6" fill="var(--d-box)" stroke="var(--d-line)"/><text x="395" y="141" text-anchor="middle" class="svg-sub">Server 2</text>
+            <rect x="360" y="196" width="70" height="34" rx="6" fill="var(--d-box)" stroke="var(--d-line)"/><text x="395" y="217" text-anchor="middle" class="svg-sub">Server 3</text>
+            <!-- switch -->
+            <rect x="478" y="110" width="40" height="56" rx="6" fill="var(--accent-soft)" stroke="var(--accent)"/>
+            <text x="498" y="134" text-anchor="middle" class="svg-sub">net</text><text x="498" y="148" text-anchor="middle" class="svg-sub">work</text>
+            <!-- array -->
+            <rect x="560" y="64" width="130" height="148" rx="8" fill="var(--d-physical-soft)" stroke="var(--d-physical)"/>
+            <text x="625" y="84" text-anchor="middle" class="svg-cell">Storage Array</text>
+            <g fill="var(--d-box)" stroke="var(--d-line)">
+              <rect x="575" y="98" width="100" height="14" rx="3"/><rect x="575" y="118" width="100" height="14" rx="3"/>
+              <rect x="575" y="138" width="100" height="14" rx="3"/><rect x="575" y="158" width="100" height="14" rx="3"/>
+            </g>
+            <text x="625" y="200" text-anchor="middle" class="svg-sub">central management</text>
+            <!-- lines -->
+            <g stroke="var(--d-line)" stroke-width="1.5">
+              <line x1="430" y1="61" x2="478" y2="128"/><line x1="430" y1="137" x2="478" y2="138"/><line x1="430" y1="213" x2="478" y2="150"/>
+              <line x1="518" y1="138" x2="560" y2="138"/>
+            </g>
+          </g>
+        </svg>
+        <figcaption>Left: disks trapped inside servers → islands, overprovisioning, hard to scale. Right: disks pooled in one centrally-managed array everyone reaches → the cloud model.</figcaption>
+      </figure>
+
+      <h3 id="a-arrays">Where VM storage comes from: storage arrays <span class="pill slide">slides 6,7,8</span></h3>
+      <p>Slide 6 pivots the lecture with two questions: <em>where do the storage resources used by VMs come from, and how do VMs access them?</em> The answer: not local DAS, but centralized <strong>network storage</strong> built around a <strong>storage array</strong> (a.k.a. disk array) — a collection of many drives (HDDs and/or SSDs) housed together, capable of huge capacity, <strong>managed by a central system</strong>. This directly fixes all three DAS problems: pooled (shareable), right-sized centrally (no per-server overprovisioning), and independently scalable.</p>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Term (slide 8)</th><th>What it is</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Storage array</strong></td><td>The hardware where data physically resides on disks.</td></tr>
+          <tr><td><strong>RAID group</strong></td><td>A <strong>logical grouping of physical disks</strong>. Admins don’t hand raw disks to users — they fuse several into a group that behaves as a faster and/or fault-tolerant unit.</td></tr>
+          <tr><td><strong>RAID type / level</strong></td><td>The admin assigns a level to the group; it decides how data is protected if a disk fails (and the speed/capacity trade-off).</td></tr>
+          <tr><td><strong>RAID controller</strong></td><td>Hardware/firmware that implements the level — striping data, writing mirrors, and/or computing parity so a dead disk’s data is still recoverable.</td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout warn"><div class="ctitle">⚠️ Accuracy flag — slide 8 “make copies”</div><p>Slide 8 says controllers “make copies of the same data.” That’s literally true <strong>only for mirroring (RAID 1)</strong>. Parity levels (RAID 5/6) store <strong>computed parity</strong> (smaller redundancy), not copies — which is exactly why they use less space than mirroring. Read “make copies” loosely as “store redundancy.”</p></div>
+
+      <h3 id="a-raid">RAID, level by level <span class="pill slide">slides 9–12</span></h3>
+      <div class="callout def"><div class="ctitle">Definition — RAID</div><p><strong>RAID = Redundant Array of Independent Disks.</strong> It configures multiple physical drives to work as one logical system, usually storing data (or redundancy for it) across disks so a drive failure doesn’t lose data. RAID buys a mix of <strong>performance, capacity efficiency, and fault tolerance</strong> — and no single level maximizes all three. That trade-off is the exam’s favourite theme.</p></div>
+      <div class="callout beyond"><div class="ctitle">Beyond the slide — two facts that make RAID “click”</div><p>The “I” originally meant <strong>Inexpensive</strong> (now “Independent”). And the reason 5/6 use <strong>distributed</strong> parity: older <strong>RAID 4</strong> put all parity on one dedicated disk, which became a write bottleneck — every write hit that one disk. RAID 5 fixed it by rotating parity across all disks.</p></div>
+
+      <figure>
+        <svg viewBox="0 0 720 230" role="img" aria-label="RAID 0 striping and RAID 1 mirroring block layouts">
+          <!-- RAID 0 -->
+          <text x="170" y="22" text-anchor="middle" class="svg-title">RAID 0 — Striping (fastest, 0 redundancy)</text>
+          <rect x="55" y="40" width="230" height="24" rx="6" fill="var(--d-virtual-soft)" stroke="var(--d-virtual)"/>
+          <text x="170" y="57" text-anchor="middle" class="svg-sub">Logical disk = D0 D1 D2 D3 D4 D5</text>
+          <text x="110" y="86" text-anchor="middle" class="svg-label">Disk 1</text>
+          <text x="230" y="86" text-anchor="middle" class="svg-label">Disk 2</text>
+          <g class="raidcell">
+            <rect x="70" y="94" width="80" height="30" rx="4" fill="var(--d-data-soft)" stroke="var(--d-data)"/><text x="110" y="114" text-anchor="middle" class="svg-cell">D0</text>
+            <rect x="70" y="128" width="80" height="30" rx="4" fill="var(--d-data-soft)" stroke="var(--d-data)"/><text x="110" y="148" text-anchor="middle" class="svg-cell">D2</text>
+            <rect x="70" y="162" width="80" height="30" rx="4" fill="var(--d-data-soft)" stroke="var(--d-data)"/><text x="110" y="182" text-anchor="middle" class="svg-cell">D4</text>
+            <rect x="190" y="94" width="80" height="30" rx="4" fill="var(--d-data-soft)" stroke="var(--d-data)"/><text x="230" y="114" text-anchor="middle" class="svg-cell">D1</text>
+            <rect x="190" y="128" width="80" height="30" rx="4" fill="var(--d-data-soft)" stroke="var(--d-data)"/><text x="230" y="148" text-anchor="middle" class="svg-cell">D3</text>
+            <rect x="190" y="162" width="80" height="30" rx="4" fill="var(--d-data-soft)" stroke="var(--d-data)"/><text x="230" y="182" text-anchor="middle" class="svg-cell">D5</text>
+          </g>
+          <text x="170" y="214" text-anchor="middle" class="svg-sub" fill="var(--d-danger)">✗ any disk fails → ALL data lost · 100% usable</text>
+          <!-- divider -->
+          <line x1="360" y1="36" x2="360" y2="200" stroke="var(--d-line)" stroke-dasharray="3 4"/>
+          <!-- RAID 1 -->
+          <text x="555" y="22" text-anchor="middle" class="svg-title">RAID 1 — Mirroring (safest, 50%)</text>
+          <rect x="455" y="40" width="200" height="24" rx="6" fill="var(--d-virtual-soft)" stroke="var(--d-virtual)"/>
+          <text x="555" y="57" text-anchor="middle" class="svg-sub">Logical = D0 D1 D2 (one disk’s size)</text>
+          <text x="505" y="86" text-anchor="middle" class="svg-label">Source</text>
+          <text x="625" y="86" text-anchor="middle" class="svg-label">Mirror</text>
+          <g>
+            <rect x="465" y="94" width="80" height="30" rx="4" fill="var(--d-data-soft)" stroke="var(--d-data)"/><text x="505" y="114" text-anchor="middle" class="svg-cell">D0</text>
+            <rect x="465" y="128" width="80" height="30" rx="4" fill="var(--d-data-soft)" stroke="var(--d-data)"/><text x="505" y="148" text-anchor="middle" class="svg-cell">D1</text>
+            <rect x="465" y="162" width="80" height="30" rx="4" fill="var(--d-data-soft)" stroke="var(--d-data)"/><text x="505" y="182" text-anchor="middle" class="svg-cell">D2</text>
+            <rect x="585" y="94" width="80" height="30" rx="4" fill="var(--d-data-soft)" stroke="var(--d-data)" stroke-dasharray="4 3"/><text x="625" y="114" text-anchor="middle" class="svg-cell">D0</text>
+            <rect x="585" y="128" width="80" height="30" rx="4" fill="var(--d-data-soft)" stroke="var(--d-data)" stroke-dasharray="4 3"/><text x="625" y="148" text-anchor="middle" class="svg-cell">D1</text>
+            <rect x="585" y="162" width="80" height="30" rx="4" fill="var(--d-data-soft)" stroke="var(--d-data)" stroke-dasharray="4 3"/><text x="625" y="182" text-anchor="middle" class="svg-cell">D2</text>
+          </g>
+          <g stroke="var(--d-line)" stroke-width="1.2" fill="var(--d-muted)">
+            <line x1="545" y1="109" x2="585" y2="109"/><line x1="545" y1="143" x2="585" y2="143"/><line x1="545" y1="177" x2="585" y2="177"/>
+          </g>
+          <text x="555" y="214" text-anchor="middle" class="svg-sub" fill="var(--d-virtual)">✓ exact copy · source fails → mirror takes over</text>
+        </svg>
+        <figcaption>RAID 0 stripes blocks across disks in parallel (speed, no safety). RAID 1 keeps an identical mirror (safety, half the space).</figcaption>
+      </figure>
+
+      <div class="grid2">
+        <div class="card" style="margin:6px 0">
+          <h4 style="margin-top:0">RAID 0 — Striping <span class="pill slide">slide 11</span></h4>
+          <ul class="clean" style="font-size:14.5px">
+            <li><strong>Min disks:</strong> 2 · <strong>Capacity:</strong> 100% (N·C)</li>
+            <li><strong>Fault tolerance:</strong> <span style="color:var(--red)">0 — any disk lost = all data lost</span></li>
+            <li><strong>Performance:</strong> best read <em>and</em> write (full parallelism, no parity)</li>
+            <li><strong>Use:</strong> scratch space, video cache, reproducible / non-critical data</li>
+          </ul>
+          <div class="callout warn" style="margin:8px 0"><div class="ctitle">⚠️ Typo</div><p>Slide 11 writes “stripping.” The term is <strong>striping</strong> (data laid in stripes). Mnemonic: <strong>RAID 0 → 0 redundancy.</strong></p></div>
+        </div>
+        <div class="card" style="margin:6px 0">
+          <h4 style="margin-top:0">RAID 1 — Mirroring <span class="pill slide">slide 12</span></h4>
+          <ul class="clean" style="font-size:14.5px">
+            <li><strong>Min disks:</strong> 2 · <strong>Capacity:</strong> 50% (C)</li>
+            <li><strong>Fault tolerance:</strong> 1 disk (N−1 in N-way mirror)</li>
+            <li><strong>Performance:</strong> read good (either copy); write moderate (×2 — must write both)</li>
+            <li><strong>Use:</strong> OS/boot drives, small critical data, fast recovery</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="callout warn"><div class="ctitle">⚠️ Major accuracy flag — slide 12’s last line</div>
+        <p>Slide 12 says <em>“RAID 5 and RAID 6 are similar to RAID 1 but offer less storage space.”</em> <strong>Don’t memorize this as written.</strong></p>
+        <ul class="clean" style="margin:6px 0">
+          <li><strong>Wrong mechanism:</strong> RAID 1 = mirroring (full copies). RAID 5/6 = <strong>distributed parity</strong> (computed via XOR) — a different mechanism, not “similar to RAID 1.”</li>
+          <li><strong>Wrong on capacity:</strong> RAID 5/6 usually give <em>more</em> usable space than RAID 1, not less. RAID 1 wastes 50%; RAID 5 keeps 75% @ 4 disks; RAID 6 keeps ~67% @ 6 disks.</li>
+          <li><strong>What it should say:</strong> like RAID 1 (and unlike RAID 0), RAID 5/6 also provide redundancy — but they spend only <em>some</em> capacity on protection. The honest one-liner: <mark>RAID 1 = copies; RAID 5/6 = parity; all three are redundant; RAID 0 is not.</mark></li>
+        </ul>
+      </div>
+
+      <figure>
+        <svg viewBox="0 0 520 240" role="img" aria-label="RAID 5 distributed parity across three disks">
+          <text x="260" y="22" text-anchor="middle" class="svg-title">RAID 5 — single distributed parity (survives 1 failure)</text>
+          <text x="120" y="56" text-anchor="middle" class="svg-label">Disk 1</text>
+          <text x="260" y="56" text-anchor="middle" class="svg-label">Disk 2</text>
+          <text x="400" y="56" text-anchor="middle" class="svg-label">Disk 3</text>
+          <!-- stripe 0 -->
+          <rect x="70" y="66" width="100" height="32" rx="4" fill="var(--d-data-soft)" stroke="var(--d-data)"/><text x="120" y="87" text-anchor="middle" class="svg-cell">D0</text>
+          <rect x="210" y="66" width="100" height="32" rx="4" fill="var(--d-data-soft)" stroke="var(--d-data)"/><text x="260" y="87" text-anchor="middle" class="svg-cell">D1</text>
+          <rect x="350" y="66" width="100" height="32" rx="4" fill="var(--d-parity-soft)" stroke="var(--d-parity)"/><text x="400" y="87" text-anchor="middle" class="svg-cell">P0</text>
+          <!-- stripe 1 -->
+          <rect x="70" y="102" width="100" height="32" rx="4" fill="var(--d-data-soft)" stroke="var(--d-data)"/><text x="120" y="123" text-anchor="middle" class="svg-cell">D2</text>
+          <rect x="210" y="102" width="100" height="32" rx="4" fill="var(--d-parity-soft)" stroke="var(--d-parity)"/><text x="260" y="123" text-anchor="middle" class="svg-cell">P1</text>
+          <rect x="350" y="102" width="100" height="32" rx="4" fill="var(--d-data-soft)" stroke="var(--d-data)"/><text x="400" y="123" text-anchor="middle" class="svg-cell">D3</text>
+          <!-- stripe 2 -->
+          <rect x="70" y="138" width="100" height="32" rx="4" fill="var(--d-parity-soft)" stroke="var(--d-parity)"/><text x="120" y="159" text-anchor="middle" class="svg-cell">P2</text>
+          <rect x="210" y="138" width="100" height="32" rx="4" fill="var(--d-data-soft)" stroke="var(--d-data)"/><text x="260" y="159" text-anchor="middle" class="svg-cell">D4</text>
+          <rect x="350" y="138" width="100" height="32" rx="4" fill="var(--d-data-soft)" stroke="var(--d-data)"/><text x="400" y="159" text-anchor="middle" class="svg-cell">D5</text>
+          <!-- parity legend -->
+          <rect x="70" y="186" width="16" height="16" rx="3" fill="var(--d-parity-soft)" stroke="var(--d-parity)"/>
+          <text x="94" y="199" class="svg-sub">P = parity (rotates across disks — no dedicated parity disk)</text>
+          <text x="260" y="226" text-anchor="middle" class="svg-sub">P0 = D0 ⊕ D1 · usable = (N−1)·C = 75% on 4 disks</text>
+        </svg>
+        <figcaption>Data is striped <em>and</em> one parity block per stripe is rotated across all disks. Lose any one disk → rebuild it by XOR-ing the survivors.</figcaption>
+      </figure>
+
+      <figure>
+        <svg viewBox="0 0 600 280" role="img" aria-label="RAID 6 double distributed parity across four disks">
+          <text x="300" y="22" text-anchor="middle" class="svg-title">RAID 6 — double distributed parity P+Q (survives 2 failures)</text>
+          <text x="105" y="56" text-anchor="middle" class="svg-label">Disk 1</text>
+          <text x="235" y="56" text-anchor="middle" class="svg-label">Disk 2</text>
+          <text x="365" y="56" text-anchor="middle" class="svg-label">Disk 3</text>
+          <text x="495" y="56" text-anchor="middle" class="svg-label">Disk 4</text>
+          <!-- helper: 4 cols at 60,190,320,450 width 110 -->
+          <!-- s0: D0 D1 P0 Q0 -->
+          <rect x="55" y="66" width="100" height="32" rx="4" fill="var(--d-data-soft)" stroke="var(--d-data)"/><text x="105" y="87" text-anchor="middle" class="svg-cell">D0</text>
+          <rect x="185" y="66" width="100" height="32" rx="4" fill="var(--d-data-soft)" stroke="var(--d-data)"/><text x="235" y="87" text-anchor="middle" class="svg-cell">D1</text>
+          <rect x="315" y="66" width="100" height="32" rx="4" fill="var(--d-parity-soft)" stroke="var(--d-parity)"/><text x="365" y="87" text-anchor="middle" class="svg-cell">P0</text>
+          <rect x="445" y="66" width="100" height="32" rx="4" fill="var(--d-parity2-soft)" stroke="var(--d-parity2)"/><text x="495" y="87" text-anchor="middle" class="svg-cell">Q0</text>
+          <!-- s1: D2 P1 Q1 D3 -->
+          <rect x="55" y="102" width="100" height="32" rx="4" fill="var(--d-data-soft)" stroke="var(--d-data)"/><text x="105" y="123" text-anchor="middle" class="svg-cell">D2</text>
+          <rect x="185" y="102" width="100" height="32" rx="4" fill="var(--d-parity-soft)" stroke="var(--d-parity)"/><text x="235" y="123" text-anchor="middle" class="svg-cell">P1</text>
+          <rect x="315" y="102" width="100" height="32" rx="4" fill="var(--d-parity2-soft)" stroke="var(--d-parity2)"/><text x="365" y="123" text-anchor="middle" class="svg-cell">Q1</text>
+          <rect x="445" y="102" width="100" height="32" rx="4" fill="var(--d-data-soft)" stroke="var(--d-data)"/><text x="495" y="123" text-anchor="middle" class="svg-cell">D3</text>
+          <!-- s2: P2 Q2 D4 D5 -->
+          <rect x="55" y="138" width="100" height="32" rx="4" fill="var(--d-parity-soft)" stroke="var(--d-parity)"/><text x="105" y="159" text-anchor="middle" class="svg-cell">P2</text>
+          <rect x="185" y="138" width="100" height="32" rx="4" fill="var(--d-parity2-soft)" stroke="var(--d-parity2)"/><text x="235" y="159" text-anchor="middle" class="svg-cell">Q2</text>
+          <rect x="315" y="138" width="100" height="32" rx="4" fill="var(--d-data-soft)" stroke="var(--d-data)"/><text x="365" y="159" text-anchor="middle" class="svg-cell">D4</text>
+          <rect x="445" y="138" width="100" height="32" rx="4" fill="var(--d-data-soft)" stroke="var(--d-data)"/><text x="495" y="159" text-anchor="middle" class="svg-cell">D5</text>
+          <!-- s3: Q3 D6 D7 P3 -->
+          <rect x="55" y="174" width="100" height="32" rx="4" fill="var(--d-parity2-soft)" stroke="var(--d-parity2)"/><text x="105" y="195" text-anchor="middle" class="svg-cell">Q3</text>
+          <rect x="185" y="174" width="100" height="32" rx="4" fill="var(--d-data-soft)" stroke="var(--d-data)"/><text x="235" y="195" text-anchor="middle" class="svg-cell">D6</text>
+          <rect x="315" y="174" width="100" height="32" rx="4" fill="var(--d-data-soft)" stroke="var(--d-data)"/><text x="365" y="195" text-anchor="middle" class="svg-cell">D7</text>
+          <rect x="445" y="174" width="100" height="32" rx="4" fill="var(--d-parity-soft)" stroke="var(--d-parity)"/><text x="495" y="195" text-anchor="middle" class="svg-cell">P3</text>
+          <!-- legend -->
+          <rect x="120" y="224" width="15" height="15" rx="3" fill="var(--d-parity-soft)" stroke="var(--d-parity)"/><text x="143" y="236" class="svg-sub">P = XOR parity</text>
+          <rect x="300" y="224" width="15" height="15" rx="3" fill="var(--d-parity2-soft)" stroke="var(--d-parity2)"/><text x="323" y="236" class="svg-sub">Q = second independent parity</text>
+          <text x="300" y="262" text-anchor="middle" class="svg-sub">usable = (N−2)·C = ~67% on 6 disks · survives 2 disks dying at once</text>
+        </svg>
+        <figcaption>RAID 6 adds a second, independent parity (Q) so it can solve for <em>two</em> missing disks — the safety net for big arrays whose rebuilds take many hours.</figcaption>
+      </figure>
+
+      <div class="grid2">
+        <div class="card" style="margin:6px 0">
+          <h4 style="margin-top:0">RAID 5 — single parity</h4>
+          <ul class="clean" style="font-size:14.5px">
+            <li><strong>Min disks:</strong> 3 · <strong>Capacity:</strong> (N−1)/N (e.g. 75% @ 4)</li>
+            <li><strong>Fault tolerance:</strong> 1 disk</li>
+            <li><strong>Performance:</strong> read good; write moderate-slow (parity write penalty ≈ 4 I/Os)</li>
+            <li><strong>Use:</strong> general-purpose &amp; read-heavy servers; balanced choice</li>
+          </ul>
+        </div>
+        <div class="card" style="margin:6px 0">
+          <h4 style="margin-top:0">RAID 6 — double parity</h4>
+          <ul class="clean" style="font-size:14.5px">
+            <li><strong>Min disks:</strong> 4 · <strong>Capacity:</strong> (N−2)/N (e.g. ~67% @ 6)</li>
+            <li><strong>Fault tolerance:</strong> <span style="color:var(--green)">2 disks</span></li>
+            <li><strong>Performance:</strong> read good; write slowest of parity levels (penalty ≈ 6)</li>
+            <li><strong>Use:</strong> large/archival arrays, big drives, long rebuilds</li>
+          </ul>
+        </div>
+      </div>
+
+      <details class="collapse" data-kind="math">
+        <summary><span class="tag">deep-dive</span> Parity &amp; the XOR rebuild — how a dead disk comes back <span class="chev">▶</span></summary>
+        <div class="body" id="a-parity">
+          <p>Parity in RAID 5 (and the <strong>P</strong> parity in RAID 6) is just the <strong>XOR (⊕)</strong> of the data blocks in a stripe:</p>
+          <p style="text-align:center"><code>P = D0 ⊕ D1 ⊕ D2 ⊕ …</code></p>
+          <p>The magic property of XOR: if <strong>any one</strong> block is lost, recover it by XOR-ing <em>everything that’s left</em> (surviving data + parity):</p>
+          <p style="text-align:center"><code>If D1 is lost → D1 = D0 ⊕ D2 ⊕ P</code></p>
+          <figure style="box-shadow:none;border:0;padding:0;margin:14px 0">
+            <svg viewBox="0 0 600 180" role="img" aria-label="XOR rebuild of a lost block">
+              <text x="300" y="20" text-anchor="middle" class="svg-title">Rebuilding a lost block by XOR</text>
+              <rect x="40" y="40" width="110" height="40" rx="5" fill="var(--d-data-soft)" stroke="var(--d-data)"/><text x="95" y="65" text-anchor="middle" class="svg-cell">D0 = 1010</text>
+              <rect x="170" y="40" width="110" height="40" rx="5" fill="var(--d-danger-soft)" stroke="var(--d-danger)" stroke-dasharray="5 3"/><text x="225" y="60" text-anchor="middle" class="svg-cell" fill="var(--d-danger)">D1 = ????</text><text x="225" y="74" text-anchor="middle" class="svg-sub" fill="var(--d-danger)">(disk failed)</text>
+              <rect x="300" y="40" width="110" height="40" rx="5" fill="var(--d-data-soft)" stroke="var(--d-data)"/><text x="355" y="65" text-anchor="middle" class="svg-cell">D2 = 1100</text>
+              <rect x="430" y="40" width="110" height="40" rx="5" fill="var(--d-parity-soft)" stroke="var(--d-parity)"/><text x="485" y="65" text-anchor="middle" class="svg-cell">P = 0000</text>
+              <text x="300" y="112" text-anchor="middle" class="svg-label">D1 = D0 ⊕ D2 ⊕ P = 1010 ⊕ 1100 ⊕ 0000 = 0110</text>
+              <rect x="225" y="128" width="150" height="36" rx="5" fill="var(--d-virtual-soft)" stroke="var(--d-virtual)"/><text x="300" y="151" text-anchor="middle" class="svg-cell" fill="var(--d-virtual)">D1 rebuilt = 0110 ✓</text>
+            </svg>
+          </figure>
+          <p><strong>Rebuild process:</strong> when the failed disk is replaced (or a standby <strong>hot spare</strong> kicks in), the controller walks every stripe, XORs the survivors + parity, and writes the reconstructed block. During this window the array is <strong>degraded</strong> — slower, and for RAID 5 with <em>zero</em> remaining protection until rebuild finishes. That gap is exactly why RAID 6 exists.</p>
+          <p><strong>Why RAID 6’s Q is different:</strong> two identical XORs couldn’t solve two unknowns. <strong>P is XOR parity; Q is a second, independent parity</strong> computed with Galois-field / Reed-Solomon math, weighting each disk differently. Two independent equations → solve for two missing blocks. <span style="color:var(--teal)">(The field math itself is beyond the slide — for the exam: P = XOR, Q = independent second parity, together → tolerate 2 failures.)</span></p>
+        </div>
+      </details>
+
+      <details class="collapse" data-kind="">
+        <summary><span class="tag">beyond slide</span> RAID 10 (1+0) — the common exam add-on <span class="chev">▶</span></summary>
+        <div class="body">
+          <p>Not on your slides but frequently paired with these. <strong>RAID 10 = a stripe (RAID 0) across mirrored pairs (RAID 1)</strong> — nested RAID.</p>
+          <ul class="clean">
+            <li><strong>Min disks:</strong> 4 (always even). <strong>Capacity:</strong> 50% (still mirroring underneath).</li>
+            <li><strong>Fault tolerance:</strong> ≥1 failure <em>per mirror pair</em> — survives multiple disk losses as long as no single pair loses both.</li>
+            <li><strong>Performance:</strong> excellent read <em>and</em> write (striping speed) with redundancy and <strong>no parity write penalty.</strong></li>
+            <li><strong>Use:</strong> high-performance transactional databases — RAID-0 speed + RAID-1 safety, paid for with 50% capacity.</li>
+          </ul>
+        </div>
+      </details>
+
+      <h3 id="a-table">RAID comparison — the table to memorize</h3>
+      <p style="font-size:14px;color:var(--muted)">N = number of disks · C = capacity of one (smallest) disk.</p>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Level</th><th>Mechanism</th><th>Min</th><th>Usable</th><th>Survives</th><th>Read</th><th>Write</th><th>Use case</th></tr></thead>
+        <tbody>
+          <tr><td><strong>RAID 0</strong></td><td>Striping (no redundancy)</td><td>2</td><td><strong>100%</strong> (N·C)</td><td style="color:var(--red)">0 disks</td><td>Excellent</td><td>Excellent</td><td>Speed-critical, disposable data</td></tr>
+          <tr><td><strong>RAID 1</strong></td><td>Mirroring (full copies)</td><td>2</td><td>50% (C)</td><td>1 disk</td><td>Good</td><td>Moderate (×2)</td><td>OS/boot, small critical data</td></tr>
+          <tr><td><strong>RAID 5</strong></td><td>Stripe + single distributed parity</td><td>3</td><td>(N−1)/N</td><td>1 disk</td><td>Good/High</td><td>Moderate (penalty ×4)</td><td>General-purpose, read-heavy</td></tr>
+          <tr><td><strong>RAID 6</strong></td><td>Stripe + double parity (P+Q)</td><td>4</td><td>(N−2)/N</td><td style="color:var(--green)">2 disks</td><td>Good/High</td><td>Low (penalty ×6)</td><td>Large/archival arrays</td></tr>
+          <tr style="opacity:.8"><td><em>RAID 10</em><br><span style="font-size:11px;color:var(--muted)">beyond slide</span></td><td><em>Mirror then stripe</em></td><td><em>4</em></td><td><em>50%</em></td><td><em>≥1 / pair</em></td><td><em>Excellent</em></td><td><em>Excellent</em></td><td><em>High-perf databases</em></td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout key"><div class="ctitle">One-line trade-off</div><p>RAID 0 = all speed / no safety · RAID 1 = all safety / half the space · RAID 5 = balanced, survives 1 · RAID 6 = balanced, survives 2 · RAID 10 = speed + safety at 50% cost.</p></div>
+
+      <details class="collapse" data-kind="trap">
+        <summary><span class="tag">exam traps</span> Section A — likely gotchas <span class="chev">▶</span></summary>
+        <div class="body">
+          <ol class="clean">
+            <li><strong>“Stripping” vs “striping.”</strong> The slide misspells it; the technique is striping.</li>
+            <li><strong>Slide 12 trap:</strong> “RAID 5/6 similar to RAID 1” is false (copies vs parity) and misleading on capacity (5/6 usually give <em>more</em> space).</li>
+            <li><strong>RAID 0 is NOT redundant</strong> despite “Redundant” in the acronym. Adding disks <em>lowers</em> its reliability.</li>
+            <li><strong>Min disks:</strong> 0→2, 1→2, 5→3, 6→4 (10→4).</li>
+            <li><strong>Capacity formulas:</strong> 0 = N·C; 1 = C; 5 = (N−1)·C; 6 = (N−2)·C. (e.g. five 2 TB disks in RAID 5 → 8 TB usable.)</li>
+            <li><strong>Failures survived:</strong> 0 / 1 / 1 / 2. Only RAID 6 survives <em>two</em> simultaneous.</li>
+            <li><strong>Parity = XOR;</strong> recovery = XOR of survivors. RAID 6’s Q is an <em>independent</em> parity, not a second XOR.</li>
+            <li><strong>Distributed vs dedicated parity:</strong> 5/6 rotate parity across all disks (vs RAID 4’s single parity disk).</li>
+            <li><strong>RAID is NOT backup</strong> — it covers disk hardware failure only, not deletion, corruption, ransomware, or disaster.</li>
+            <li><strong>Don’t confuse layers:</strong> storage array (hardware) → RAID group (logical disk grouping) → logical disk/LUN → virtual “cloud disk” (what the VM sees).</li>
+          </ol>
+        </div>
+      </details>
+
+      <hr class="hr">
+      <!-- ===================== SECTION B ===================== -->
+      <h2 class="section" id="b-blockfile">B · SAN, NAS, Block vs File &amp; LUNs</h2>
+      <p class="lead">Once storage is centralized and shared, how does a server reach it — as raw blocks it controls, or as ready-made files it just mounts? That single question (block vs file) is the spine of slides 13–21.</p>
+
+      <div class="callout key"><div class="ctitle">The 30-second mental model</div>
+        <p><strong>BLOCK (SAN):</strong> the storage hands the host a slab of <strong>raw, unformatted blocks</strong> (a LUN). The <strong>host owns and creates the file system</strong>; it sees the LUN as if it were a <strong>local disk</strong>.<br>
+        <strong>FILE (NAS):</strong> the storage already has a <strong>file system</strong> and serves <strong>ready files/folders</strong> over the network. The <strong>NAS owns the file system</strong>; the client just <strong>mounts a share</strong>.</p>
+      </div>
+
+      <h4>Two methods of virtualizing storage <span class="pill slide">slide 13</span></h4>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Method</th><th>Technology</th><th>Unit served</th><th>Network</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Block-based</strong></td><td>SAN — Storage Area Network</td><td>Raw <strong>blocks</strong> (LUNs)</td><td>Ethernet <strong>or</strong> Fibre Channel</td></tr>
+          <tr><td><strong>File-based</strong></td><td>NAS — Network-Attached Storage</td><td><strong>Files</strong> (shares)</td><td><strong>Ethernet only</strong></td></tr>
+        </tbody>
+      </table></div>
+      <p>Both manage storage <strong>centrally</strong> and <strong>share it with multiple hosts</strong>. They differ at the network level: <mark>NAS = Ethernet only; SAN = Ethernet <em>or</em> Fibre Channel</mark> (SAN over Ethernet = iSCSI; SAN over FC = Fibre Channel). Don’t let an exam flip this — “NAS uses Fibre Channel” is false.</p>
+
+      <figure>
+        <svg viewBox="0 0 720 300" role="img" aria-label="Block storage versus file storage conceptual comparison">
+          <text x="175" y="20" text-anchor="middle" class="svg-title">BLOCK · SAN — host owns the file system</text>
+          <!-- server with FS inside -->
+          <rect x="60" y="36" width="230" height="66" rx="8" fill="var(--d-box)" stroke="var(--d-line)"/>
+          <text x="175" y="55" text-anchor="middle" class="svg-label">Server / Host</text>
+          <rect x="78" y="64" width="194" height="28" rx="5" fill="var(--d-virtual-soft)" stroke="var(--d-virtual)"/>
+          <text x="175" y="83" text-anchor="middle" class="svg-sub">File System (NTFS / ext4) — owned by HOST</text>
+          <!-- arrow -->
+          <line x1="175" y1="102" x2="175" y2="150" stroke="var(--d-line)" stroke-width="1.6"/><polygon points="175,156 170,146 180,146" fill="var(--d-line)"/>
+          <text x="175" y="128" text-anchor="middle" class="svg-sub">block I/O · FC or iSCSI</text>
+          <!-- array raw blocks -->
+          <rect x="60" y="158" width="230" height="108" rx="8" fill="var(--d-physical-soft)" stroke="var(--d-physical)"/>
+          <text x="175" y="177" text-anchor="middle" class="svg-label">Storage Array — raw blocks (a LUN)</text>
+          <g fill="var(--d-box)" stroke="var(--d-line)">
+            <rect x="80" y="188" width="26" height="22"/><rect x="112" y="188" width="26" height="22"/><rect x="144" y="188" width="26" height="22"/><rect x="176" y="188" width="26" height="22"/><rect x="208" y="188" width="26" height="22"/><rect x="240" y="188" width="26" height="22"/>
+            <rect x="80" y="216" width="26" height="22"/><rect x="112" y="216" width="26" height="22"/><rect x="144" y="216" width="26" height="22"/><rect x="176" y="216" width="26" height="22"/><rect x="208" y="216" width="26" height="22"/><rect x="240" y="216" width="26" height="22"/>
+          </g>
+          <text x="175" y="256" text-anchor="middle" class="svg-sub">(no files/folders here — just blocks)</text>
+          <line x1="360" y1="30" x2="360" y2="272" stroke="var(--d-line)" stroke-dasharray="3 4"/>
+          <!-- FILE / NAS -->
+          <text x="545" y="20" text-anchor="middle" class="svg-title">FILE · NAS — NAS owns the file system</text>
+          <rect x="410" y="36" width="120" height="44" rx="8" fill="var(--d-box)" stroke="var(--d-line)"/><text x="470" y="54" text-anchor="middle" class="svg-label">Client</text><text x="470" y="70" text-anchor="middle" class="svg-sub">mount: /share</text>
+          <rect x="560" y="36" width="120" height="44" rx="8" fill="var(--d-box)" stroke="var(--d-line)"/><text x="620" y="54" text-anchor="middle" class="svg-label">Client</text><text x="620" y="70" text-anchor="middle" class="svg-sub">mount: Z:\</text>
+          <line x1="545" y1="80" x2="545" y2="150" stroke="var(--d-line)" stroke-width="1.6"/><polygon points="545,156 540,146 550,146" fill="var(--d-line)"/>
+          <text x="545" y="120" text-anchor="middle" class="svg-sub">file I/O · NFS or CIFS/SMB</text>
+          <rect x="430" y="158" width="230" height="108" rx="8" fill="var(--d-logical-soft)" stroke="var(--d-logical)"/>
+          <text x="545" y="177" text-anchor="middle" class="svg-label">NAS Appliance</text>
+          <!-- folder icons -->
+          <g fill="var(--d-box)" stroke="var(--d-line)">
+            <path d="M455 192 h22 l4 6 h22 v26 h-48 z"/><path d="M515 192 h22 l4 6 h22 v26 h-48 z"/><path d="M575 192 h22 l4 6 h22 v26 h-48 z"/>
+          </g>
+          <text x="545" y="256" text-anchor="middle" class="svg-sub">File System owned by NAS — serves files/folders</text>
+        </svg>
+        <figcaption>The whole lecture in one picture: block storage hands over an <em>empty grid of blocks</em> (host formats it); file storage hands over <em>ready folders</em> (NAS owns the file system).</figcaption>
+      </figure>
+
+      <h3 id="b-san">SAN — block-based storage <span class="pill slide">slides 14,15,18</span></h3>
+      <div class="callout def"><div class="ctitle">Definition — SAN</div><p>A <strong>SAN (Storage Area Network)</strong> is a specialized, dedicated, <strong>high-speed network</strong> whose only job is connecting <strong>storage devices</strong> to <strong>hosts</strong>. It’s a network of storage arrays and <strong>FC switches</strong>, historically over fiber-optic cable. The host uses array storage <strong>as if it were local</strong>, and many servers can share it (remote backup, excellent scalability).</p></div>
+      <p>SANs carry <strong>SCSI block commands</strong> over one of two transports:</p>
+      <div class="tablewrap"><table>
+        <thead><tr><th></th><th>Fibre Channel (FC)</th><th>iSCSI</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Transport</strong></td><td>Dedicated <strong>FC fabric</strong></td><td><strong>SCSI over TCP/IP</strong> (Ethernet)</td></tr>
+          <tr><td><strong>IP-based?</strong></td><td>No — own stack</td><td>Yes — rides TCP/IP</td></tr>
+          <tr><td><strong>Behavior</strong></td><td>Engineered lossless, low latency</td><td>Best-effort TCP; isolate/tune the net</td></tr>
+          <tr><td><strong>Cost</strong></td><td>High (HBAs, FC switches)</td><td>Lower (standard NICs/switches)</td></tr>
+          <tr><td><strong>Fit</strong></td><td>Highest-performance enterprise SAN</td><td>Cost-sensitive / general block SAN</td></tr>
+        </tbody>
+      </table></div>
+      <p class="" style="font-size:13.5px;color:var(--muted)">The slide only names the two protocols; this table is the “why” (and good for extra marks). Note the spelling: <strong>Fibre Channel</strong> (the protocol) vs <strong>fiber-optic</strong> (the cable it runs on).</p>
+
+      <figure>
+        <svg viewBox="0 0 720 340" role="img" aria-label="SAN architecture: servers through Fibre Channel fabric to a storage array with LUNs">
+          <text x="360" y="20" text-anchor="middle" class="svg-title">SAN Architecture — block access over a dedicated fabric</text>
+          <!-- servers -->
+          <g>
+            <rect x="60" y="40" width="150" height="46" rx="7" fill="var(--d-box)" stroke="var(--d-line)"/><text x="135" y="62" text-anchor="middle" class="svg-label">App Server 1</text><text x="135" y="78" text-anchor="middle" class="svg-sub">HBA</text>
+            <rect x="285" y="40" width="150" height="46" rx="7" fill="var(--d-box)" stroke="var(--d-line)"/><text x="360" y="62" text-anchor="middle" class="svg-label">App Server 2</text><text x="360" y="78" text-anchor="middle" class="svg-sub">HBA</text>
+            <rect x="510" y="40" width="150" height="46" rx="7" fill="var(--d-box)" stroke="var(--d-line)"/><text x="585" y="62" text-anchor="middle" class="svg-label">App Server 3</text><text x="585" y="78" text-anchor="middle" class="svg-sub">HBA</text>
+          </g>
+          <!-- fabric -->
+          <rect x="120" y="120" width="480" height="62" rx="10" fill="none" stroke="var(--accent)" stroke-dasharray="6 4"/>
+          <text x="360" y="138" text-anchor="middle" class="svg-sub" fill="var(--accent)">Fibre Channel Fabric (dedicated storage network, separate from the LAN)</text>
+          <rect x="220" y="146" width="120" height="30" rx="6" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="280" y="166" text-anchor="middle" class="svg-cell">FC Switch A</text>
+          <rect x="380" y="146" width="120" height="30" rx="6" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="440" y="166" text-anchor="middle" class="svg-cell">FC Switch B</text>
+          <!-- server to fabric lines -->
+          <g stroke="var(--d-line)" stroke-width="1.4">
+            <line x1="135" y1="86" x2="260" y2="146"/><line x1="360" y1="86" x2="300" y2="146"/>
+            <line x1="360" y1="86" x2="420" y2="146"/><line x1="585" y1="86" x2="460" y2="146"/>
+          </g>
+          <!-- array -->
+          <rect x="180" y="210" width="360" height="112" rx="10" fill="var(--d-physical-soft)" stroke="var(--d-physical)"/>
+          <text x="360" y="230" text-anchor="middle" class="svg-label">Storage Array</text>
+          <rect x="200" y="284" width="320" height="28" rx="5" fill="var(--d-box)" stroke="var(--d-line)"/><text x="360" y="303" text-anchor="middle" class="svg-sub">Physical disks (RAID group / pool)</text>
+          <rect x="205" y="244" width="100" height="32" rx="5" fill="var(--d-logical-soft)" stroke="var(--d-logical)"/><text x="255" y="265" text-anchor="middle" class="svg-cell">LUN 1</text>
+          <rect x="312" y="244" width="100" height="32" rx="5" fill="var(--d-logical-soft)" stroke="var(--d-logical)"/><text x="362" y="265" text-anchor="middle" class="svg-cell">LUN 2</text>
+          <rect x="419" y="244" width="100" height="32" rx="5" fill="var(--d-logical-soft)" stroke="var(--d-logical)"/><text x="469" y="265" text-anchor="middle" class="svg-cell">LUN 3</text>
+          <line x1="360" y1="182" x2="360" y2="210" stroke="var(--d-line)" stroke-width="1.4"/><polygon points="360,210 355,200 365,200" fill="var(--d-line)"/>
+          <text x="638" y="250" text-anchor="middle" class="svg-sub" fill="var(--d-virtual)">server sees</text>
+          <text x="638" y="264" text-anchor="middle" class="svg-sub" fill="var(--d-virtual)">LUN as a</text>
+          <text x="638" y="278" text-anchor="middle" class="svg-sub" fill="var(--d-virtual)">local disk</text>
+        </svg>
+        <figcaption>Raw LUNs are carved from the array’s RAID pool and mapped to hosts over a dedicated, high-speed FC fabric (or iSCSI over Ethernet).</figcaption>
+      </figure>
+
+      <h3 id="b-lun">LUNs <span class="pill slide">slides 15,16,17</span></h3>
+      <div class="callout def"><div class="ctitle">Definition — LUN</div><p><strong>LUN = Logical Unit Number.</strong> In block storage the array presents a raw set of hard-drive blocks — a <strong>Logical Unit</strong> identified by its number — to a host. A LUN is <strong>raw</strong> (just addressable blocks, no file system yet) and can be <strong>directly mapped to a host</strong>. Mapping a LUN to a server is how volumes are <strong>provisioned</strong> to application servers.</p></div>
+      <p><strong>The layering (slide 16):</strong> <code>physical volume</code> (real disks, often a RAID set) → <code>logical volume</code> (a region carved on top) → <code>LUN(s)</code> of chosen capacities, each mapped to a host. <strong>Creating a LUN = segmentation (slide 17):</strong> slice the available volume into LUN 1, LUN 2, LUN 3, each provisioned to whoever needs it — giving storage to servers without buying new disks per server.</p>
+
+      <figure>
+        <svg viewBox="0 0 720 250" role="img" aria-label="LUN creation: physical volume to logical volume to LUNs mapped to hosts">
+          <text x="360" y="20" text-anchor="middle" class="svg-title">Creating LUNs by segmentation, then mapping to hosts</text>
+          <!-- physical -->
+          <rect x="30" y="60" width="150" height="140" rx="8" fill="var(--d-physical-soft)" stroke="var(--d-physical)"/>
+          <text x="105" y="80" text-anchor="middle" class="svg-label">Physical Volume</text>
+          <g fill="var(--d-box)" stroke="var(--d-line)"><rect x="50" y="92" width="110" height="16" rx="3"/><rect x="50" y="114" width="110" height="16" rx="3"/><rect x="50" y="136" width="110" height="16" rx="3"/><rect x="50" y="158" width="110" height="16" rx="3"/></g>
+          <text x="105" y="192" text-anchor="middle" class="svg-sub">RAID group / pool</text>
+          <line x1="180" y1="130" x2="225" y2="130" stroke="var(--d-line)" stroke-width="1.6"/><polygon points="231,130 221,125 221,135" fill="var(--d-line)"/>
+          <!-- logical -->
+          <rect x="235" y="75" width="150" height="110" rx="8" fill="var(--d-logical-soft)" stroke="var(--d-logical)"/>
+          <text x="310" y="120" text-anchor="middle" class="svg-label">Logical Volume(s)</text>
+          <text x="310" y="142" text-anchor="middle" class="svg-sub">contiguous logical space</text>
+          <line x1="385" y1="130" x2="430" y2="130" stroke="var(--d-line)" stroke-width="1.6"/><polygon points="436,130 426,125 426,135" fill="var(--d-line)"/>
+          <!-- LUNs -->
+          <rect x="445" y="66" width="110" height="30" rx="5" fill="var(--d-virtual-soft)" stroke="var(--d-virtual)"/><text x="500" y="86" text-anchor="middle" class="svg-cell">LUN 1</text>
+          <rect x="445" y="104" width="110" height="44" rx="5" fill="var(--d-virtual-soft)" stroke="var(--d-virtual)"/><text x="500" y="130" text-anchor="middle" class="svg-cell">LUN 2</text>
+          <rect x="445" y="156" width="110" height="36" rx="5" fill="var(--d-virtual-soft)" stroke="var(--d-virtual)"/><text x="500" y="178" text-anchor="middle" class="svg-cell">LUN 3</text>
+          <text x="500" y="212" text-anchor="middle" class="svg-sub">segmentation: chosen sizes</text>
+          <!-- hosts -->
+          <g stroke="var(--d-line)" stroke-width="1.3">
+            <line x1="555" y1="81" x2="620" y2="81"/><line x1="555" y1="126" x2="620" y2="126"/><line x1="555" y1="174" x2="620" y2="174"/>
+          </g>
+          <rect x="622" y="66" width="78" height="30" rx="5" fill="var(--d-box)" stroke="var(--d-line)"/><text x="661" y="86" text-anchor="middle" class="svg-sub">Host A</text>
+          <rect x="622" y="111" width="78" height="30" rx="5" fill="var(--d-box)" stroke="var(--d-line)"/><text x="661" y="131" text-anchor="middle" class="svg-sub">Host B</text>
+          <rect x="622" y="159" width="78" height="30" rx="5" fill="var(--d-box)" stroke="var(--d-line)"/><text x="661" y="179" text-anchor="middle" class="svg-sub">Host C</text>
+        </svg>
+        <figcaption>Physical volume → logical volume → LUNs → mapped to hosts. Each LUN is raw blocks; the host formats it.</figcaption>
+      </figure>
+
+      <div class="callout trap"><div class="ctitle">🎯 The #1 LUN exam trap — who formats it?</div><p><strong>The HOST formats the LUN, not the array.</strong> The array hands over raw blocks; the host creates the file system (NTFS / ext4 / XFS). The array only sees blocks. This is the opposite of NAS, where the NAS already owns the file system. It’s also <em>why block storage is faster</em>: the file system talks almost directly to blocks (like a local disk), with <strong>no file-serving translation layer</strong> on the storage side — less overhead per read/write.</p></div>
+
+      <h3 id="b-nas">NAS — file-based storage <span class="pill slide">slides 19,20</span></h3>
+      <div class="callout def"><div class="ctitle">Definition — NAS</div><p>A <strong>NAS (Network-Attached Storage)</strong> is a <strong>single storage device (appliance)</strong> that <strong>serves files over Ethernet</strong>, is inexpensive and easy to set up, and <strong>centrally manages all shared files</strong>. Because it serves files (not blocks), <strong>the NAS owns the file system</strong> — clients never format anything; they mount a share.</p></div>
+      <div class="callout key"><div class="ctitle">Protocols to memorize</div><p><strong>NFS → Linux/Unix.</strong> <strong>CIFS/SMB → Windows.</strong> And <strong>CIFS is just the older name for SMB</strong> (CIFS ≈ SMB 1.0; modern Windows uses SMB 2/3). If an option says “CIFS and SMB are unrelated,” it’s false.</p></div>
+
+      <figure>
+        <svg viewBox="0 0 720 300" role="img" aria-label="NAS architecture: mixed clients over Ethernet to a NAS appliance serving NFS and SMB">
+          <text x="360" y="20" text-anchor="middle" class="svg-title">NAS Architecture — a single device serves files over Ethernet</text>
+          <rect x="55" y="40" width="160" height="50" rx="7" fill="var(--d-box)" stroke="var(--d-line)"/><text x="135" y="60" text-anchor="middle" class="svg-label">Windows PC</text><text x="135" y="78" text-anchor="middle" class="svg-sub">Z:\ → \\NAS\share</text>
+          <rect x="280" y="40" width="160" height="50" rx="7" fill="var(--d-box)" stroke="var(--d-line)"/><text x="360" y="60" text-anchor="middle" class="svg-label">Linux Server</text><text x="360" y="78" text-anchor="middle" class="svg-sub">/mnt/nas</text>
+          <rect x="505" y="40" width="160" height="50" rx="7" fill="var(--d-box)" stroke="var(--d-line)"/><text x="585" y="60" text-anchor="middle" class="svg-label">Mac</text><text x="585" y="78" text-anchor="middle" class="svg-sub">mounted volume</text>
+          <!-- switch -->
+          <rect x="270" y="130" width="180" height="34" rx="7" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="360" y="152" text-anchor="middle" class="svg-cell">Ethernet Switch (normal LAN / TCP-IP)</text>
+          <g stroke="var(--d-line)" stroke-width="1.4">
+            <line x1="135" y1="90" x2="310" y2="130"/><line x1="360" y1="90" x2="360" y2="130"/><line x1="585" y1="90" x2="410" y2="130"/>
+          </g>
+          <text x="220" y="118" text-anchor="middle" class="svg-sub" fill="var(--d-logical)">CIFS/SMB</text>
+          <text x="375" y="118" text-anchor="middle" class="svg-sub" fill="var(--d-logical)">NFS</text>
+          <!-- NAS -->
+          <rect x="225" y="190" width="270" height="96" rx="10" fill="var(--d-logical-soft)" stroke="var(--d-logical)"/>
+          <text x="360" y="210" text-anchor="middle" class="svg-label">NAS Appliance</text>
+          <line x1="360" y1="164" x2="360" y2="190" stroke="var(--d-line)" stroke-width="1.4"/><polygon points="360,190 355,180 365,180" fill="var(--d-line)"/>
+          <g fill="var(--d-box)" stroke="var(--d-line)"><path d="M250 222 h20 l4 5 h20 v22 h-44 z"/><path d="M305 222 h20 l4 5 h20 v22 h-44 z"/></g>
+          <rect x="390" y="222" width="44" height="27" rx="4" fill="var(--d-physical-soft)" stroke="var(--d-physical)"/><text x="412" y="240" text-anchor="middle" class="svg-sub">disks</text>
+          <text x="360" y="276" text-anchor="middle" class="svg-sub">File System owned by NAS · NFS export + SMB share</text>
+        </svg>
+        <figcaption>Clients of any OS mount shares over ordinary Ethernet; the NAS owns the file system and serves files via NFS (Linux) and CIFS/SMB (Windows).</figcaption>
+      </figure>
+
+      <h3 id="b-table">SAN vs NAS — the comparison <span class="pill slide">slide 21</span></h3>
+      <p>Slide 21’s headline: <strong>NAS delivers shared storage as network-mounted volumes (NFS/CIFS); SAN-connected disks appear as local drives.</strong></p>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Dimension</th><th>SAN (block)</th><th>NAS (file)</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Access type</strong></td><td>Block (raw blocks / LUNs)</td><td>File (files &amp; folders)</td></tr>
+          <tr><td><strong>What’s served</strong></td><td>Raw LUN (unformatted blocks)</td><td>Shares of an existing file system</td></tr>
+          <tr><td><strong>Who owns the file system</strong></td><td><strong>The host</strong> (formats the LUN)</td><td><strong>The NAS</strong> (clients just mount)</td></tr>
+          <tr><td><strong>Protocols</strong></td><td>Fibre Channel or iSCSI</td><td>NFS (Linux) / CIFS-SMB (Windows)</td></tr>
+          <tr><td><strong>Network</strong></td><td>FC fabric <em>or</em> Ethernet (iSCSI)</td><td>Ethernet / LAN only</td></tr>
+          <tr><td><strong>Appears to user as</strong></td><td>A <strong>local drive</strong></td><td>A <strong>network-mounted volume</strong></td></tr>
+          <tr><td><strong>Structure</strong></td><td>A whole dedicated <em>network</em> + switches</td><td>Typically a single <em>appliance</em></td></tr>
+          <tr><td><strong>Performance</strong></td><td>Higher (near-native block I/O)</td><td>Lower (file-serving + IP overhead)</td></tr>
+          <tr><td><strong>Cost / complexity</strong></td><td>Higher (esp. FC)</td><td>Lower — cheap, easy</td></tr>
+          <tr><td><strong>Typical use</strong> <span style="font-size:11px;color:var(--muted)">(beyond slide)</span></td><td>Databases, VM datastores, latency-sensitive apps</td><td>Shared docs, home/dept shares, backups, media</td></tr>
+        </tbody>
+      </table></div>
+
+      <details class="collapse" data-kind="">
+        <summary><span class="tag">beyond slide</span> Object storage — the modern third category (NOT on these slides) <span class="chev">▶</span></summary>
+        <div class="body">
+          <p>Modern cloud storage is usually framed as <strong>three</strong> categories; the slides cover two (block, file). The third:</p>
+          <p><strong>Object storage</strong> (Amazon S3, Azure Blob, Google Cloud Storage) stores data as <strong>objects</strong> = data + rich metadata + a unique ID/key in a <strong>flat namespace</strong>. Accessed over <strong>HTTP(S) REST APIs</strong> (GET/PUT) — not mounted like a drive or share. Optimized for massive-scale unstructured data (backups, images, video, logs, data lakes) with high durability, but higher latency — so <em>not</em> for transactional databases.</p>
+          <div class="tablewrap"><table>
+            <thead><tr><th></th><th>Block (SAN)</th><th>File (NAS)</th><th>Object (beyond)</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Unit</strong></td><td>Blocks / LUN</td><td>Files in a share</td><td>Objects (data+metadata+ID)</td></tr>
+              <tr><td><strong>Access</strong></td><td>FC / iSCSI</td><td>NFS / CIFS-SMB</td><td>HTTP REST API</td></tr>
+              <tr><td><strong>Looks like</strong></td><td>Local disk</td><td>Mounted volume</td><td>An API endpoint / bucket</td></tr>
+            </tbody>
+          </table></div>
+          <p style="font-size:13.5px;color:var(--muted)">If a question is limited to Lecture 6 slides 13–21, the answer is just block (SAN) and file (NAS).</p>
+        </div>
+      </details>
+
+      <details class="collapse" data-kind="trap">
+        <summary><span class="tag">exam traps</span> Section B — high-yield gotchas <span class="chev">▶</span></summary>
+        <div class="body">
+          <ul class="clean">
+            <li><strong>Who formats the LUN?</strong> The <em>host</em>, not the array. (The single most common LUN question.)</li>
+            <li><strong>Network confusion:</strong> NAS = Ethernet only; SAN = Ethernet <em>or</em> Fibre Channel.</li>
+            <li><strong>“Appears as a local drive” = SAN.</strong> “Network-mounted volume/share” = NAS.</li>
+            <li><strong>Protocol pairings:</strong> NFS → Linux, CIFS/SMB → Windows. CIFS is the old name for SMB.</li>
+            <li><strong>SAN protocols = FC <em>and</em> iSCSI</strong> (both carry block commands). Don’t list iSCSI under NAS or NFS under SAN.</li>
+            <li><strong>Why block is faster:</strong> less overhead / near-native block I/O — not merely “fiber is fast.”</li>
+            <li><strong>Structure:</strong> SAN = a network/fabric; NAS = a single appliance.</li>
+            <li><strong>FC is not IP-based;</strong> iSCSI is (SCSI over TCP/IP). The SAN protocol on ordinary Ethernet is iSCSI.</li>
+          </ul>
+        </div>
+      </details>
+
+      <hr class="hr">
+      <!-- ===================== SECTION C ===================== -->
+      <h2 class="section" id="c-concept">C · Storage Virtualization &amp; Mapping</h2>
+      <p class="lead">The middle of the stack: how many physical disks become one logical pool, what separates “virtualized” from “non-virtualized” storage, and how a single file is traced all the way down to disk sectors.</p>
+
+      <h3 id="c-concept-h">What storage virtualization is <span class="pill slide">slide 22</span></h3>
+      <div class="callout def"><div class="ctitle">Definition</div><p>Storage virtualization is the <strong>pooling of physical storage from multiple devices</strong> into what appears to be a <strong>single storage device</strong> — a pool of capacity — managed from <strong>one central console</strong>. <strong>Software</strong> discovers free capacity on each physical device and aggregates it into one logical pool, usable by traditional servers or by VMs.</p></div>
+      <p>Four ideas an exam tests: <strong>pooling/aggregation</strong> (merge many disks into one reservoir), <strong>abstraction</strong> (the consumer sees a clean logical disk, not the physical layout), <strong>central console</strong> (single pane of glass), and <strong>software-defined</strong> (intelligence in software, not the hardware layout). The payoff: better <strong>utilization</strong> (no stranded free space), <strong>flexibility</strong> (provision/grow/move without touching hardware), and one place to manage everything.</p>
+      <div class="callout analogy"><div class="ctitle">Analogy — the electricity grid</div><p>Many power plants feed one shared grid; you plug into a socket and draw power without knowing which plant made your electrons. Capacity is pooled, managed centrally, and one plant failing doesn’t cut your lights. Storage virtualization is the grid for bytes: many disks feed one pool, and a server “plugs into” a logical disk without knowing the physical hardware behind it.</p></div>
+
+      <figure>
+        <svg viewBox="0 0 720 280" role="img" aria-label="Storage virtualization pools many physical devices into one abstracted pool">
+          <text x="360" y="20" text-anchor="middle" class="svg-title">Pooling + abstraction, managed from one console</text>
+          <!-- console banner -->
+          <rect x="180" y="34" width="360" height="26" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-dasharray="5 4"/>
+          <text x="360" y="52" text-anchor="middle" class="svg-sub" fill="var(--accent)">Central Management Console — single pane of glass</text>
+          <!-- logical/virtual top -->
+          <rect x="200" y="74" width="140" height="34" rx="6" fill="var(--d-virtual-soft)" stroke="var(--d-virtual)"/><text x="270" y="95" text-anchor="middle" class="svg-sub">Logical disk / LUN (server)</text>
+          <rect x="380" y="74" width="140" height="34" rx="6" fill="var(--d-virtual-soft)" stroke="var(--d-virtual)"/><text x="450" y="95" text-anchor="middle" class="svg-sub">Virtual disk (VM)</text>
+          <!-- pool -->
+          <rect x="120" y="128" width="480" height="48" rx="10" fill="var(--d-logical-soft)" stroke="var(--d-logical)"/>
+          <text x="360" y="150" text-anchor="middle" class="svg-label">VIRTUALIZED STORAGE POOL</text>
+          <text x="360" y="167" text-anchor="middle" class="svg-sub">software aggregates all free capacity · appears as ONE device</text>
+          <!-- physical bottom -->
+          <g>
+            <rect x="120" y="210" width="110" height="50" rx="7" fill="var(--d-physical-soft)" stroke="var(--d-physical)"/><text x="175" y="232" text-anchor="middle" class="svg-sub">Disk Array 1</text><rect x="132" y="240" width="40" height="8" fill="var(--d-virtual-soft)" stroke="var(--d-virtual)"/>
+            <rect x="245" y="210" width="110" height="50" rx="7" fill="var(--d-physical-soft)" stroke="var(--d-physical)"/><text x="300" y="232" text-anchor="middle" class="svg-sub">Disk Array 2</text><rect x="257" y="240" width="30" height="8" fill="var(--d-virtual-soft)" stroke="var(--d-virtual)"/>
+            <rect x="370" y="210" width="110" height="50" rx="7" fill="var(--d-physical-soft)" stroke="var(--d-physical)"/><text x="425" y="232" text-anchor="middle" class="svg-sub">JBOD shelf</text><rect x="382" y="240" width="50" height="8" fill="var(--d-virtual-soft)" stroke="var(--d-virtual)"/>
+            <rect x="495" y="210" width="110" height="50" rx="7" fill="var(--d-physical-soft)" stroke="var(--d-physical)"/><text x="550" y="232" text-anchor="middle" class="svg-sub">SSD shelf</text><rect x="507" y="240" width="24" height="8" fill="var(--d-virtual-soft)" stroke="var(--d-virtual)"/>
+          </g>
+          <g stroke="var(--d-line)" stroke-width="1.3">
+            <line x1="175" y1="210" x2="200" y2="176"/><line x1="300" y1="210" x2="300" y2="176"/><line x1="425" y1="210" x2="420" y2="176"/><line x1="550" y1="210" x2="520" y2="176"/>
+            <line x1="270" y1="128" x2="270" y2="108"/><line x1="450" y1="128" x2="450" y2="108"/>
+          </g>
+          <text x="624" y="240" class="svg-sub" fill="var(--d-virtual)">green =</text><text x="624" y="253" class="svg-sub" fill="var(--d-virtual)">free space</text>
+        </svg>
+        <figcaption>Stranded free space scattered across separate devices is collected into one usable pool; servers and VMs draw clean logical disks from it.</figcaption>
+      </figure>
+
+      <h3 id="c-stack">The layered storage stack, bottom to top <span class="pill slide">slides 23,24</span></h3>
+      <p>Physical disks at the bottom, “cloud disks” at the top, with transformations in between. Walk it bottom-up and know <em>why</em> each step exists:</p>
+      <figure>
+        <svg viewBox="0 0 720 300" role="img" aria-label="Bottom to top storage stack from physical disks to applications">
+          <rect x="120" y="250" width="480" height="34" rx="7" fill="var(--d-physical-soft)" stroke="var(--d-physical)"/><text x="360" y="272" text-anchor="middle" class="svg-cell">Physical Disks (HDD / SSD)</text>
+          <rect x="160" y="200" width="400" height="34" rx="7" fill="var(--d-physical-soft)" stroke="var(--d-physical)"/><text x="360" y="222" text-anchor="middle" class="svg-cell">Physical Volumes (PV)</text>
+          <rect x="200" y="150" width="320" height="34" rx="7" fill="var(--d-logical-soft)" stroke="var(--d-logical)"/><text x="360" y="172" text-anchor="middle" class="svg-cell">Volume Group (VG) — aggregated pool</text>
+          <rect x="235" y="100" width="250" height="34" rx="7" fill="var(--d-logical-soft)" stroke="var(--d-logical)"/><text x="360" y="122" text-anchor="middle" class="svg-cell">LUN 1 · LUN 2 · LUN 3</text>
+          <rect x="275" y="50" width="170" height="34" rx="7" fill="var(--d-virtual-soft)" stroke="var(--d-virtual)"/><text x="360" y="72" text-anchor="middle" class="svg-cell">Apps / Cloud Disks</text>
+          <g stroke="var(--d-line)" stroke-width="1.5" fill="var(--d-line)"><line x1="100" y1="262" x2="100" y2="70"/><polygon points="100,64 96,74 104,74"/></g>
+          <text x="610" y="240" class="svg-sub">↑ RAID / Replication</text>
+          <text x="610" y="190" class="svg-sub">↑ combine PVs</text>
+          <text x="610" y="140" class="svg-sub">↑ virtualize / carve</text>
+          <text x="610" y="90" class="svg-sub">↑ provision to hosts</text>
+          <line x1="120" y1="92" x2="600" y2="92" stroke="var(--d-line)" stroke-dasharray="3 4"/>
+          <text x="125" y="44" class="svg-sub" fill="var(--d-virtual)">sees one disk — pool invisible</text>
+        </svg>
+        <figcaption>disks → (RAID/replication) → physical volumes → volume group → LUNs → applications. Each step aggregates or carves, hiding the layer below.</figcaption>
+      </figure>
+      <div class="callout beyond"><div class="ctitle">Beyond the slide — these are LVM terms</div><p>Physical volume → volume group → logical unit maps onto <strong>LVM</strong> concepts: <code>PV → VG → LV</code>. This indirection can happen inside the array (array does RAID → pool → LUN) and/or on the host (host LVM on top of a LUN). The principle is identical: <strong>aggregate, then carve, then present.</strong></p></div>
+
+      <h3 id="c-paths">Virtualized vs Non-virtualized paths <span class="pill slide">slides 24–27</span></h3>
+      <div class="callout key"><div class="ctitle">The single most testable idea in this section</div><p>Both paths start <strong>identically</strong> (RAID/replication → logical division). They fork at the <strong>format</strong> step. <mark>The ONLY structural difference is whether a file system (format + shared catalog) sits on top.</mark> Slide 27’s rule: <strong>if the cluster has a file system → virtualized; otherwise → non-virtualized.</strong></p></div>
+
+      <figure>
+        <svg viewBox="0 0 720 400" role="img" aria-label="Virtualized versus non-virtualized conversion paths side by side">
+          <!-- shared top -->
+          <rect x="260" y="34" width="200" height="32" rx="6" fill="var(--d-physical-soft)" stroke="var(--d-physical)"/><text x="360" y="55" text-anchor="middle" class="svg-cell">RAID or Replication</text>
+          <line x1="360" y1="66" x2="360" y2="84" stroke="var(--d-line)" stroke-width="1.5"/><polygon points="360,84 355,74 365,74" fill="var(--d-line)"/>
+          <rect x="240" y="86" width="240" height="32" rx="6" fill="var(--d-physical-soft)" stroke="var(--d-physical)"/><text x="360" y="107" text-anchor="middle" class="svg-cell">Logical division (carve volumes)</text>
+          <!-- fork -->
+          <g stroke="var(--d-line)" stroke-width="1.5" fill="none"><path d="M360 118 V134 H190 V152"/><path d="M360 118 V134 H540 V152"/></g>
+          <polygon points="190,158 185,148 195,148" fill="var(--d-line)"/><polygon points="540,158 535,148 545,148" fill="var(--d-line)"/>
+          <!-- LEFT virtualized -->
+          <rect x="40" y="150" width="300" height="244" rx="10" fill="var(--d-virtual-soft)" stroke="var(--d-virtual)" opacity=".5"/>
+          <text x="190" y="173" text-anchor="middle" class="svg-title" fill="var(--d-virtual)">VIRTUALIZED — has file system</text>
+          <rect x="70" y="184" width="240" height="34" rx="6" fill="var(--d-parity-soft)" stroke="var(--d-parity)" stroke-width="2"/><text x="190" y="205" text-anchor="middle" class="svg-cell">★ Format (create file system)</text>
+          <text x="190" y="232" text-anchor="middle" class="svg-sub" fill="var(--d-parity)">← THE DIFFERENTIATOR</text>
+          <line x1="190" y1="238" x2="190" y2="250" stroke="var(--d-line)"/><polygon points="190,250 185,240 195,240" fill="var(--d-line)"/>
+          <rect x="70" y="252" width="240" height="32" rx="6" fill="var(--d-box)" stroke="var(--d-line)"/><text x="190" y="272" text-anchor="middle" class="svg-sub">Attach to compute cluster &amp; format</text>
+          <line x1="190" y1="284" x2="190" y2="296" stroke="var(--d-line)"/><polygon points="190,296 185,286 195,286" fill="var(--d-line)"/>
+          <rect x="70" y="298" width="240" height="32" rx="6" fill="var(--d-box)" stroke="var(--d-line)"/><text x="190" y="318" text-anchor="middle" class="svg-sub">Shared Catalog (shared directory)</text>
+          <line x1="190" y1="330" x2="190" y2="342" stroke="var(--d-line)"/><polygon points="190,342 185,332 195,332" fill="var(--d-line)"/>
+          <rect x="70" y="344" width="240" height="34" rx="6" fill="var(--d-virtual-soft)" stroke="var(--d-virtual)"/><text x="190" y="365" text-anchor="middle" class="svg-cell">App sees FILES &amp; FOLDERS</text>
+          <!-- RIGHT non-virtualized -->
+          <rect x="380" y="150" width="300" height="244" rx="10" fill="var(--d-danger-soft)" stroke="var(--d-danger)" opacity=".4"/>
+          <text x="540" y="173" text-anchor="middle" class="svg-title" fill="var(--d-danger)">NON-VIRTUALIZED — no file system</text>
+          <rect x="410" y="184" width="240" height="34" rx="6" fill="var(--d-box)" stroke="var(--d-line)"/><text x="540" y="205" text-anchor="middle" class="svg-sub">Attach to compute cluster</text>
+          <line x1="540" y1="218" x2="540" y2="230" stroke="var(--d-line)"/><polygon points="540,230 535,220 545,220" fill="var(--d-line)"/>
+          <rect x="410" y="232" width="240" height="40" rx="6" fill="var(--d-box)" stroke="var(--d-line)"/><text x="540" y="250" text-anchor="middle" class="svg-sub">App DIRECTLY invokes</text><text x="540" y="265" text-anchor="middle" class="svg-sub">raw logical volume (block I/O)</text>
+          <g>
+            <rect x="430" y="292" width="200" height="26" rx="5" fill="none" stroke="var(--d-danger)" stroke-dasharray="4 3"/><text x="540" y="309" text-anchor="middle" class="svg-sub" fill="var(--d-danger)">✗ No Format</text>
+            <rect x="430" y="322" width="200" height="26" rx="5" fill="none" stroke="var(--d-danger)" stroke-dasharray="4 3"/><text x="540" y="339" text-anchor="middle" class="svg-sub" fill="var(--d-danger)">✗ No File System</text>
+            <rect x="430" y="352" width="200" height="26" rx="5" fill="none" stroke="var(--d-danger)" stroke-dasharray="4 3"/><text x="540" y="369" text-anchor="middle" class="svg-sub" fill="var(--d-danger)">✗ No Shared Catalog</text>
+          </g>
+        </svg>
+        <figcaption>Identical start; the fork is the <strong>format / file-system</strong> step. Left keeps it (files, shared access); right skips it (raw block device, app manages its own access).</figcaption>
+      </figure>
+
+      <div class="tablewrap"><table>
+        <thead><tr><th>Aspect</th><th>Virtualized storage</th><th>Non-virtualized storage</th></tr></thead>
+        <tbody>
+          <tr><td><strong>File system present?</strong></td><td style="color:var(--green)">Yes (the differentiator)</td><td style="color:var(--red)">No</td></tr>
+          <tr><td><strong>“Format” step?</strong></td><td>Yes — lay down a file system</td><td>No</td></tr>
+          <tr><td><strong>Shared catalog?</strong></td><td>Yes</td><td>No</td></tr>
+          <tr><td><strong>How the app accesses</strong></td><td>Through the file system — files &amp; folders</td><td>Directly invokes the raw logical volume (block I/O)</td></tr>
+          <tr><td><strong>Abstraction level</strong></td><td>High (file abstraction)</td><td>Low (raw block device)</td></tr>
+          <tr><td><strong>Shared access across nodes</strong></td><td>Yes — via NFS or clustered FS</td><td>No built-in sharing; app/cluster must coordinate</td></tr>
+          <tr><td><strong>Typical use</strong></td><td>NAS-style sharing, general workloads, VMs on a shared FS</td><td>Databases / HA-cluster apps wanting raw performance</td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout beyond"><div class="ctitle">Beyond the slide — don’t conflate two meanings of “virtualized”</div><p>Slide 22 uses “storage virtualization” broadly (<strong>pooling/abstraction</strong>). Slide 27 uses “virtualized storage” narrowly (<strong>a file system exists on the cluster</strong>). The exam may test either — read the question. <span style="color:var(--muted)">“Directly invoke logical volumes” = raw block access (the database/cluster manages on-disk layout itself) — an interpretation of the slide’s terse wording.</span></p></div>
+
+      <h3 id="c-fs">File systems <span class="pill slide">slide 28</span></h3>
+      <div class="callout def"><div class="ctitle">Definition</div><p>A file system is a <strong>hierarchical structure</strong> of files that lets users view data as files/folders and copy, paste, delete, restore at any time. It uses <strong>directories</strong> to organize data; <strong>directories store file pointers</strong> (the index/table-of-contents — not the data itself).</p></div>
+      <p>The distinction that matters for clustering: a <strong>local directory</strong> is maintained by the OS and visible to <strong>one host only</strong>; a <strong>shared directory</strong> is maintained by the cluster (a NAS or clustered file system) and visible to <strong>all nodes</strong>. A shared/centralized directory means every node resolves the <em>same path</em> to the <em>same data blocks</em> (with locking for consistency) — that shared directory is exactly the <strong>“Shared Catalog”</strong> at the top of the virtualized path.</p>
+      <figure>
+        <svg viewBox="0 0 720 250" role="img" aria-label="Local directory versus shared directory">
+          <text x="180" y="20" text-anchor="middle" class="svg-title">Local directory (one host)</text>
+          <rect x="50" y="36" width="260" height="150" rx="8" fill="var(--d-box)" stroke="var(--d-line)"/>
+          <text x="180" y="55" text-anchor="middle" class="svg-sub">OS on a single server</text>
+          <g class="svg-sub" fill="var(--d-text)">
+            <text x="80" y="82">📁 Root</text><text x="100" y="104">📁 Folder A</text><text x="120" y="126">📄 file1 →</text><text x="120" y="148">📄 file2 →</text>
+          </g>
+          <rect x="230" y="110" width="60" height="60" rx="4" fill="var(--d-physical-soft)" stroke="var(--d-physical)"/><text x="260" y="144" text-anchor="middle" class="svg-sub">blocks</text>
+          <g stroke="var(--d-line)" stroke-width="1.2"><line x1="180" y1="121" x2="230" y2="130"/><line x1="180" y1="143" x2="230" y2="150"/></g>
+          <text x="180" y="204" text-anchor="middle" class="svg-sub" fill="var(--d-danger)">only this OS sees it</text>
+          <line x1="360" y1="30" x2="360" y2="220" stroke="var(--d-line)" stroke-dasharray="3 4"/>
+          <text x="545" y="20" text-anchor="middle" class="svg-title">Shared catalog (cluster)</text>
+          <rect x="400" y="40" width="80" height="30" rx="5" fill="var(--d-box)" stroke="var(--d-line)"/><text x="440" y="60" text-anchor="middle" class="svg-sub">Node 1</text>
+          <rect x="400" y="78" width="80" height="30" rx="5" fill="var(--d-box)" stroke="var(--d-line)"/><text x="440" y="98" text-anchor="middle" class="svg-sub">Node 2</text>
+          <rect x="400" y="116" width="80" height="30" rx="5" fill="var(--d-box)" stroke="var(--d-line)"/><text x="440" y="136" text-anchor="middle" class="svg-sub">Node 3</text>
+          <rect x="520" y="64" width="120" height="58" rx="7" fill="var(--d-logical-soft)" stroke="var(--d-logical)"/><text x="580" y="88" text-anchor="middle" class="svg-sub">Shared</text><text x="580" y="104" text-anchor="middle" class="svg-sub">Catalog</text>
+          <g stroke="var(--d-line)" stroke-width="1.2" stroke-dasharray="4 3"><line x1="480" y1="55" x2="520" y2="84"/><line x1="480" y1="93" x2="520" y2="93"/><line x1="480" y1="131" x2="520" y2="102"/></g>
+          <rect x="555" y="150" width="60" height="40" rx="4" fill="var(--d-physical-soft)" stroke="var(--d-physical)"/><text x="585" y="174" text-anchor="middle" class="svg-sub">blocks</text>
+          <line x1="580" y1="122" x2="585" y2="150" stroke="var(--d-line)" stroke-width="1.2"/>
+          <text x="545" y="216" text-anchor="middle" class="svg-sub" fill="var(--d-virtual)">all nodes resolve the same paths</text>
+        </svg>
+        <figcaption>A directory is an index of pointers. Making it shared (NAS / clustered FS) is what lets multiple cluster nodes see the same files.</figcaption>
+      </figure>
+
+      <h3 id="c-pvl">Pool vs Volume vs LUN <span class="pill slide">slide 29</span></h3>
+      <p>Constantly confused — pin the definitions and the flow.</p>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Term</th><th>What it is</th><th>Visibility</th><th>Role</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Storage Pool</strong></td><td>Container/reservoir of storage resources</td><td>Internal (the source)</td><td>All capacity is drawn <em>from</em> the pool</td></tr>
+          <tr><td><strong>Volume</strong></td><td>An object managed <em>inside</em> the storage system</td><td><strong>Internal</strong> — hosts don’t see it</td><td>Allocated <em>from</em> the pool</td></tr>
+          <tr><td><strong>LUN</strong></td><td>A volume <strong>mapped to a host</strong> with an address</td><td><strong>Host-facing</strong></td><td>The volume’s external identity, provisioned to the server</td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout key"><div class="ctitle">The distinction to memorize</div><p><strong>A volume is internal; a LUN is host-facing.</strong> They’re often the <em>same object</em> at two stages: it’s a <strong>volume</strong> inside the array and becomes a <strong>LUN</strong> the moment it’s mapped to a host. Flow: <mark>Pool → Volume → LUN → Server.</mark></p></div>
+      <figure>
+        <svg viewBox="0 0 720 230" role="img" aria-label="Pool to volume to LUN to server flow">
+          <text x="360" y="20" text-anchor="middle" class="svg-title">Pool → Volume → LUN → Server</text>
+          <!-- pool -->
+          <rect x="30" y="50" width="120" height="130" rx="10" fill="var(--d-logical-soft)" stroke="var(--d-logical)"/><text x="90" y="44" text-anchor="middle" class="svg-label">Storage Pool</text>
+          <g fill="var(--d-box)" stroke="var(--d-line)"><rect x="45" y="66" width="90" height="14" rx="3"/><rect x="45" y="86" width="90" height="14" rx="3"/><rect x="45" y="106" width="90" height="14" rx="3"/><rect x="45" y="126" width="90" height="14" rx="3"/><rect x="45" y="146" width="90" height="14" rx="3"/></g>
+          <!-- internal dashed -->
+          <rect x="185" y="44" width="230" height="146" rx="10" fill="none" stroke="var(--d-line)" stroke-dasharray="6 4"/>
+          <text x="300" y="60" text-anchor="middle" class="svg-sub">Storage System (internal)</text>
+          <rect x="205" y="74" width="120" height="40" rx="6" fill="var(--d-physical-soft)" stroke="var(--d-physical)"/><text x="265" y="98" text-anchor="middle" class="svg-cell">Volume A</text>
+          <rect x="205" y="128" width="120" height="40" rx="6" fill="var(--d-physical-soft)" stroke="var(--d-physical)"/><text x="265" y="152" text-anchor="middle" class="svg-cell">Volume B</text>
+          <line x1="150" y1="115" x2="205" y2="94" stroke="var(--d-line)" stroke-width="1.3"/><line x1="150" y1="115" x2="205" y2="148" stroke="var(--d-line)" stroke-width="1.3"/>
+          <!-- mapping gateway -->
+          <rect x="345" y="74" width="60" height="40" rx="6" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="375" y="90" text-anchor="middle" class="svg-cell">LUN 0</text><text x="375" y="105" text-anchor="middle" class="svg-sub">map</text>
+          <rect x="345" y="128" width="60" height="40" rx="6" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="375" y="144" text-anchor="middle" class="svg-cell">LUN 1</text><text x="375" y="159" text-anchor="middle" class="svg-sub">map</text>
+          <line x1="325" y1="94" x2="345" y2="94" stroke="var(--d-line)"/><line x1="325" y1="148" x2="345" y2="148" stroke="var(--d-line)"/>
+          <!-- servers -->
+          <rect x="470" y="74" width="110" height="40" rx="6" fill="var(--d-virtual-soft)" stroke="var(--d-virtual)"/><text x="525" y="98" text-anchor="middle" class="svg-cell">Server 1</text>
+          <rect x="470" y="128" width="110" height="40" rx="6" fill="var(--d-virtual-soft)" stroke="var(--d-virtual)"/><text x="525" y="152" text-anchor="middle" class="svg-cell">Server 2</text>
+          <line x1="405" y1="94" x2="470" y2="94" stroke="var(--d-line)" stroke-width="1.4"/><polygon points="470,94 460,89 460,99" fill="var(--d-line)"/>
+          <line x1="405" y1="148" x2="470" y2="148" stroke="var(--d-line)" stroke-width="1.4"/><polygon points="470,148 460,143 460,153" fill="var(--d-line)"/>
+          <text x="620" y="98" text-anchor="middle" class="svg-sub">sees a</text><text x="620" y="112" text-anchor="middle" class="svg-sub">local disk</text>
+        </svg>
+        <figcaption>Volumes live inside the array (hosts can’t see them); a volume becomes a host-facing LUN the moment it’s mapped out to a server.</figcaption>
+      </figure>
+
+      <h3 id="c-map">File-to-disk mapping chain <span class="pill slide">slides 30,31</span></h3>
+      <p>Tracing one file from the user all the way to physical disk sectors. Each hop is a mapping:</p>
+      <figure>
+        <svg viewBox="0 0 660 430" role="img" aria-label="File to disk mapping chain in eight layers">
+          <text x="260" y="22" text-anchor="middle" class="svg-title">From a user’s file down to disk sectors</text>
+          <!-- bands -->
+          <g>
+            <rect x="110" y="34" width="300" height="34" rx="6" fill="var(--d-virtual-soft)" stroke="var(--d-virtual)"/><text x="260" y="56" text-anchor="middle" class="svg-cell">User / Application</text>
+            <rect x="110" y="82" width="300" height="34" rx="6" fill="var(--d-virtual-soft)" stroke="var(--d-virtual)"/><text x="260" y="104" text-anchor="middle" class="svg-cell">File</text>
+            <rect x="110" y="130" width="300" height="34" rx="6" fill="var(--d-logical-soft)" stroke="var(--d-logical)"/><text x="260" y="152" text-anchor="middle" class="svg-cell">File System</text>
+            <rect x="110" y="178" width="300" height="34" rx="6" fill="var(--d-logical-soft)" stroke="var(--d-logical)"/><text x="260" y="200" text-anchor="middle" class="svg-cell">File System Blocks</text>
+            <rect x="110" y="226" width="300" height="34" rx="6" fill="var(--d-logical-soft)" stroke="var(--d-logical)"/><text x="260" y="248" text-anchor="middle" class="svg-cell">Logical locations (LVM logical volumes)</text>
+            <rect x="110" y="274" width="300" height="34" rx="6" fill="var(--d-physical-soft)" stroke="var(--d-physical)"/><text x="260" y="296" text-anchor="middle" class="svg-cell">Physical locations (physical partitions)</text>
+            <rect x="110" y="322" width="300" height="34" rx="6" fill="var(--d-physical-soft)" stroke="var(--d-physical)"/><text x="260" y="344" text-anchor="middle" class="svg-cell">Physical Disks (in a Physical Volume)</text>
+            <rect x="110" y="370" width="300" height="34" rx="6" fill="var(--d-physical-soft)" stroke="var(--d-physical)"/><text x="260" y="392" text-anchor="middle" class="svg-cell">Disk Sectors (actual bytes)</text>
+          </g>
+          <!-- arrows + labels -->
+          <g stroke="var(--d-line)" stroke-width="1.4" fill="var(--d-line)">
+            <line x1="260" y1="68" x2="260" y2="82"/><line x1="260" y1="116" x2="260" y2="130"/><line x1="260" y1="164" x2="260" y2="178"/><line x1="260" y1="212" x2="260" y2="226"/><line x1="260" y1="260" x2="260" y2="274"/><line x1="260" y1="308" x2="260" y2="322"/><line x1="260" y1="356" x2="260" y2="370"/>
+          </g>
+          <g class="svg-sub"><text x="420" y="79">Create</text><text x="420" y="127">Store</text><text x="420" y="175">map to blocks</text><text x="420" y="223">blocks → logical partitions</text><text x="420" y="271">LVM mapping</text><text x="420" y="319">partition → disk</text><text x="420" y="367">map to sectors</text></g>
+          <!-- LVM bracket -->
+          <path d="M600 226 h12 v130 h-12" fill="none" stroke="var(--d-logical)" stroke-width="1.5"/>
+          <text x="618" y="296" transform="rotate(90 618 296)" text-anchor="middle" class="svg-sub" fill="var(--d-logical)">LVM = logical ↔ physical map</text>
+          <line x1="100" y1="269" x2="430" y2="269" stroke="var(--d-line)" stroke-dasharray="3 4"/>
+          <text x="55" y="250" transform="rotate(-90 55 250)" text-anchor="middle" class="svg-sub" fill="var(--d-logical)">logical</text>
+          <text x="55" y="345" transform="rotate(-90 55 345)" text-anchor="middle" class="svg-sub" fill="var(--d-physical)">physical</text>
+        </svg>
+        <figcaption>The app only ever knows <em>logical</em> addresses — so LVM can resize, snapshot, or move data physically underneath without the app noticing.</figcaption>
+      </figure>
+      <div class="callout beyond"><div class="ctitle">Why this indirection is powerful</div><p><strong>LVM (Logical Volume Manager)</strong> sits between the file system and disks, mapping logical extents to physical extents. Because the app only knows logical addresses, LVM can <strong>resize</strong> (often online), <strong>snapshot</strong> (copy-on-write), <strong>move/migrate</strong> data to a faster tier or off a failing disk, and <strong>span</strong> a volume across disks — all without the application being aware. <em>The mapping layers are what let you change physical storage without telling the app.</em></p></div>
+
+      <details class="collapse" data-kind="trap">
+        <summary><span class="tag">exam traps</span> Section C — high-yield gotchas <span class="chev">▶</span></summary>
+        <div class="body">
+          <ul class="clean">
+            <li><strong>The file system is THE differentiator</strong> for virtualized vs non-virtualized. RAID/replication is in <em>both</em> paths — it’s not the differentiator.</li>
+            <li><strong>“Directly invoke logical volumes” = raw block access</strong> (no file system in the path).</li>
+            <li><strong>LUN is host-facing; volume is internal.</strong> Flow: Pool → Volume → LUN → Server.</li>
+            <li><strong>Two meanings of “virtualized”:</strong> slide 22 = pooling/abstraction; slide 27 = a file system exists. Read the question.</li>
+            <li><strong>Directories store pointers, not data.</strong> Local directory (OS, one host) ≠ shared directory (cluster, all nodes).</li>
+            <li><strong>NFS <em>and</em> clustered file systems both count</strong> as “a file system” → either makes the cluster virtualized.</li>
+            <li><strong>File-system blocks ≠ disk sectors</strong> — different layers; an FS block spans multiple sectors.</li>
+            <li><strong>Stack order (bottom→top):</strong> disks → physical volumes → volume group → LUNs → apps. Don’t skip the volume group.</li>
+          </ul>
+        </div>
+      </details>
+
+      <hr class="hr">
+      <!-- ===================== SECTION D ===================== -->
+      <h2 class="section" id="d-central">D · Centralized vs Distributed &amp; Replication</h2>
+      <p class="lead">The top-level architectural fork. The one split to lock in first: <strong>Centralized = scale-UP</strong> (one controller, RAID, dedicated array); <strong>Distributed = scale-OUT</strong> (many commodity servers, replication). Almost every other difference follows from that.</p>
+
+      <h3 id="d-central-h">Centralized storage <span class="pill slide">slides 33–35</span></h3>
+      <p>A single, self-contained array many hosts connect to, built from two block types: <strong>disk enclosures</strong> (the “dumb” chassis that hold the disks) and a <strong>controller enclosure</strong> (the brain — runs RAID, owns cache, presents LUNs/shares, handles every read/write). Slide 34’s keyword is <strong>uniformly</strong>: one central point of management. Every host I/O passes through that controller.</p>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Property (slide 34)</th><th>Meaning</th><th>How it’s achieved</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Dynamic capacity expansion</strong></td><td>Add storage while running</td><td>Attach more disk enclosures; grow RAID groups / pools</td></tr>
+          <tr><td><strong>Improved fault tolerance</strong></td><td>Survive a disk failure, no data loss</td><td>RAID inside the array; often dual controllers + redundant power</td></tr>
+          <tr><td><strong>Improved read/write performance</strong></td><td>Faster than a single disk</td><td>Controller cache + RAID striping across many disks</td></tr>
+          <tr><td><strong>RAID-based</strong></td><td>The redundancy/perf engine</td><td>Controller computes parity / stripes across disks it directly owns</td></tr>
+        </tbody>
+      </table></div>
+      <p>The crucial structural fact: <strong>RAID works here because one controller has direct, low-latency access to all member disks.</strong> Remember this — it is exactly why RAID stops working in the distributed model. The two types of centralized storage (slide 35) are <strong>SAN (block)</strong> and <strong>NAS (file)</strong> from Section B.</p>
+
+      <figure>
+        <svg viewBox="0 0 720 290" role="img" aria-label="Centralized storage: many hosts converge on one controller and array">
+          <text x="360" y="20" text-anchor="middle" class="svg-title">Centralized — one controller uniformly manages all disks</text>
+          <g>
+            <rect x="120" y="36" width="100" height="34" rx="6" fill="var(--d-box)" stroke="var(--d-line)"/><text x="170" y="58" text-anchor="middle" class="svg-sub">Host 1</text>
+            <rect x="250" y="36" width="100" height="34" rx="6" fill="var(--d-box)" stroke="var(--d-line)"/><text x="300" y="58" text-anchor="middle" class="svg-sub">Host 2</text>
+            <rect x="380" y="36" width="100" height="34" rx="6" fill="var(--d-box)" stroke="var(--d-line)"/><text x="430" y="58" text-anchor="middle" class="svg-sub">Host 3</text>
+            <rect x="510" y="36" width="100" height="34" rx="6" fill="var(--d-box)" stroke="var(--d-line)"/><text x="560" y="58" text-anchor="middle" class="svg-sub">Host n</text>
+          </g>
+          <!-- converge -->
+          <g stroke="var(--d-line)" stroke-width="1.4"><line x1="170" y1="70" x2="360" y2="110"/><line x1="300" y1="70" x2="360" y2="110"/><line x1="430" y1="70" x2="360" y2="110"/><line x1="560" y1="70" x2="360" y2="110"/></g>
+          <text x="430" y="100" class="svg-sub">Data read/write (all I/O converges here)</text>
+          <!-- array -->
+          <rect x="220" y="112" width="280" height="150" rx="10" fill="var(--d-physical-soft)" stroke="var(--d-physical)"/>
+          <rect x="240" y="122" width="240" height="40" rx="6" fill="var(--accent-soft)" stroke="var(--accent)"/>
+          <text x="360" y="138" text-anchor="middle" class="svg-cell">Controller Enclosure</text>
+          <text x="360" y="154" text-anchor="middle" class="svg-sub">Controller A · Controller B · Cache</text>
+          <g fill="var(--d-box)" stroke="var(--d-line)"><rect x="245" y="176" width="230" height="14" rx="3"/><rect x="245" y="196" width="230" height="14" rx="3"/><rect x="245" y="216" width="230" height="14" rx="3"/><rect x="245" y="236" width="230" height="14" rx="3"/></g>
+          <text x="360" y="200" text-anchor="middle" class="svg-sub" style="font-style:italic">disk enclosures</text>
+          <path d="M485 176 v74" stroke="var(--d-line)" stroke-width="1.4" fill="none"/><text x="498" y="216" transform="rotate(90 498 216)" text-anchor="middle" class="svg-sub">RAID group</text>
+          <text x="360" y="280" text-anchor="middle" class="svg-sub" fill="var(--d-danger)">⚠ controller = single point of concentration · scale-UP ceiling</text>
+        </svg>
+        <figcaption>One controller owns all the disks: redundancy via RAID, growth by scaling up — powerful but ultimately capped at the controller.</figcaption>
+      </figure>
+
+      <h3 id="d-dist">Distributed storage <span class="pill slide">slides 36–38</span></h3>
+      <p>Slide 37 unpacked: distributed storage <strong>virtualizes the local disks of many hosts into one virtual device</strong>; the data is spread across the network; resources come from <strong>commodity x86 servers, not dedicated arrays</strong>; there is <strong>no controller and no disk enclosures</strong>; and the <strong>client software</strong> on the nodes identifies/manages drives and executes I/O. The intelligence that used to live in the hardware controller now lives in software across the nodes — <span style="color:var(--teal)">software-defined storage (beyond-slide term)</span>.</p>
+      <figure>
+        <svg viewBox="0 0 720 250" role="img" aria-label="Distributed storage: many commodity nodes virtualized into one pool">
+          <text x="360" y="20" text-anchor="middle" class="svg-title">Distributed — many commodity servers as one virtual pool</text>
+          <rect x="40" y="70" width="640" height="120" rx="12" fill="none" stroke="var(--d-logical)" stroke-dasharray="7 5"/>
+          <text x="360" y="210" text-anchor="middle" class="svg-sub" fill="var(--d-logical)">Single Virtual Storage Device (one pool / one namespace)</text>
+          <g>
+            <!-- node template x4 -->
+            <g>
+              <rect x="60" y="86" width="130" height="92" rx="8" fill="var(--d-box)" stroke="var(--d-line)"/><text x="125" y="104" text-anchor="middle" class="svg-sub">x86 Server</text>
+              <rect x="74" y="112" width="102" height="20" rx="4" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="125" y="126" text-anchor="middle" class="svg-sub">client (software)</text>
+              <rect x="80" y="140" width="90" height="14" rx="3" fill="var(--d-physical-soft)" stroke="var(--d-physical)"/><rect x="80" y="158" width="90" height="14" rx="3" fill="var(--d-physical-soft)" stroke="var(--d-physical)"/>
+            </g>
+            <g>
+              <rect x="215" y="86" width="130" height="92" rx="8" fill="var(--d-box)" stroke="var(--d-line)"/><text x="280" y="104" text-anchor="middle" class="svg-sub">x86 Server</text>
+              <rect x="229" y="112" width="102" height="20" rx="4" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="280" y="126" text-anchor="middle" class="svg-sub">client (software)</text>
+              <rect x="235" y="140" width="90" height="14" rx="3" fill="var(--d-physical-soft)" stroke="var(--d-physical)"/><rect x="235" y="158" width="90" height="14" rx="3" fill="var(--d-physical-soft)" stroke="var(--d-physical)"/>
+            </g>
+            <g>
+              <rect x="375" y="86" width="130" height="92" rx="8" fill="var(--d-box)" stroke="var(--d-line)"/><text x="440" y="104" text-anchor="middle" class="svg-sub">x86 Server</text>
+              <rect x="389" y="112" width="102" height="20" rx="4" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="440" y="126" text-anchor="middle" class="svg-sub">client (software)</text>
+              <rect x="395" y="140" width="90" height="14" rx="3" fill="var(--d-physical-soft)" stroke="var(--d-physical)"/><rect x="395" y="158" width="90" height="14" rx="3" fill="var(--d-physical-soft)" stroke="var(--d-physical)"/>
+            </g>
+            <g>
+              <rect x="535" y="86" width="130" height="92" rx="8" fill="var(--d-box)" stroke="var(--d-line)"/><text x="600" y="104" text-anchor="middle" class="svg-sub">x86 Server</text>
+              <rect x="549" y="112" width="102" height="20" rx="4" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="600" y="126" text-anchor="middle" class="svg-sub">client (software)</text>
+              <rect x="555" y="140" width="90" height="14" rx="3" fill="var(--d-physical-soft)" stroke="var(--d-physical)"/><rect x="555" y="158" width="90" height="14" rx="3" fill="var(--d-physical-soft)" stroke="var(--d-physical)"/>
+            </g>
+          </g>
+          <!-- peer mesh -->
+          <g stroke="var(--d-logical)" stroke-width="1.2" stroke-dasharray="3 3"><line x1="190" y1="132" x2="215" y2="132"/><line x1="345" y1="132" x2="375" y2="132"/><line x1="505" y1="132" x2="535" y2="132"/></g>
+          <text x="360" y="50" text-anchor="middle" class="svg-sub" fill="var(--d-danger)">NO controller · NO disk enclosures · add a node → capacity + performance grow together (scale-OUT)</text>
+        </svg>
+        <figcaption>Every node carries both the disks and the intelligence; there is no central box everything routes through. Growth = add nodes.</figcaption>
+      </figure>
+      <div class="callout warn"><div class="ctitle">⚠️ State “RAID can’t be used” precisely</div><p>Classic array-level RAID needs <strong>one controller with direct access to all disks in a single array</strong>. In a distributed system the disks live in <strong>separate servers connected only by a network</strong> — no single controller owns them, so that precondition fails. Also a <strong>failure-domain mismatch:</strong> RAID protects against a <em>disk</em> failure; here the unit that fails is a whole <em>server</em> (CPU, NIC, and all its disks at once). <span style="color:var(--teal)">Don’t overstate it as “no cross-server redundancy” — distributed systems do have <strong>erasure coding</strong> (k data + m parity fragments across nodes); the slides simply choose the simpler mechanism, <strong>replication</strong>.</span></p></div>
+      <div class="callout beyond"><div class="ctitle">Beyond the slide — real systems</div><p>Ceph (object/block/file), GlusterFS, HDFS (default replication factor 3), VMware vSAN, MinIO, Huawei FusionStorage / OceanStor Distributed.</p></div>
+
+      <h3 id="d-repl">Replication <span class="pill slide">slides 38–41</span></h3>
+      <div class="callout def"><div class="ctitle">Definition</div><p><strong>Data replication</strong> = making multiple <strong>identical copies</strong> of data and storing them on <strong>different servers</strong>, for backup, fault tolerance, and accessibility. Since RAID can’t span the nodes, replication is the distributed system’s redundancy mechanism: the failure of a single server causes no data loss.</p></div>
+      <div class="callout key"><div class="ctitle">The most testable sentence here</div><p><mark>Writes → fan out to ALL replicas. Reads → served by ONE replica.</mark> Writes aren’t “done” until every copy is updated (keeps copies identical); any single up-to-date copy can answer a read (so reads load-balance across nodes).</p></div>
+      <figure>
+        <svg viewBox="0 0 720 250" role="img" aria-label="Replication write fans out to all replicas; read comes from one">
+          <text x="180" y="20" text-anchor="middle" class="svg-title">WRITE → ALL replicas</text>
+          <rect x="40" y="100" width="90" height="40" rx="6" fill="var(--d-box)" stroke="var(--d-line)"/><text x="85" y="124" text-anchor="middle" class="svg-sub">Client</text>
+          <line x1="130" y1="120" x2="175" y2="120" stroke="var(--d-data)" stroke-width="2.5"/><polygon points="181,120 171,115 171,125" fill="var(--d-data)"/>
+          <text x="150" y="112" text-anchor="middle" class="svg-sub" fill="var(--d-data)">1 write</text>
+          <circle cx="190" cy="120" r="5" fill="var(--d-data)"/>
+          <g stroke="var(--d-data)" stroke-width="2"><line x1="190" y1="120" x2="250" y2="64"/><line x1="190" y1="120" x2="250" y2="120"/><line x1="190" y1="120" x2="250" y2="176"/></g>
+          <g><rect x="252" y="48" width="92" height="34" rx="6" fill="var(--d-data-soft)" stroke="var(--d-data)"/><text x="298" y="69" text-anchor="middle" class="svg-sub">Replica 1</text>
+             <rect x="252" y="103" width="92" height="34" rx="6" fill="var(--d-data-soft)" stroke="var(--d-data)"/><text x="298" y="124" text-anchor="middle" class="svg-sub">Replica 2</text>
+             <rect x="252" y="158" width="92" height="34" rx="6" fill="var(--d-data-soft)" stroke="var(--d-data)"/><text x="298" y="179" text-anchor="middle" class="svg-sub">Replica 3</text></g>
+          <text x="180" y="222" text-anchor="middle" class="svg-sub">completes only after every copy is written → slower writes</text>
+          <line x1="380" y1="30" x2="380" y2="220" stroke="var(--d-line)" stroke-dasharray="3 4"/>
+          <text x="555" y="20" text-anchor="middle" class="svg-title">READ ← from ONE replica</text>
+          <rect x="410" y="100" width="90" height="40" rx="6" fill="var(--d-box)" stroke="var(--d-line)"/><text x="455" y="124" text-anchor="middle" class="svg-sub">Client</text>
+          <line x1="500" y1="120" x2="610" y2="120" stroke="var(--d-virtual)" stroke-width="2.5"/><polygon points="616,120 606,115 606,125" fill="var(--d-virtual)"/>
+          <text x="540" y="112" text-anchor="middle" class="svg-sub" fill="var(--d-virtual)">1 read</text>
+          <rect x="618" y="103" width="78" height="34" rx="6" fill="var(--d-virtual-soft)" stroke="var(--d-virtual)"/><text x="657" y="124" text-anchor="middle" class="svg-sub">Replica 2</text>
+          <rect x="618" y="48" width="78" height="30" rx="6" fill="var(--d-box)" stroke="var(--d-line)" opacity=".5"/><text x="657" y="68" text-anchor="middle" class="svg-sub" opacity=".6">Replica 1</text>
+          <rect x="618" y="162" width="78" height="30" rx="6" fill="var(--d-box)" stroke="var(--d-line)" opacity=".5"/><text x="657" y="182" text-anchor="middle" class="svg-sub" opacity=".6">Replica 3</text>
+          <text x="555" y="222" text-anchor="middle" class="svg-sub">any one up-to-date copy answers → reads scale</text>
+        </svg>
+        <figcaption>Write-to-all keeps copies identical (slower writes); read-from-one spreads read load across nodes (faster, scalable reads).</figcaption>
+      </figure>
+      <details class="collapse" data-kind="">
+        <summary><span class="tag">beyond slide</span> Replication factor &amp; replication vs RAID parity <span class="chev">▶</span></summary>
+        <div class="body">
+          <p><strong>Replication factor (RF)</strong> = how many copies. <strong>RF = 3</strong> is the industry default (HDFS, common Ceph). RF = N <strong>tolerates N−1 failures</strong> (RF 3 → survives 2). Cost: usable = raw ÷ N, so <strong>RF 3 = 3× storage (~67% overhead)</strong>.</p>
+          <div class="tablewrap"><table>
+            <thead><tr><th>Dimension</th><th>Replication (distributed)</th><th>RAID parity / erasure coding</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Method</strong></td><td>Full identical copies on different servers</td><td>Data + computed parity (RAID 5/6, or k+m EC)</td></tr>
+              <tr><td><strong>Capacity overhead</strong></td><td>High — RF 3 = 3× (~67%)</td><td>Low — RAID 5 ≈ 1 disk; RAID 6 ≈ 2; EC 10+4 ≈ 40%</td></tr>
+              <tr><td><strong>Write cost</strong></td><td>Write amplification = N</td><td>Parity write penalty (RAID 5 ≈ 4 I/Os)</td></tr>
+              <tr><td><strong>Rebuild</strong></td><td>Simple/fast — copy from a survivor</td><td>Slow/CPU-heavy — recompute from all survivors</td></tr>
+              <tr><td><strong>Reads</strong></td><td>High — any replica; scales</td><td>Normal; reconstruct if a disk is down</td></tr>
+              <tr><td><strong>Best fit</strong></td><td>Independent servers over a network</td><td>Disks under one controller</td></tr>
+            </tbody>
+          </table></div>
+          <p><strong>Consistency vs latency:</strong> waiting for all replicas before acknowledging = strong consistency but slowest write; relaxing it = lower latency but eventual consistency (a read may briefly hit a stale replica). Real systems compromise with <strong>quorum</strong> (e.g., ack after 2 of 3). The slides describe the strict write-to-all end.</p>
+        </div>
+      </details>
+
+      <h3 id="d-scale">Scale-up vs scale-out — the framing that ties it together</h3>
+      <figure>
+        <svg viewBox="0 0 720 230" role="img" aria-label="Scale up versus scale out">
+          <text x="180" y="20" text-anchor="middle" class="svg-title">Scale-UP (centralized)</text>
+          <rect x="120" y="40" width="120" height="34" rx="6" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="180" y="62" text-anchor="middle" class="svg-cell">Controller</text>
+          <g fill="var(--d-physical-soft)" stroke="var(--d-physical)"><rect x="120" y="80" width="120" height="24" rx="4"/><rect x="120" y="108" width="120" height="24" rx="4"/><rect x="120" y="136" width="120" height="24" rx="4"/></g>
+          <text x="180" y="97" text-anchor="middle" class="svg-sub">shelf</text><text x="180" y="125" text-anchor="middle" class="svg-sub">shelf</text><text x="180" y="153" text-anchor="middle" class="svg-sub">+ shelf</text>
+          <g stroke="var(--d-line)" stroke-width="2" fill="var(--d-line)"><line x1="290" y1="150" x2="290" y2="60"/><polygon points="290,52 285,64 295,64"/></g>
+          <text x="180" y="186" text-anchor="middle" class="svg-sub" fill="var(--d-danger)">capacity grows; controller = ceiling</text>
+          <line x1="360" y1="30" x2="360" y2="200" stroke="var(--d-line)" stroke-dasharray="3 4"/>
+          <text x="545" y="20" text-anchor="middle" class="svg-title">Scale-OUT (distributed)</text>
+          <g fill="var(--d-box)" stroke="var(--d-line)"><rect x="410" y="80" width="56" height="60" rx="6"/><rect x="476" y="80" width="56" height="60" rx="6"/><rect x="542" y="80" width="56" height="60" rx="6"/></g>
+          <rect x="608" y="80" width="56" height="60" rx="6" fill="var(--d-virtual-soft)" stroke="var(--d-virtual)" stroke-dasharray="4 3"/>
+          <text x="438" y="114" text-anchor="middle" class="svg-sub">node</text><text x="504" y="114" text-anchor="middle" class="svg-sub">node</text><text x="570" y="114" text-anchor="middle" class="svg-sub">node</text><text x="636" y="110" text-anchor="middle" class="svg-sub" fill="var(--d-virtual)">+node</text>
+          <g stroke="var(--d-line)" stroke-width="2" fill="var(--d-line)"><line x1="410" y1="160" x2="650" y2="160"/><polygon points="658,160 646,155 646,165"/></g>
+          <text x="545" y="186" text-anchor="middle" class="svg-sub" fill="var(--d-virtual)">capacity + performance grow together</text>
+        </svg>
+        <figcaption>Scale-up adds shelves behind the same controller (hits a ceiling); scale-out adds whole nodes (capacity and performance rise together).</figcaption>
+      </figure>
+
+      <h3 id="d-adv">Advantages of storage virtualization <span class="pill slide">slide 42</span></h3>
+      <p>An abstraction layer pools heterogeneous storage into logical resources. Know the <em>mechanism</em> behind each benefit:</p>
+      <ol class="clean">
+        <li><strong>Easier management (single console).</strong> The layer hides each array’s vendor quirks behind one logical view → monitor/provision/maintain many arrays from one pane of glass instead of a separate tool per box.</li>
+        <li><strong>Better storage utilization.</strong> Without pooling, free space is stranded per array (one 90% full, one 20%, no borrowing). Pooling aggregates free capacity into one total → far less idle waste (plus thin provisioning, <span style="color:var(--teal)">beyond slide</span>).</li>
+        <li><strong>Extend the life of older systems.</strong> Because hardware is abstracted, old arrays join the pool as a lower tier for archival/cold data instead of being retired → defers replacement spend.</li>
+      </ol>
+      <div class="callout beyond"><div class="ctitle">Beyond the slide — honest trade-offs</div><p><strong>Abstraction overhead</strong> (extra hop in the I/O path + mapping metadata → some latency cost) and <strong>added complexity / single-layer risk</strong> (the convenient single console/virtualization layer can itself become a bottleneck or single point of failure, plus platform lock-in).</p></div>
+
+      <h3 id="d-master">Master comparison — centralized vs distributed</h3>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Dimension</th><th>Centralized</th><th>Distributed</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Hardware</strong></td><td>Dedicated, purpose-built (often proprietary)</td><td>Commodity x86 servers with local disks</td></tr>
+          <tr><td><strong>Building blocks</strong></td><td>Controller enclosure + disk enclosures</td><td>No controller, no disk enclosures</td></tr>
+          <tr><td><strong>Who runs I/O</strong></td><td>The hardware controller (central)</td><td>Client/agent software on the nodes</td></tr>
+          <tr><td><strong>Redundancy</strong></td><td><strong>RAID</strong> (within one array)</td><td><strong>Replication</strong> (copies on different servers)</td></tr>
+          <tr><td><strong>Scalability</strong></td><td>Scale-UP — bounded by controller</td><td>Scale-OUT — add nodes; cap + perf grow</td></tr>
+          <tr><td><strong>Single point of failure</strong></td><td>Controller (mitigated by dual controllers)</td><td>No central SPOF; survives whole-node loss</td></tr>
+          <tr><td><strong>Cost</strong></td><td>High (dedicated hardware)</td><td>Lower hardware, but higher capacity overhead</td></tr>
+          <tr><td><strong>Examples</strong></td><td>SAN, NAS</td><td><span style="color:var(--muted)">Ceph, GlusterFS, HDFS, vSAN (beyond slide)</span></td></tr>
+        </tbody>
+      </table></div>
+
+      <details class="collapse" data-kind="trap">
+        <summary><span class="tag">exam traps</span> Section D — the easy marks <span class="chev">▶</span></summary>
+        <div class="body">
+          <ul class="clean">
+            <li><strong>Centralized</strong> = RAID + controller enclosure + dedicated array + SAN/NAS + scale-UP.</li>
+            <li><strong>Distributed</strong> = replication + commodity x86 + NO controller/enclosures + client software does I/O + scale-OUT.</li>
+            <li><strong>Write-to-ALL, read-from-ONE.</strong> Do not flip these.</li>
+            <li><strong>Why RAID “can’t be used”</strong> in distributed: classic RAID needs one controller with direct access to all disks; independent networked servers don’t satisfy that. (Redundancy still exists — via replication / erasure coding.)</li>
+            <li><strong>SAN = block / host owns FS; NAS = file / array owns FS.</strong></li>
+            <li><strong>RF math:</strong> RF 3 → 3× capacity used, tolerates 2 failures.</li>
+            <li><strong>Distributed = ONE virtual device / single namespace</strong> even though bytes are scattered.</li>
+            <li><strong>Three advantages:</strong> easier management, better utilization, extend life of old systems.</li>
+          </ul>
+        </div>
+      </details>
+
+      <hr class="hr">
+      <!-- ===================== CHEAT SHEET ===================== -->
+      <h2 class="section" id="cheatsheet">One-page cheat sheet</h2>
+      <p class="lead">The whole lecture compressed. If you only reread one thing the night before, make it this.</p>
+
+      <div class="spine" style="margin-bottom:22px"><b>The spine:</b> Data is the asset → DAS is captive to one server (no sharing, overprovisioning, no scaling) → centralize into <b>storage arrays</b> → group disks with <b>RAID</b> for speed/redundancy → carve <b>LUNs</b>, serve over <b>SAN (block)</b> or <b>NAS (file)</b> → a virtualization layer <b>pools</b> it into the VM’s cloud disk → at scale: <b>centralized (RAID, scale-up)</b> vs <b>distributed (replication, scale-out)</b>.</div>
+
+      <div class="grid2">
+        <div class="card" style="margin:6px 0">
+          <h4 style="margin-top:0">RAID at a glance</h4>
+          <ul class="clean" style="font-size:14px">
+            <li><strong>0</strong> striping · min 2 · 100% · survives <span style="color:var(--red)">0</span> · fastest</li>
+            <li><strong>1</strong> mirroring · min 2 · 50% · survives 1 · safest</li>
+            <li><strong>5</strong> single parity · min 3 · (N−1)/N · survives 1</li>
+            <li><strong>6</strong> double parity · min 4 · (N−2)/N · survives <span style="color:var(--green)">2</span></li>
+            <li>Parity = <strong>XOR</strong>; rebuild = XOR of survivors. RAID ≠ backup.</li>
+          </ul>
+        </div>
+        <div class="card" style="margin:6px 0">
+          <h4 style="margin-top:0">SAN vs NAS</h4>
+          <ul class="clean" style="font-size:14px">
+            <li><strong>SAN</strong> = block · LUNs · FC/iSCSI · host owns FS · looks <em>local</em></li>
+            <li><strong>NAS</strong> = file · shares · NFS(Linux)/CIFS-SMB(Win) · Ethernet only · <em>mounted</em></li>
+            <li><strong>Host</strong> formats the LUN, not the array.</li>
+            <li>Block is faster (less overhead / near-native I/O).</li>
+          </ul>
+        </div>
+        <div class="card" style="margin:6px 0">
+          <h4 style="margin-top:0">Virtualized vs Non-virtualized</h4>
+          <ul class="clean" style="font-size:14px">
+            <li>Differentiator = <strong>a file system on top</strong> (format + shared catalog).</li>
+            <li>Has FS → <strong>virtualized</strong> (files/folders, shared access).</li>
+            <li>No FS → <strong>non-virtualized</strong> (app invokes raw logical volume).</li>
+            <li>Both still do RAID/replication + logical division first.</li>
+          </ul>
+        </div>
+        <div class="card" style="margin:6px 0">
+          <h4 style="margin-top:0">Centralized vs Distributed</h4>
+          <ul class="clean" style="font-size:14px">
+            <li><strong>Central</strong>: controller + disk enclosures · RAID · scale-UP · SAN/NAS</li>
+            <li><strong>Distributed</strong>: commodity x86 · no controller · replication · scale-OUT</li>
+            <li>Replication: <strong>write all, read one</strong> · RF 3 → 3× space, survives 2</li>
+            <li>Pool → Volume (internal) → LUN (host-facing) → Server</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="tldr">
+        <strong>Mapping chain (top→bottom):</strong> User → File → File System → FS blocks → logical locations (LVM) → physical partitions → physical disks → disk sectors. <strong>Stack (bottom→top):</strong> disks → physical volumes → volume group → LUNs → apps. LVM’s logical↔physical map is what lets you resize/snapshot/move without the app noticing.
+      </div>
+
+      <hr class="hr">
+
+      <!-- ===================== QUIZ ===================== -->
+      <h2 class="section" id="quiz">Self-test quiz</h2>
+      <p class="lead">14 questions across the whole lecture. Pick an answer for each, then check. Correct answers and explanations reveal on grading.</p>
+
+      <div class="quiz-q">
+        <div class="qnum">Question 1 · RAID</div>
+        <div class="qtext">What is the minimum number of disks for RAID 5, and how many simultaneous disk failures does it survive?</div>
+        <button class="quiz-opt" data-correct="false">2 disks, survives 2 failures <span class="mk"></span></button>
+        <button class="quiz-opt" data-correct="true">3 disks, survives 1 failure <span class="mk"></span></button>
+        <button class="quiz-opt" data-correct="false">4 disks, survives 2 failures <span class="mk"></span></button>
+        <button class="quiz-opt" data-correct="false">2 disks, survives 1 failure <span class="mk"></span></button>
+        <div class="quiz-exp">RAID 5 needs a minimum of <strong>3</strong> disks (data striped + one distributed parity block per stripe) and survives exactly <strong>1</strong> disk failure. RAID 6 (min 4) is the one that survives 2.</div>
+      </div>
+
+      <div class="quiz-q">
+        <div class="qnum">Question 2 · RAID</div>
+        <div class="qtext">You build a RAID 5 array from five 2 TB disks. How much usable capacity do you get?</div>
+        <button class="quiz-opt" data-correct="false">10 TB <span class="mk"></span></button>
+        <button class="quiz-opt" data-correct="false">5 TB <span class="mk"></span></button>
+        <button class="quiz-opt" data-correct="true">8 TB <span class="mk"></span></button>
+        <button class="quiz-opt" data-correct="false">6 TB <span class="mk"></span></button>
+        <div class="quiz-exp">RAID 5 usable = (N−1)·C = (5−1) × 2 TB = <strong>8 TB</strong>. One disk’s worth of capacity is spent on parity (distributed across all disks).</div>
+      </div>
+
+      <div class="quiz-q">
+        <div class="qnum">Question 3 · RAID</div>
+        <div class="qtext">Which statement about RAID 0 is correct?</div>
+        <button class="quiz-opt" data-correct="false">It mirrors data for the best security <span class="mk"></span></button>
+        <button class="quiz-opt" data-correct="true">It stripes data for top speed but has zero redundancy <span class="mk"></span></button>
+        <button class="quiz-opt" data-correct="false">It uses distributed parity to survive one failure <span class="mk"></span></button>
+        <button class="quiz-opt" data-correct="false">Adding disks makes it more reliable <span class="mk"></span></button>
+        <div class="quiz-exp">RAID 0 = <strong>striping</strong> — fastest read/write, 100% capacity, but <strong>no redundancy</strong>. Any disk failure loses everything, and adding disks actually <em>lowers</em> reliability.</div>
+      </div>
+
+      <div class="quiz-q">
+        <div class="qnum">Question 4 · RAID</div>
+        <div class="qtext">A disk in a RAID 5 stripe fails. How is the lost block reconstructed?</div>
+        <button class="quiz-opt" data-correct="true">XOR the surviving data blocks together with the parity block <span class="mk"></span></button>
+        <button class="quiz-opt" data-correct="false">Restore it from last night’s tape backup <span class="mk"></span></button>
+        <button class="quiz-opt" data-correct="false">Copy it from an identical mirror disk <span class="mk"></span></button>
+        <button class="quiz-opt" data-correct="false">It can’t be — the data is lost <span class="mk"></span></button>
+        <div class="quiz-exp">Parity is the <strong>XOR</strong> of the stripe’s data blocks. Because XOR is reversible, the missing block = XOR of all surviving blocks + parity. (Mirroring/copy is RAID 1, not RAID 5.)</div>
+      </div>
+
+      <div class="quiz-q">
+        <div class="qnum">Question 5 · SAN/NAS</div>
+        <div class="qtext">In block storage, who creates the file system on a LUN?</div>
+        <button class="quiz-opt" data-correct="false">The storage array / controller <span class="mk"></span></button>
+        <button class="quiz-opt" data-correct="true">The host/server that the LUN is mapped to <span class="mk"></span></button>
+        <button class="quiz-opt" data-correct="false">The Fibre Channel switch <span class="mk"></span></button>
+        <button class="quiz-opt" data-correct="false">No one — LUNs never have a file system <span class="mk"></span></button>
+        <div class="quiz-exp">The array presents <strong>raw blocks</strong>; the <strong>host</strong> formats the LUN and creates the file system (NTFS/ext4). This is the opposite of NAS, where the NAS owns the file system.</div>
+      </div>
+
+      <div class="quiz-q">
+        <div class="qnum">Question 6 · SAN/NAS</div>
+        <div class="qtext">Which networking statement is correct?</div>
+        <button class="quiz-opt" data-correct="false">NAS can use Fibre Channel; SAN is Ethernet only <span class="mk"></span></button>
+        <button class="quiz-opt" data-correct="true">NAS is Ethernet only; SAN can use Ethernet or Fibre Channel <span class="mk"></span></button>
+        <button class="quiz-opt" data-correct="false">Both NAS and SAN are Fibre Channel only <span class="mk"></span></button>
+        <button class="quiz-opt" data-correct="false">Both are Ethernet only <span class="mk"></span></button>
+        <div class="quiz-exp"><strong>NAS = Ethernet only.</strong> <strong>SAN = Ethernet (iSCSI) or Fibre Channel.</strong> The asymmetry is a classic exam trap.</div>
+      </div>
+
+      <div class="quiz-q">
+        <div class="qnum">Question 7 · SAN/NAS</div>
+        <div class="qtext">From the user’s perspective, SAN-connected storage appears as a ___, while NAS appears as a ___.</div>
+        <button class="quiz-opt" data-correct="true">local drive · network-mounted volume <span class="mk"></span></button>
+        <button class="quiz-opt" data-correct="false">network-mounted volume · local drive <span class="mk"></span></button>
+        <button class="quiz-opt" data-correct="false">REST API · local drive <span class="mk"></span></button>
+        <button class="quiz-opt" data-correct="false">both appear as local drives <span class="mk"></span></button>
+        <div class="quiz-exp">SAN delivers raw blocks → the OS sees a <strong>local drive</strong>. NAS serves files → clients see a <strong>network-mounted volume/share</strong> (NFS/CIFS).</div>
+      </div>
+
+      <div class="quiz-q">
+        <div class="qnum">Question 8 · SAN/NAS</div>
+        <div class="qtext">Which protocol pairing is correct for NAS?</div>
+        <button class="quiz-opt" data-correct="false">iSCSI → Windows, Fibre Channel → Linux <span class="mk"></span></button>
+        <button class="quiz-opt" data-correct="true">CIFS/SMB → Windows, NFS → Linux <span class="mk"></span></button>
+        <button class="quiz-opt" data-correct="false">NFS → Windows, CIFS → Linux <span class="mk"></span></button>
+        <button class="quiz-opt" data-correct="false">HTTP → Windows, FTP → Linux <span class="mk"></span></button>
+        <div class="quiz-exp"><strong>CIFS/SMB → Windows; NFS → Linux/Unix.</strong> CIFS is just the older name for SMB. iSCSI/FC are SAN (block) protocols, not NAS.</div>
+      </div>
+
+      <div class="quiz-q">
+        <div class="qnum">Question 9 · Virtualization</div>
+        <div class="qtext">What single thing decides whether storage is “virtualized” or “non-virtualized” in this lecture’s sense?</div>
+        <button class="quiz-opt" data-correct="false">Whether RAID or replication is used <span class="mk"></span></button>
+        <button class="quiz-opt" data-correct="false">Whether the disks are SSD or HDD <span class="mk"></span></button>
+        <button class="quiz-opt" data-correct="true">Whether a file system (format + shared catalog) sits on top <span class="mk"></span></button>
+        <button class="quiz-opt" data-correct="false">Whether the array is centralized or distributed <span class="mk"></span></button>
+        <div class="quiz-exp">Both paths start identically (RAID/replication → logical division). The fork is the <strong>format / file-system</strong> step. Has a file system → virtualized; otherwise → non-virtualized (app invokes the raw logical volume).</div>
+      </div>
+
+      <div class="quiz-q">
+        <div class="qnum">Question 10 · Virtualization</div>
+        <div class="qtext">Which describes the correct relationship?</div>
+        <button class="quiz-opt" data-correct="true">A volume is internal to the array; it becomes a host-facing LUN when mapped to a server <span class="mk"></span></button>
+        <button class="quiz-opt" data-correct="false">A LUN is internal; a volume is what the host sees <span class="mk"></span></button>
+        <button class="quiz-opt" data-correct="false">Pool, volume, and LUN are three unrelated devices <span class="mk"></span></button>
+        <button class="quiz-opt" data-correct="false">A pool is mapped directly to a host as a LUN <span class="mk"></span></button>
+        <div class="quiz-exp">Flow: <strong>Pool → Volume → LUN → Server</strong>. A <strong>volume</strong> is managed inside the array; the same object becomes a <strong>LUN</strong> (host-facing) once mapped out.</div>
+      </div>
+
+      <div class="quiz-q">
+        <div class="qnum">Question 11 · Distributed</div>
+        <div class="qtext">In the common replication model, how are reads and writes handled?</div>
+        <button class="quiz-opt" data-correct="false">Write to one replica, read from all <span class="mk"></span></button>
+        <button class="quiz-opt" data-correct="true">Write to all replicas, read from one <span class="mk"></span></button>
+        <button class="quiz-opt" data-correct="false">Write to one, read from one <span class="mk"></span></button>
+        <button class="quiz-opt" data-correct="false">Write to all, read from all <span class="mk"></span></button>
+        <div class="quiz-exp"><strong>Write-to-all</strong> keeps every copy identical (slower writes); <strong>read-from-one</strong> lets any single up-to-date replica answer (reads scale across nodes).</div>
+      </div>
+
+      <div class="quiz-q">
+        <div class="qnum">Question 12 · Distributed</div>
+        <div class="qtext">Why is classic RAID not used in a distributed storage system?</div>
+        <button class="quiz-opt" data-correct="false">RAID is too slow for modern disks <span class="mk"></span></button>
+        <button class="quiz-opt" data-correct="true">Disks live in separate networked servers, so no single controller has direct access to all of them <span class="mk"></span></button>
+        <button class="quiz-opt" data-correct="false">Distributed systems keep no redundancy at all <span class="mk"></span></button>
+        <button class="quiz-opt" data-correct="false">RAID only works on SSDs <span class="mk"></span></button>
+        <div class="quiz-exp">Classic array-level RAID needs one controller with direct access to all member disks. Independent servers connected only by a network don’t satisfy that — so distributed systems use <strong>replication</strong> (or erasure coding) instead. Redundancy still exists.</div>
+      </div>
+
+      <div class="quiz-q">
+        <div class="qnum">Question 13 · Centralized vs Distributed</div>
+        <div class="qtext">Which set of traits matches <em>distributed</em> storage?</div>
+        <button class="quiz-opt" data-correct="false">Controller enclosure + disk enclosures, RAID, scale-up <span class="mk"></span></button>
+        <button class="quiz-opt" data-correct="true">Commodity x86 servers, no controller, replication, scale-out <span class="mk"></span></button>
+        <button class="quiz-opt" data-correct="false">Dedicated proprietary array, RAID, single console only <span class="mk"></span></button>
+        <button class="quiz-opt" data-correct="false">One big disk shelf managed by a single controller <span class="mk"></span></button>
+        <div class="quiz-exp">Distributed = <strong>commodity x86 nodes</strong>, <strong>no controller/disk enclosures</strong>, client software runs I/O, redundancy via <strong>replication</strong>, growth by <strong>scale-out</strong>. The first option describes centralized storage.</div>
+      </div>
+
+      <div class="quiz-q">
+        <div class="qnum">Question 14 · Distributed</div>
+        <div class="qtext">With a replication factor of 3, how much raw capacity is consumed and how many node failures can be tolerated?</div>
+        <button class="quiz-opt" data-correct="false">1.5× capacity, tolerates 3 failures <span class="mk"></span></button>
+        <button class="quiz-opt" data-correct="true">3× capacity, tolerates 2 failures <span class="mk"></span></button>
+        <button class="quiz-opt" data-correct="false">2× capacity, tolerates 1 failure <span class="mk"></span></button>
+        <button class="quiz-opt" data-correct="false">3× capacity, tolerates 3 failures <span class="mk"></span></button>
+        <div class="quiz-exp">RF = N keeps N full copies → <strong>3× storage</strong> (usable = raw ÷ 3, ~67% overhead) and tolerates <strong>N−1 = 2</strong> simultaneous node failures.</div>
+      </div>
+
+      <div class="quizbar">
+        <button class="btn primary" id="checkQuiz">Check answers</button>
+        <button class="btn ghost" id="resetQuiz">Reset</button>
+      </div>
+      <div class="scorebox" id="scorebox">
+        <div class="scorering" id="scorering">0 / 14</div>
+        <div><div id="score">Your score</div><div id="scoremsg" style="color:var(--muted);font-size:14px"></div></div>
+      </div>
+
+      <hr class="hr">
+      <p style="text-align:center;color:var(--muted);font-size:13px">Built from all 43 slides of Lecture 6 · Storage Virtualization. Slide typos and the RAID-1/5/6 wording on slide 12 are corrected in context. Items marked <span style="color:var(--teal)">beyond slide</span> are added for understanding and won’t be required if the exam sticks to the deck.</p>
+    </div>
+  </div>
+</div>
+<button class="backtop" id="backtop" title="Back to top">↑</button>
+
+<script>
+/* theme */
+const themeBtn=document.getElementById('themeBtn'),root=document.documentElement;
+function setTheme(t){root.setAttribute('data-theme',t);themeBtn.textContent=t==='dark'?'☀️ Light':'🌙 Dark';}
+themeBtn.onclick=()=>{const n=root.getAttribute('data-theme')==='dark'?'light':'dark';setTheme(n);try{localStorage.setItem('lec6theme',n)}catch(e){}};
+try{const s=localStorage.getItem('lec6theme');if(s)setTheme(s);}catch(e){}
+
+/* expand all */
+let allOpen=false;const expandBtn=document.getElementById('expandBtn');
+expandBtn.onclick=()=>{allOpen=!allOpen;document.querySelectorAll('details.collapse').forEach(d=>d.open=allOpen);
+  expandBtn.textContent=allOpen?'⊖ Collapse all':'⊕ Expand all';};
+
+/* mobile menu */
+const sidebar=document.getElementById('sidebar');
+document.getElementById('menuBtn').onclick=()=>sidebar.classList.toggle('open');
+sidebar.querySelectorAll('a').forEach(a=>a.onclick=()=>sidebar.classList.remove('open'));
+
+/* progress + backtop */
+const prog=document.getElementById('progress'),backtop=document.getElementById('backtop');
+window.addEventListener('scroll',()=>{
+  const h=document.documentElement,sc=h.scrollTop,mx=h.scrollHeight-h.clientHeight;
+  prog.style.width=(mx>0?(sc/mx*100):0)+'%';
+  backtop.classList.toggle('show',sc>500);
+});
+backtop.onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
+
+/* scrollspy */
+const links=[...document.querySelectorAll('.navlist a')];
+const map={};links.forEach(l=>{const id=l.getAttribute('href').slice(1);map[id]=l;});
+const spy=new IntersectionObserver((es)=>{
+  es.forEach(e=>{if(e.isIntersecting){
+    links.forEach(l=>l.classList.remove('active'));
+    const l=map[e.target.id];if(l){l.classList.add('active');}
+  }});
+},{rootMargin:'-15% 0px -75% 0px'});
+document.querySelectorAll('h2.section[id],h3[id]').forEach(h=>spy.observe(h));
+
+/* quiz */
+function initQuiz(){
+  document.querySelectorAll('.quiz-opt').forEach(opt=>{
+    opt.onclick=()=>{
+      const q=opt.closest('.quiz-q');
+      if(q.dataset.locked)return;
+      q.querySelectorAll('.quiz-opt').forEach(o=>o.classList.remove('selected'));
+      opt.classList.add('selected');
+    };
+  });
+  const checkBtn=document.getElementById('checkQuiz'),resetBtn=document.getElementById('resetQuiz');
+  if(!checkBtn)return;
+  checkBtn.onclick=()=>{
+    let correct=0,total=0;
+    document.querySelectorAll('.quiz-q').forEach(q=>{
+      total++;q.dataset.locked='1';
+      const sel=q.querySelector('.quiz-opt.selected');
+      q.querySelectorAll('.quiz-opt').forEach(o=>{
+        if(o.dataset.correct==='true'){o.classList.add('correct');o.querySelector('.mk')&&(o.querySelector('.mk').textContent='✓');}
+      });
+      if(sel){
+        if(sel.dataset.correct==='true'){correct++;}
+        else{sel.classList.add('incorrect');sel.querySelector('.mk')&&(sel.querySelector('.mk').textContent='✗');}
+      }
+      const exp=q.querySelector('.quiz-exp');if(exp)exp.classList.add('show');
+    });
+    const sb=document.getElementById('scorebox');sb.classList.add('show');
+    const pct=Math.round(correct/total*100);
+    document.getElementById('scorering').textContent=correct+' / '+total;
+    let msg=pct>=85?'Excellent — exam-ready.':pct>=60?'Solid. Review the misses below.':'Keep going — reread the flagged sections.';
+    document.getElementById('scoremsg').textContent=msg+' ('+pct+'%)';
+    sb.scrollIntoView({behavior:'smooth',block:'center'});
+  };
+  resetBtn.onclick=()=>{
+    document.querySelectorAll('.quiz-q').forEach(q=>{
+      delete q.dataset.locked;
+      q.querySelectorAll('.quiz-opt').forEach(o=>{o.classList.remove('selected','correct','incorrect');const m=o.querySelector('.mk');if(m)m.textContent='';});
+      const exp=q.querySelector('.quiz-exp');if(exp)exp.classList.remove('show');
+    });
+    document.getElementById('scorebox').classList.remove('show');
+    window.scrollTo({top:document.getElementById('quiz').offsetTop-20,behavior:'smooth'});
+  };
+}
+initQuiz();
+</script>
+</body>
+</html>

@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 02 — Compute Virtualization (Part 1) · Study Guide</title>
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#ffffff; --ink:#1e293b; --ink-soft:#475569; --muted:#64748b;
+    --line:#e2e8f0; --line-strong:#cbd5e1; --accent:#4f46e5; --accent-soft:#eef2ff;
+    --hw:#334155; --hyp:#6d28d9; --vm:#0d9488; --host:#b45309; --app:#2563eb;
+    --maxw:880px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--accent); text-decoration:none}
+  a:hover{text-decoration:underline}
+
+  /* layout */
+  .layout{display:flex; align-items:flex-start; gap:28px; max-width:1240px; margin:0 auto; padding:28px 22px 80px}
+  .toc{position:sticky; top:18px; flex:0 0 248px; width:248px; font-size:14px;
+       background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px 14px;
+       box-shadow:0 1px 2px rgba(15,23,42,.04); max-height:calc(100vh - 36px); overflow:auto}
+  .toc h2{font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:2px 6px 10px}
+  .toc ol{list-style:none; margin:0; padding:0; counter-reset:s}
+  .toc li{margin:1px 0}
+  .toc a{display:block; padding:6px 9px; border-radius:8px; color:var(--ink-soft); line-height:1.3}
+  .toc a:hover{background:var(--accent-soft); text-decoration:none}
+  .toc a.active{background:var(--accent); color:#fff}
+  .toc .sub{padding-left:20px; font-size:13px; color:var(--muted)}
+  main{flex:1 1 auto; min-width:0; max-width:var(--maxw)}
+
+  /* header */
+  .hero{background:linear-gradient(135deg,#4f46e5,#7c3aed); color:#fff; border-radius:18px;
+        padding:30px 30px 26px; box-shadow:0 10px 30px rgba(79,70,229,.25)}
+  .hero .eyebrow{font-size:12.5px; letter-spacing:.14em; text-transform:uppercase; opacity:.85; margin:0 0 8px}
+  .hero h1{margin:0 0 6px; font-size:30px; line-height:1.15; font-weight:800; letter-spacing:-.01em}
+  .hero .sub{margin:0; font-size:15.5px; opacity:.92; font-weight:500}
+  .hero .meta{margin-top:16px; display:flex; flex-wrap:wrap; gap:8px}
+  .chip{background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.28);
+        padding:4px 11px; border-radius:999px; font-size:12.5px; font-weight:600}
+
+  /* cards */
+  .card{background:var(--card); border:1px solid var(--line); border-radius:16px;
+        padding:26px 30px; margin-top:22px; box-shadow:0 1px 2px rgba(15,23,42,.04)}
+  .card.scope{border-left:4px solid var(--accent)}
+
+  h3{font-size:23px; line-height:1.2; margin:4px 0 14px; letter-spacing:-.01em; scroll-margin-top:20px}
+  h4{font-size:17px; margin:26px 0 8px; color:#0f172a; scroll-margin-top:20px}
+  h4:first-of-type{margin-top:6px}
+  p{margin:11px 0}
+  ul,ol{margin:11px 0; padding-left:22px}
+  li{margin:5px 0}
+  b,strong{color:#0f172a; font-weight:680}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:.9em;
+       background:#f1f5f9; border:1px solid var(--line); border-radius:5px; padding:1px 5px; color:#0f172a}
+
+  /* tables */
+  table{border-collapse:collapse; width:100%; margin:16px 0; font-size:14.5px; overflow:hidden;
+        border:1px solid var(--line); border-radius:10px}
+  thead th{background:#f1f3f9; color:#0f172a; text-align:left}
+  th,td{border:1px solid var(--line); padding:9px 12px; vertical-align:top}
+  tbody tr:nth-child(even){background:#fafbfe}
+
+  /* callouts */
+  .callout{margin:14px 0; padding:12px 15px 12px 16px; border-radius:10px; border:1px solid;
+           border-left-width:4px; font-size:15px}
+  .callout b:first-child{display:inline}
+  .c-key{background:#eff6ff; border-color:#bfdbfe; border-left-color:#2563eb}
+  .c-why{background:#ecfdf5; border-color:#bbf7d0; border-left-color:#059669}
+  .c-analogy{background:#faf5ff; border-color:#e9d5ff; border-left-color:#9333ea}
+  .c-trap{background:#fff7ed; border-color:#fed7aa; border-left-color:#ea580c}
+  .c-deep{background:#f8fafc; border-color:#e2e8f0; border-left-color:#475569}
+  .c-key b:first-child{color:#1d4ed8} .c-why b:first-child{color:#047857}
+  .c-analogy b:first-child{color:#7e22ce} .c-trap b:first-child{color:#c2410c}
+  .c-deep b:first-child{color:#334155}
+
+  /* diagrams */
+  figure.diagram{margin:20px 0; background:#fcfcfe; border:1px solid var(--line);
+                 border-radius:12px; padding:16px 14px 10px}
+  figure.diagram svg{display:block; width:100%; height:auto}
+  figure.diagram figcaption{margin-top:8px; font-size:13px; color:var(--muted); text-align:center; font-style:italic}
+  .diagram text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; fill:#1e293b}
+  .d-hw{fill:#334155} .d-hyp{fill:#6d28d9} .d-vm{fill:#0d9488}
+  .d-host{fill:#b45309} .d-app{fill:#2563eb} .d-muted{fill:#94a3b8}
+  .wt{fill:#fff; font-weight:600} .dt{fill:#1e293b} .lbl{font-weight:700}
+  .ann{fill:#475569; font-style:italic}
+  .edge{fill:none; stroke:var(--line-strong); stroke-width:1.5}
+  .flow{fill:none; stroke:#475569; stroke-width:2}
+  .flow-red{fill:none; stroke:#ea580c; stroke-width:2.4}
+  .flow-grn{fill:none; stroke:#0d9488; stroke-width:2.4}
+  .panel{fill:#ffffff; stroke:#e2e8f0; stroke-width:1.5}
+  .panel-t{font-weight:800; fill:#0f172a}
+
+  /* legend */
+  .legend{display:flex; flex-wrap:wrap; gap:14px; margin:8px 0 2px; font-size:13px; color:var(--ink-soft)}
+  .legend span{display:inline-flex; align-items:center; gap:6px}
+  .sw{width:13px; height:13px; border-radius:3px; display:inline-block}
+
+  footer{max-width:var(--maxw); color:var(--muted); font-size:13px; margin:26px auto 0; padding:0 4px}
+  .toplink{display:inline-block; margin-top:8px; font-size:13px}
+
+  @media (max-width:880px){
+    .layout{flex-direction:column; padding:16px 12px 60px}
+    .toc{position:static; width:100%; flex-basis:auto; max-height:none}
+    .toc ol{display:flex; flex-wrap:wrap; gap:4px}
+    .toc .sub{padding-left:9px}
+    main{max-width:100%}
+    .card{padding:20px 16px}
+    .hero{padding:22px 20px}
+    .hero h1{font-size:24px}
+  }
+  @media print{
+    body{background:#fff} .toc{display:none} .layout{display:block; max-width:none; padding:0}
+    .card,.hero{box-shadow:none; break-inside:avoid} .callout,table,figure{break-inside:avoid}
+  }
+</style>
+<link rel="stylesheet" href="mobile.css">
+</head>
+<body>
+<div class="layout">
+
+  <!-- ===================== SIDEBAR TOC ===================== -->
+  <nav class="toc" aria-label="Contents">
+    <h2>Contents</h2>
+    <ol>
+      <li><a href="#top">Overview &amp; scope</a></li>
+      <li><a href="#foundations">1 · Foundations: VMs &amp; virtualization</a></li>
+      <li><a href="#hypervisor">2 · Hypervisor: types &amp; characteristics</a></li>
+      <li><a href="#cpu">3 · CPU virtualization</a></li>
+      <li><a href="#memory">4 · Memory virtualization</a></li>
+      <li><a href="#io-kvm" class="sub">5 · I/O virtualization &amp; KVM</a></li>
+      <li><a href="#glossary">Glossary</a></li>
+    </ol>
+  </nav>
+
+  <main id="top">
+    <!-- ===================== HERO ===================== -->
+    <header class="hero">
+      <p class="eyebrow">Cloud Computing · Midterm Study Guide</p>
+      <h1>Introduction to Compute Virtualization — Part 1</h1>
+      <p class="sub">Lecture 02 · A deep, exam-focused walkthrough of every concept in the deck — with diagrams and a glossary.</p>
+      <div class="meta">
+        <span class="chip">Source: Lecture 02.pptx (41 slides)</span>
+        <span class="chip">VMs · Hypervisors · CPU · Memory</span>
+        <span class="chip">Comprehensive depth</span>
+      </div>
+    </header>
+
+    <!-- ===================== SCOPE NOTE ===================== -->
+    <section class="card scope" aria-label="Scope">
+      <h3 style="margin-top:0">How to use this guide &amp; a scope note</h3>
+      <p>This guide reorganizes Lecture 02 into five logical sections and explains the <em>mechanisms</em> behind each idea, not just the definitions. Color-coded boxes flag <b>key ideas</b>, <b>why it matters</b>, <b>analogies</b>, <b>exam traps</b>, and <b>beyond-the-slides</b> background.</p>
+      <div class="callout c-trap"><b>Scope note (important).</b> The deck's stated <i>objectives</i> (slide 3) and <i>agenda</i> (slide 4) promise five topics — virtualization, CPU, memory, I/O, and KVM — but the actual Part&nbsp;1 slides <b>end at memory virtualization</b> (slide 40; slide 41 is blank). So <b>I/O virtualization and KVM are listed but never taught in these slides</b> — they belong to Part&nbsp;2 / a later lecture. Section 5 gives a concise, clearly-labelled primer on them because they are stated learning objectives and likely fair game on the midterm, but it is background, not Part&nbsp;1 content.</div>
+      <div class="legend" aria-label="Diagram color key">
+        <span><i class="sw" style="background:var(--hw)"></i>Hardware</span>
+        <span><i class="sw" style="background:var(--hyp)"></i>Hypervisor / VMM</span>
+        <span><i class="sw" style="background:var(--vm)"></i>Guest OS / VM</span>
+        <span><i class="sw" style="background:var(--host)"></i>Host OS</span>
+        <span><i class="sw" style="background:var(--app)"></i>Application</span>
+      </div>
+    </section>
+
+    <!-- ===================== SECTION 1: FOUNDATIONS ===================== -->
+    <section class="card">
+<h3 id="foundations">1. Foundations: VMs, Virtualization &amp; Core Concepts</h3>
+
+<p>Cloud Computing 1.0 was, in essence, virtualization, and that layer is still the foundation everything else in this course sits on. Before you can reason about elasticity, multi-tenancy, or hypervisor scheduling, you need a precise mental model of what a virtual machine <i>is</i> and what the virtualization layer actually does to the hardware beneath it. This section builds that model from the ground up.</p>
+
+<h4>1.1 What is a Virtual Machine?</h4>
+
+<p>A <b>virtual machine (VM)</b> is software that runs programs and applications without being tied to one specific physical machine. On a single <b>host computer</b>, one or more <b>guest machines</b> run concurrently. Critically, each VM carries its own operating system and executes in isolation from its neighbours, even when they share the same physical host. The VMs draw on the host's physical resources — CPU cycles, memory, and network bandwidth — without being aware of one another.</p>
+
+<div class="callout c-key"><b>Key idea.</b> Three properties define a VM: (1) it runs its <i>own</i> guest OS, (2) it is <i>isolated</i> from other VMs, and (3) it <i>shares</i> one host's physical resources with them. Remove any one and it is no longer a VM in the virtualization sense. Ordinary processes share resources and are partly isolated, but they do <i>not</i> each run their own OS kernel — that dedicated guest OS is what makes a VM a VM, and what separates it from a container or a plain process.</div>
+
+<h4>1.2 What is Virtualization?</h4>
+
+<p><b>Virtualization</b> is a technology that simulates hardware functionality in software, letting you create multiple VMs on one physical server. Because each VM is given its own simulated hardware, each can run an independent OS, so many operating systems run concurrently on a single machine — something impossible on bare metal, where the hardware hosts exactly one OS at a time.</p>
+
+<p>Slide 8 frames this with a useful abstraction: virtualization <b>converts physical servers into logical files</b>. A running VM is ultimately just a set of files on the host, falling into two categories:</p>
+
+<ul>
+<li><b>Configuration files</b> — describe the VM's virtual hardware: number of vCPUs, RAM size, virtual NICs, attached devices.</li>
+<li><b>User-data files</b> — the <b>virtual disk</b> the guest OS sees as a physical hard drive, holding the OS install and all user data.</li>
+</ul>
+
+<div class="callout c-deep"><b>Beyond the slides.</b> Real examples of those two file types: the config is VMware's <i>.vmx</i> or libvirt's domain XML; the virtual disk is a <i>.vmdk</i>, <i>.qcow2</i>, or <i>.vhdx</i> file. This "encapsulation as files" is why VMs are operationally powerful — because the whole machine state is just files, you can snapshot, clone, copy to another host, or roll it back, all meaningless for a physical box. So "creating a VM" really means: the hypervisor writes a config file, allocates a virtual disk, then boots a guest OS against that simulated hardware.</div>
+
+<h4>1.3 Why virtualization matters</h4>
+
+<p>The motivation is resource utilization. Cram multiple primary applications into one OS on one server and they tend to collide — competing for the same libraries, ports, and resources — causing <b>runtime conflicts</b> and <b>performance bottlenecks</b>. The old fix was one application per dedicated physical server, which removes the conflicts but leaves most machines idle most of the time: dismal utilization, high capital and power costs.</p>
+
+<div class="callout c-why"><b>Why it matters.</b> Virtualization dissolves the dilemma: run many VMs on one server, each with its own isolated OS and application. You get the isolation of dedicated servers <i>and</i> the high utilization of shared hardware. This consolidation is the economic engine that made large-scale cloud data centers viable.</div>
+
+<h4>1.4 Virtualization vs Cloud Computing</h4>
+
+<p>The lecture objectives single this out, and it is a perennial exam question. The two are related but not the same:</p>
+
+<ul>
+<li><b>Virtualization</b> is a <i>technology</i> — it abstracts physical hardware into VMs. It is a building block.</li>
+<li><b>Cloud computing</b> is a <i>service and business model</i> — on-demand self-service, elastic scaling, resource pooling, and metered ("pay-as-you-go") consumption delivered over a network. It is usually <i>built on top of</i> virtualization but adds orchestration, automation, billing, and a self-service interface.</li>
+</ul>
+
+<div class="callout c-trap"><b>Exam trap.</b> "Virtualization equals cloud computing" is false. You can virtualize a single laptop with VirtualBox and have zero cloud; conversely, a cloud can serve bare-metal or container workloads, not only VMs. Say it crisply: virtualization is a foundational <i>technology</i>; cloud computing is a <i>delivery model</i> that virtualization typically enables.</div>
+
+<h4>1.5 A brief history of compute virtualization</h4>
+
+<div class="callout c-deep"><b>Beyond the slides.</b> Slide 12 is only a title, so here are the load-bearing milestones (dates I am confident on; finer naming I flag):
+<ul>
+<li><b>1960s-70s — IBM mainframes.</b> IBM's CP/CMS line (CP-40, CP-67, later VM/370) on System/360 hardware pioneered running many OS instances at once. Its "control program" is the direct ancestor of the modern hypervisor.</li>
+<li><b>1974 — Popek &amp; Goldberg.</b> Their paper formalized the requirements for a virtualizable architecture (fidelity, performance, and safety/resource control) and the trap-and-emulate model.</li>
+<li><b>x86 was historically hard to virtualize.</b> Trap-and-emulate needs every privileged-behaviour instruction to trap when run unprivileged. x86 had "sensitive but not privileged" instructions that silently misbehaved instead of trapping, breaking the clean model.</li>
+<li><b>1998-99 — VMware.</b> Delivered practical x86 virtualization, using binary translation to rewrite the problematic instructions at runtime.</li>
+<li><b>Mid-2000s — hardware assist.</b> Intel VT-x and AMD-V added dedicated CPU modes so the hypervisor could trap-and-emulate cleanly, eliminating the need for binary translation and improving performance.</li>
+</ul>
+</div>
+
+<h4>1.6 Core concepts and terminology</h4>
+
+<p>The exam expects fluency with this vocabulary. The layers stack from physical hardware up to the application:</p>
+
+<figure class="diagram">
+<svg viewBox="0 0 760 392" role="img" aria-label="Virtualization layer stack: hardware, hypervisor, two guest machines each with a guest OS and application.">
+  <!-- guest machines -->
+  <rect class="panel" x="70" y="56" width="290" height="184" rx="12"/>
+  <text class="lbl" x="215" y="78" text-anchor="middle" font-size="14">Guest Machine 1 (VM)</text>
+  <rect class="d-app" x="92" y="92" width="246" height="54" rx="8"/>
+  <text class="wt" x="215" y="124" text-anchor="middle" font-size="14">Application</text>
+  <rect class="d-vm" x="92" y="158" width="246" height="62" rx="8"/>
+  <text class="wt" x="215" y="195" text-anchor="middle" font-size="14">Guest OS</text>
+
+  <rect class="panel" x="400" y="56" width="290" height="184" rx="12"/>
+  <text class="lbl" x="545" y="78" text-anchor="middle" font-size="14">Guest Machine 2 (VM)</text>
+  <rect class="d-app" x="422" y="92" width="246" height="54" rx="8"/>
+  <text class="wt" x="545" y="124" text-anchor="middle" font-size="14">Application</text>
+  <rect class="d-vm" x="422" y="158" width="246" height="62" rx="8"/>
+  <text class="wt" x="545" y="195" text-anchor="middle" font-size="14">Guest OS</text>
+
+  <!-- hypervisor -->
+  <rect class="d-hyp" x="70" y="256" width="620" height="50" rx="10"/>
+  <text class="wt" x="380" y="287" text-anchor="middle" font-size="15">Hypervisor (VMM — Virtual Machine Monitor)</text>
+
+  <!-- hardware -->
+  <rect class="d-hw" x="70" y="318" width="620" height="50" rx="10"/>
+  <text class="wt" x="380" y="349" text-anchor="middle" font-size="15">Hardware — Host Machine (Physical Server)</text>
+</svg>
+<figcaption>The virtualization stack: the hypervisor sits on the hardware and hosts many guest machines, each with its own guest OS and apps.</figcaption>
+</figure>
+
+<table>
+<tr><th>Term</th><th>Definition</th></tr>
+<tr><td><b>Physical Server / Host Machine</b></td><td>The physical computer that runs the VMs.</td></tr>
+<tr><td><b>Host OS</b></td><td>The operating system installed and running on the host machine.</td></tr>
+<tr><td><b>Hypervisor (VMM)</b></td><td>The virtualization software layer between host and guests; the <i>core</i> of virtualization. Also called the Virtual Machine Monitor / Manager.</td></tr>
+<tr><td><b>Guest Machine (VM)</b></td><td>A virtual machine created through virtualization.</td></tr>
+<tr><td><b>Guest OS</b></td><td>The operating system running inside a VM.</td></tr>
+<tr><td><b>Application</b></td><td>A program running on an OS — in the guest OS under virtualization, in the host OS traditionally.</td></tr>
+</table>
+
+<div class="callout c-key"><b>Key idea.</b> The <b>hypervisor</b> (<b>VMM</b>) is the heart of the whole scheme: it sits between the host hardware/OS and the guest machines, simulating hardware for each VM and arbitrating the real CPU, memory, and I/O among them.</div>
+
+<h4>1.7 Traditional vs virtualization architecture</h4>
+
+<p>Slide 15 contrasts the two stacks directly. In a <b>traditional (physical) architecture</b>, a host has just two layers bottom-to-top: hardware (the host machine) and the host OS, with applications installed straight into that one host OS. In a <b>virtualization architecture</b>, the stack grows: hardware (host machine), then the hypervisor, then guest machines, then a guest OS in each, with applications installed into the guest OS. Many guest machines can run on one host machine.</p>
+
+<figure class="diagram">
+<svg viewBox="0 0 820 408" role="img" aria-label="Traditional architecture versus virtualization architecture side by side.">
+  <!-- LEFT: traditional -->
+  <text class="panel-t" x="210" y="28" text-anchor="middle" font-size="15">Traditional (Physical)</text>
+  <rect class="d-app" x="48" y="120" width="98" height="150" rx="8"/>
+  <text class="wt" x="97" y="200" text-anchor="middle" font-size="13">App A</text>
+  <rect class="d-app" x="158" y="120" width="98" height="150" rx="8"/>
+  <text class="wt" x="207" y="200" text-anchor="middle" font-size="13">App B</text>
+  <rect class="d-app" x="268" y="120" width="98" height="150" rx="8"/>
+  <text class="wt" x="317" y="200" text-anchor="middle" font-size="13">App C</text>
+  <rect class="d-host" x="48" y="282" width="318" height="44" rx="9"/>
+  <text class="wt" x="207" y="310" text-anchor="middle" font-size="14">Host OS</text>
+  <rect class="d-hw" x="48" y="334" width="318" height="44" rx="9"/>
+  <text class="wt" x="207" y="362" text-anchor="middle" font-size="14">Hardware</text>
+  <text class="ann" x="207" y="398" text-anchor="middle" font-size="12.5">Apps share one OS → conflicts &amp; bottlenecks</text>
+
+  <!-- divider -->
+  <line x1="410" y1="60" x2="410" y2="380" stroke="#e2e8f0" stroke-width="1.5" stroke-dasharray="4 5"/>
+
+  <!-- RIGHT: virtualization -->
+  <text class="panel-t" x="612" y="28" text-anchor="middle" font-size="15">Virtualization</text>
+  <!-- 3 VMs -->
+  <g>
+    <rect class="panel" x="452" y="96" width="100" height="138" rx="9"/>
+    <rect class="d-app" x="462" y="106" width="80" height="48" rx="6"/><text class="wt" x="502" y="134" text-anchor="middle" font-size="11.5">App</text>
+    <rect class="d-vm" x="462" y="160" width="80" height="64" rx="6"/><text class="wt" x="502" y="188" text-anchor="middle" font-size="11.5">Guest</text><text class="wt" x="502" y="204" text-anchor="middle" font-size="11.5">OS</text>
+    <text class="ann" x="502" y="248" text-anchor="middle" font-size="11">VM1</text>
+  </g>
+  <g>
+    <rect class="panel" x="562" y="96" width="100" height="138" rx="9"/>
+    <rect class="d-app" x="572" y="106" width="80" height="48" rx="6"/><text class="wt" x="612" y="134" text-anchor="middle" font-size="11.5">App</text>
+    <rect class="d-vm" x="572" y="160" width="80" height="64" rx="6"/><text class="wt" x="612" y="188" text-anchor="middle" font-size="11.5">Guest</text><text class="wt" x="612" y="204" text-anchor="middle" font-size="11.5">OS</text>
+    <text class="ann" x="612" y="248" text-anchor="middle" font-size="11">VM2</text>
+  </g>
+  <g>
+    <rect class="panel" x="672" y="96" width="100" height="138" rx="9"/>
+    <rect class="d-app" x="682" y="106" width="80" height="48" rx="6"/><text class="wt" x="722" y="134" text-anchor="middle" font-size="11.5">App</text>
+    <rect class="d-vm" x="682" y="160" width="80" height="64" rx="6"/><text class="wt" x="722" y="188" text-anchor="middle" font-size="11.5">Guest</text><text class="wt" x="722" y="204" text-anchor="middle" font-size="11.5">OS</text>
+    <text class="ann" x="722" y="248" text-anchor="middle" font-size="11">VM3</text>
+  </g>
+  <rect class="d-hyp" x="452" y="282" width="320" height="44" rx="9"/>
+  <text class="wt" x="612" y="310" text-anchor="middle" font-size="14">Hypervisor (VMM)</text>
+  <rect class="d-hw" x="452" y="334" width="320" height="44" rx="9"/>
+  <text class="wt" x="612" y="362" text-anchor="middle" font-size="14">Hardware</text>
+  <text class="ann" x="612" y="398" text-anchor="middle" font-size="12.5">Each VM has its own OS → isolated, high utilization</text>
+</svg>
+<figcaption>Two layers (hardware + host OS) become four (hardware + hypervisor + guest machine + guest OS).</figcaption>
+</figure>
+
+<div class="callout c-analogy"><b>Analogy.</b> Traditional servers are single-family houses: one family (one OS) occupies the whole plot, and stuffing several families in means they fight over the one kitchen and bathroom (resource conflicts). Virtualization turns the plot into an apartment building: the hypervisor is the building infrastructure and landlord, giving each tenant (VM) a self-contained apartment with its own utilities (its own guest OS), all isolated, all on the same plot of land (one physical server).</div>
+    </section>
+
+    <!-- ===================== SECTION 2: HYPERVISOR ===================== -->
+    <section class="card">
+<h3 id="hypervisor">2. The Hypervisor: Types &amp; Characteristics</h3>
+
+<p>The <b>hypervisor</b> — formally the <b>Virtual Machine Monitor (VMM)</b> — is the thin software layer that creates and runs virtual machines. It sits between the physical hardware and the guest operating systems and arbitrates every request a VM makes for CPU time, memory, and I/O. Everything else in this lecture hangs off understanding what this layer is and how it is deployed.</p>
+
+<h4>What the VMM actually does</h4>
+
+<p>The slides give the VMM three core jobs:</p>
+
+<ul>
+<li><b>Identify, capture, and respond to privileged instructions.</b> When a guest OS issues a privileged CPU instruction or a protection instruction, the VMM intercepts it and decides how to satisfy it safely on the real hardware.</li>
+<li><b>Schedule VM queues</b> and return the physical hardware's processing results to the correct VM.</li>
+<li><b>Provision and manage virtual environments</b> — create VMs, hand each one its virtual hardware, and run the guest OS inside it.</li>
+</ul>
+
+<p>In short, the VMM manages all resources and all virtual environments. The slide frames it memorably: the VMM is <i>a complete OS born for virtualization</i>, whose only purpose is to control CPUs, memory, and I/O devices on behalf of its VMs.</p>
+
+<div class="callout c-key"><b>Key idea.</b> An ordinary OS multiplexes hardware among <i>processes</i>. A hypervisor multiplexes hardware among entire <i>operating systems</i>. That single jump — virtualizing the machine instead of the process — is what every later concept builds on.</div>
+
+<div class="callout c-deep"><b>Beyond the slides.</b> "Identify, capture, and respond to privileged instructions" is the classic <b>trap-and-emulate</b> model (Popek &amp; Goldberg, 1974). A guest kernel believes it runs in the most privileged CPU mode (ring 0) but is actually de-privileged. When it executes a sensitive instruction, the CPU <i>traps</i> into the VMM, which emulates the intended effect against the VM's virtual state. Modern CPUs add hardware assists (Intel VT-x, AMD-V) that make this trapping cheap — which is why virtualization overhead today is small.</div>
+
+<h4>Type 1 vs Type 2 — the core distinction</h4>
+
+<p>This is the single most exam-tested point in the lecture. The difference is simply <i>where the hypervisor sits and who owns the hardware</i>.</p>
+
+<figure class="diagram">
+<svg viewBox="0 0 820 432" role="img" aria-label="Type 1 bare-metal hypervisor versus Type 2 hosted hypervisor.">
+  <!-- LEFT Type 1 -->
+  <text class="panel-t" x="205" y="28" text-anchor="middle" font-size="15">Type 1 — Bare-metal</text>
+  <g>
+    <rect class="panel" x="46" y="110" width="96" height="150" rx="9"/>
+    <rect class="d-vm" x="56" y="150" width="76" height="64" rx="6"/><text class="wt" x="94" y="178" text-anchor="middle" font-size="11">Guest</text><text class="wt" x="94" y="193" text-anchor="middle" font-size="11">OS</text>
+    <text class="ann" x="94" y="128" text-anchor="middle" font-size="11">VM1</text>
+  </g>
+  <g>
+    <rect class="panel" x="156" y="110" width="96" height="150" rx="9"/>
+    <rect class="d-vm" x="166" y="150" width="76" height="64" rx="6"/><text class="wt" x="204" y="178" text-anchor="middle" font-size="11">Guest</text><text class="wt" x="204" y="193" text-anchor="middle" font-size="11">OS</text>
+    <text class="ann" x="204" y="128" text-anchor="middle" font-size="11">VM2</text>
+  </g>
+  <g>
+    <rect class="panel" x="266" y="110" width="96" height="150" rx="9"/>
+    <rect class="d-vm" x="276" y="150" width="76" height="64" rx="6"/><text class="wt" x="314" y="178" text-anchor="middle" font-size="11">Guest</text><text class="wt" x="314" y="193" text-anchor="middle" font-size="11">OS</text>
+    <text class="ann" x="314" y="128" text-anchor="middle" font-size="11">VM3</text>
+  </g>
+  <rect class="d-hyp" x="46" y="300" width="316" height="48" rx="9"/>
+  <text class="wt" x="204" y="329" text-anchor="middle" font-size="13.5">Type 1 Hypervisor (VMM)</text>
+  <rect class="d-hw" x="46" y="356" width="316" height="46" rx="9"/>
+  <text class="wt" x="204" y="384" text-anchor="middle" font-size="14">Hardware</text>
+  <text class="ann" x="204" y="60" text-anchor="middle" font-size="12">No host OS — direct hardware access</text>
+
+  <line x1="410" y1="48" x2="410" y2="404" stroke="#e2e8f0" stroke-width="1.5" stroke-dasharray="4 5"/>
+
+  <!-- RIGHT Type 2 -->
+  <text class="panel-t" x="612" y="28" text-anchor="middle" font-size="15">Type 2 — Hosted</text>
+  <g>
+    <rect class="panel" x="470" y="96" width="96" height="132" rx="9"/>
+    <rect class="d-vm" x="480" y="136" width="76" height="62" rx="6"/><text class="wt" x="518" y="163" text-anchor="middle" font-size="11">Guest</text><text class="wt" x="518" y="178" text-anchor="middle" font-size="11">OS</text>
+    <text class="ann" x="518" y="114" text-anchor="middle" font-size="11">VM1</text>
+  </g>
+  <g>
+    <rect class="panel" x="578" y="96" width="96" height="132" rx="9"/>
+    <rect class="d-vm" x="588" y="136" width="76" height="62" rx="6"/><text class="wt" x="626" y="163" text-anchor="middle" font-size="11">Guest</text><text class="wt" x="626" y="178" text-anchor="middle" font-size="11">OS</text>
+    <text class="ann" x="626" y="114" text-anchor="middle" font-size="11">VM2</text>
+  </g>
+  <rect class="d-hyp" x="470" y="246" width="204" height="46" rx="9"/>
+  <text class="wt" x="572" y="274" text-anchor="middle" font-size="12.5">Type 2 Hypervisor (app)</text>
+  <rect class="d-muted" x="686" y="246" width="86" height="46" rx="9"/>
+  <text class="wt" x="729" y="270" text-anchor="middle" font-size="11">Other</text><text class="wt" x="729" y="284" text-anchor="middle" font-size="11">app</text>
+  <rect class="d-host" x="470" y="300" width="302" height="46" rx="9"/>
+  <text class="wt" x="621" y="328" text-anchor="middle" font-size="14">Host OS (Windows / Linux)</text>
+  <rect class="d-hw" x="470" y="354" width="302" height="46" rx="9"/>
+  <text class="wt" x="621" y="382" text-anchor="middle" font-size="14">Hardware</text>
+  <text class="ann" x="621" y="60" text-anchor="middle" font-size="12">Runs as an app on the host OS</text>
+</svg>
+<figcaption>Type 1 installs directly on hardware (no host OS). Type 2 runs as an ordinary application on top of a host OS, which owns the hardware.</figcaption>
+</figure>
+
+<p><b>Type 1</b>, the <b>bare-metal</b> hypervisor, installs directly on the physical hardware. There is no underlying host OS — the hypervisor <i>is</i> a stripped-down, customized host OS whose sole function is to be the VMM, running no general applications. It owns the hardware outright and converts host resources into virtual resources for each guest. Products: VMware ESX(i) Server, Citrix XenServer, and Huawei FusionCompute.</p>
+
+<p><b>Type 2</b>, the <b>hosted</b> hypervisor, installs as an ordinary application on top of a conventional host OS such as Windows or Linux. Here the <i>host OS</i> — not the hypervisor — owns and manages all hardware. The VMM obtains CPU, memory, and I/O by <i>calling the host OS's services</i>, then re-presents them to its VMs. Once a VM is created, the VMM typically runs and schedules it as just another host process. Products: VMware Workstation and Microsoft Virtual PC.</p>
+
+<table>
+<thead>
+<tr><th>Dimension</th><th>Type 1 (Bare-metal)</th><th>Type 2 (Hosted)</th></tr>
+</thead>
+<tbody>
+<tr><td>Architecture</td><td>Installed directly on hardware</td><td>An app running on top of a host OS</td></tr>
+<tr><td>Who owns the hardware</td><td>The hypervisor itself</td><td>The host OS</td></tr>
+<tr><td>How it gets resources</td><td>Direct hardware access</td><td>Calls host OS services</td></tr>
+<tr><td>Performance / overhead</td><td>Low overhead, near-native</td><td>Higher overhead (extra OS layer)</td></tr>
+<tr><td>Resource ceiling</td><td>Full server resources</td><td>Shared with host OS &rarr; limited</td></tr>
+<tr><td>Development difficulty</td><td>Hard — must build the virtualization kernel</td><td>Easy to implement</td></tr>
+<tr><td>Typical use</td><td>Production data centers, cloud</td><td>Desktops, dev/test, labs</td></tr>
+<tr><td>Examples</td><td>VMware ESX, XenServer, FusionCompute</td><td>VMware Workstation, Virtual PC</td></tr>
+</tbody>
+</table>
+
+<div class="callout c-why"><b>Why it matters.</b> Type 2's extra host-OS layer is the source of both its strengths and its weaknesses. Easy to install on your laptop (great for development), but every guest instruction may pass through two software stacks and competes with the host OS for CPU, RAM, storage, and network bandwidth. That is why clouds and data centers run Type 1: no host OS tax, predictable performance, and the full machine available to VMs.</div>
+
+<div class="callout c-trap"><b>Exam trap.</b> Slide 19 says that in Type 1 "the guest OS runs as a process on the host." Read that carefully — the cleaner statement is that the VMM <i>schedules</i> VMs (and their vCPUs) onto physical CPUs. The literal "runs as a process" phrasing actually fits <b>Type 2</b>, where the VMM is itself an application and the host OS schedules each VM as a process (slide 20). Don't let the loose wording make you mix up which type has a host OS — Type 1 has none; Type 2 always does.</div>
+
+<div class="callout c-deep"><b>Beyond the slides.</b> <b>KVM</b> (Kernel-based Virtual Machine) blurs the line. It loads as a module into an existing Linux install (sounds Type 2), but once loaded it turns the Linux kernel <i>itself</i> into the hypervisor with direct, hardware-assisted access to the CPU (sounds Type 1). It is therefore often called a <b>hybrid</b> or "Type-1-ish" hypervisor. The two-type taxonomy is a teaching model, not a strict law.</div>
+
+<h4>The four characteristics of virtualization</h4>
+
+<p>Both Type 1 and Type 2 hypervisors exhibit the same four defining properties: <b>partitioning</b>, <b>isolation</b>, <b>encapsulation</b>, and <b>hardware independence</b>. Each one unlocks a concrete operational capability — that mapping is the high-value way to remember them.</p>
+
+<figure class="diagram">
+<svg viewBox="0 0 760 296" role="img" aria-label="The four characteristics of virtualization: partitioning, isolation, encapsulation, hardware independence.">
+  <g>
+    <rect x="20" y="20" width="350" height="120" rx="12" fill="#ecfdfa" stroke="#99f6e4" stroke-width="1.5"/>
+    <rect class="d-vm" x="20" y="20" width="8" height="120" rx="4"/>
+    <text class="lbl" x="44" y="50" font-size="15.5" fill="#0f766e">Partitioning</text>
+    <text x="44" y="78" font-size="13" fill="#334155">Split one server's resources</text>
+    <text x="44" y="98" font-size="13" fill="#334155">among many VMs, each with</text>
+    <text x="44" y="118" font-size="13" fill="#334155">its own OS. → utilization</text>
+  </g>
+  <g>
+    <rect x="390" y="20" width="350" height="120" rx="12" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.5"/>
+    <rect class="d-app" x="390" y="20" width="8" height="120" rx="4"/>
+    <text class="lbl" x="414" y="50" font-size="15.5" fill="#1d4ed8">Isolation</text>
+    <text x="414" y="78" font-size="13" fill="#334155">VMs are logically sealed off.</text>
+    <text x="414" y="98" font-size="13" fill="#334155">One crashing or infected VM</text>
+    <text x="414" y="118" font-size="13" fill="#334155">cannot affect the others. + QoS</text>
+  </g>
+  <g>
+    <rect x="20" y="156" width="350" height="120" rx="12" fill="#faf5ff" stroke="#e9d5ff" stroke-width="1.5"/>
+    <rect class="d-hyp" x="20" y="156" width="8" height="120" rx="4"/>
+    <text class="lbl" x="44" y="186" font-size="15.5" fill="#7e22ce">Encapsulation</text>
+    <text x="44" y="214" font-size="13" fill="#334155">A whole VM = a small set of</text>
+    <text x="44" y="234" font-size="13" fill="#334155">files (config + state).</text>
+    <text x="44" y="254" font-size="13" fill="#334155">→ snapshots, clones, backups</text>
+  </g>
+  <g>
+    <rect x="390" y="156" width="350" height="120" rx="12" fill="#fff7ed" stroke="#fed7aa" stroke-width="1.5"/>
+    <rect class="d-host" x="390" y="156" width="8" height="120" rx="4"/>
+    <text class="lbl" x="414" y="186" font-size="15.5" fill="#c2410c">Hardware independence</text>
+    <text x="414" y="214" font-size="13" fill="#334155">Those files run on any host</text>
+    <text x="414" y="234" font-size="13" fill="#334155">with the same VMM, regardless</text>
+    <text x="414" y="254" font-size="13" fill="#334155">of hardware. → migration</text>
+  </g>
+</svg>
+<figcaption>The four characteristics — and the operational capability each one unlocks.</figcaption>
+</figure>
+
+<table>
+<thead>
+<tr><th>Characteristic</th><th>What it means</th><th>What it unlocks</th></tr>
+</thead>
+<tbody>
+<tr><td>Partitioning</td><td>VMM splits one server's resources among many VMs, each with its own OS and virtual hardware</td><td>Consolidation &rarr; higher utilization</td></tr>
+<tr><td>Isolation</td><td>VMs are logically separated; a fault in one cannot reach another</td><td>Fault &amp; security containment + QoS</td></tr>
+<tr><td>Encapsulation</td><td>A VM is stored as a small set of files capturing its full state</td><td>Snapshots, clones, backups</td></tr>
+<tr><td>Hardware independence</td><td>Those files are decoupled from the physical box</td><td>Migration, live migration, HA</td></tr>
+</tbody>
+</table>
+
+<p><b>Partitioning</b> is the VMM's ability to allocate server resources to multiple VMs. Each VM runs an independent OS — the same as or different from its neighbors — and sees only its <i>own</i> virtual hardware (virtual NIC, virtual CPUs, virtual memory) handed to it by the VMM. Resource quotas per partition stop any one VM from overusing the box, so many applications safely coexist on one server.</p>
+
+<p><b>Isolation</b> means the VMs sharing a server are logically sealed off from one another. If one VM crashes — OS failure, application breakdown, or driver failure — its neighbors keep running as though each were on its own physical machine. Worms or viruses in one VM stay contained. You can also set minimum and maximum resource limits per VM so none can monopolize the host.</p>
+
+<p><b>Encapsulation</b> stores each VM as a group of hardware-independent files capturing its entire state: hardware configuration, BIOS configuration, and memory, disk, and CPU status. Copying those few files copies the whole machine — which is what makes saving, cloning, and ultimately moving a VM possible.</p>
+
+<p><b>Hardware independence</b> follows directly: because the VM is just files, it is fully decoupled from the underlying hardware. Copy its device, configuration, and disk files to another host and it runs there. The only requirement is that the same VMM runs on the target as on the source — the target's CPU model, memory size, and other specs are irrelevant.</p>
+
+<div class="callout c-analogy"><b>Analogy.</b> The slides compare this to editing a Word file with Office 2007 on computer A (Windows 7), then copying it to computer B (Windows 10). As long as B also has Office 2007, the file opens — you never check B's CPU model or RAM. A VM is the document; the VMM is Office; the physical server is the PC.</div>
+
+<div class="callout c-why"><b>Why it matters.</b> These four properties are <i>why the cloud works</i>. Partitioning and isolation let providers pack many independent, fault-contained workloads densely onto each server (high utilization, strong tenant separation). Encapsulation and hardware independence let those workloads be snapshotted, cloned, and moved across hosts — enabling <b>live migration</b> (VMware vMotion), <b>high availability</b> (HA), and disaster recovery. Together they turn a rack of static servers into an elastic, movable pool of compute.</div>
+    </section>
+
+    <!-- ===================== SECTION 3: CPU ===================== -->
+    <section class="card">
+<h3 id="cpu">3. CPU Virtualization</h3>
+
+<p><b>Compute virtualization</b> (slide 29) rests on three pillars: <b>CPU virtualization</b>, <b>memory virtualization</b>, and <b>I/O virtualization</b>. This section covers the first and most conceptually loaded one — making one physical CPU safely pretend to be several, each running an operating system that <i>believes</i> it owns the hardware.</p>
+
+<h4>3.1 Protection rings: the privilege hierarchy</h4>
+
+<p>x86 CPUs enforce <b>hierarchical protection domains</b>, universally called <b>protection rings</b>, which exist for one reason: <b>isolation and safety</b>. There are four — <code>Ring 0</code>, <code>Ring 1</code>, <code>Ring 2</code>, <code>Ring 3</code> — ordered from <i>most</i> to <i>least</i> privilege. <code>Ring 0</code> has direct access to hardware and is normally occupied only by the OS kernel and device drivers. <code>Ring 3</code> has the least privilege; ordinary application programs run here.</p>
+
+<figure class="diagram">
+<svg viewBox="0 0 460 420" role="img" aria-label="Concentric CPU protection rings from Ring 3 outermost to Ring 0 innermost.">
+  <circle cx="230" cy="210" r="200" fill="#eef2ff" stroke="#c7d2fe" stroke-width="1.5"/>
+  <circle cx="230" cy="210" r="156" fill="#c7d2fe" stroke="#a5b4fc" stroke-width="1.5"/>
+  <circle cx="230" cy="210" r="110" fill="#818cf8" stroke="#6366f1" stroke-width="1.5"/>
+  <circle cx="230" cy="210" r="64"  fill="#4338ca" stroke="#3730a3" stroke-width="1.5"/>
+
+  <text x="230" y="40" text-anchor="middle" font-size="13" font-weight="700" fill="#3730a3">Ring 3 — Applications (least privilege)</text>
+  <text x="230" y="88" text-anchor="middle" font-size="12.5" font-weight="700" fill="#3730a3">Ring 2 — (unused)</text>
+  <text x="230" y="134" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e1b4b">Ring 1 — Guest OS (when virtualized)</text>
+  <text x="230" y="200" text-anchor="middle" font-size="13" font-weight="800" fill="#ffffff">Ring 0</text>
+  <text x="230" y="220" text-anchor="middle" font-size="11.5" fill="#e0e7ff">Kernel /</text>
+  <text x="230" y="236" text-anchor="middle" font-size="11.5" fill="#e0e7ff">Hypervisor</text>
+
+  <!-- privilege arrow -->
+  <line x1="436" y1="210" x2="300" y2="210" class="flow" marker-end="url(#arrRing)"/>
+  <text x="430" y="196" text-anchor="end" font-size="12" class="ann">more privilege →</text>
+  <defs>
+    <marker id="arrRing" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+      <path d="M0,0 L9,4.5 L0,9 z" fill="#475569"/>
+    </marker>
+  </defs>
+</svg>
+<figcaption>Four rings, most-privileged at the center. Mainstream OSes use only Ring 0 (kernel) and Ring 3 (apps); a hypervisor can borrow the unused Ring 1 for a guest kernel.</figcaption>
+</figure>
+
+<p>Slide 32 gives the canonical example: a program that wants to switch on the camera cannot poke the device itself. It must <b>request a Ring 0 driver</b> to act on its behalf; a direct hardware access from <code>Ring 3</code> is simply rejected by the CPU. This underlies the two instruction classes on a normal host (slide 33):</p>
+
+<ul>
+<li><b>Privileged instructions</b> — manipulate and manage key system resources (interrupt flags, page tables, I/O). Executable <i>only</i> at the highest privilege level, <code>Ring 0</code>.</li>
+<li><b>Common instructions</b> — ordinary arithmetic, in-bounds memory access, branching. Executable at the common level, <code>Ring 3</code>.</li>
+</ul>
+
+<div class="callout c-trap"><b>Exam trap.</b> Although four rings exist, mainstream operating systems (Linux, Windows) use only <b>two</b>: <code>Ring 0</code> for the kernel and <code>Ring 3</code> for user space. <code>Ring 1</code> and <code>Ring 2</code> sit unused on bare metal — which is precisely why a hypervisor can borrow <code>Ring 1</code> to hold a guest kernel.</div>
+
+<h4>3.2 The core problem of x86 CPU virtualization</h4>
+
+<div class="callout c-key"><b>Key idea.</b> A guest OS was written assuming it runs in <code>Ring 0</code>. But under a hypervisor, <code>Ring 0</code> belongs to the <b>hypervisor</b> — it must keep ultimate control. So the guest kernel is <b>deprivileged</b> ("ring deprivileging"): pushed down to <code>Ring 1</code> (as the slide diagrams show) while still <i>thinking</i> it owns <code>Ring 0</code>. Everything below is a strategy for managing that lie.</div>
+
+<div class="callout c-deep"><b>Beyond the slides.</b> The classical recipe is <b>trap-and-emulate</b>. Run the guest directly on the CPU; because it sits in <code>Ring 1</code>, any privileged instruction it issues <b>traps</b> (raises a fault). The hypervisor catches the trap, <b>emulates</b> the instruction against the VM's virtual hardware, and resumes. Common instructions run natively at full speed — only the rare privileged ones pay a cost. <b>Popek &amp; Goldberg</b> (1974) proved this works only if every <b>sensitive</b> instruction is also <b>privileged</b> (sensitive &sube; privileged).</div>
+
+<div class="callout c-trap"><b>Exam trap.</b> <b>Sensitive &ne; privileged.</b> "Privileged" is about <i>trapping behaviour</i> — does it fault outside <code>Ring 0</code>? "Sensitive" is about <i>effect</i> — does it read or change system/privilege state? They are not synonyms, and classic x86 is hard to virtualize exactly because some sensitive instructions are <i>not</i> privileged.</div>
+
+<p>Classic 32-bit x86 contained roughly <b>17 sensitive-but-unprivileged instructions</b>. Run at <code>Ring 0</code> they manage real system state; run at <code>Ring 1</code>/<code>Ring 3</code> they do <b>not</b> trap — they fail <i>silently</i>, returning wrong results instead of faulting. The textbook case is <code>POPF</code>: in the kernel it sets the interrupt-enable flag (<code>IF</code>); deprivileged, it quietly discards the <code>IF</code> change with no fault at all. A guest kernel toggling interrupts this way gets neither the effect nor an error, and trap-and-emulate is blind to it. Others include <code>PUSHF</code>, <code>SGDT</code>, <code>SIDT</code>, <code>SLDT</code>, and <code>SMSW</code>. This single architectural gap is <i>why</i> the two techniques below had to be invented.</p>
+
+<h4>3.3 Full virtualization (binary translation — VMware)</h4>
+
+<p><b>Full virtualization</b> was first proposed and implemented by <b>VMware</b> (slide 34). Its answer to the non-trapping instructions is <b>binary translation</b>: the VMM intercepts the guest kernel's instruction stream and rewrites it on the fly. As the slide states, all OS requests from the VM are forwarded to the VMM, which scans them; when it detects <b>privileged or sensitive</b> instructions, those are <b>trapped into the VMM and emulated</b>, then scheduled onto the CPU's privilege level, while plain program instructions run at the non-privilege level. It is called "full" because <i>every</i> instruction stream from the VM must be filtered.</p>
+
+<p>In practice VMware does not blindly translate everything: unprivileged <b>user-mode</b> code runs <b>natively</b> (direct execution) at <code>Ring 3</code>, and only the guest <b>kernel</b> stream is binary-translated, with dangerous instructions swapped for safe sequences that call into the VMM — in effect a live translator rephrasing each risky instruction before it can reach the hardware. The decisive win is that the <b>guest OS is completely unmodified</b>: stock Windows or any closed-source OS runs as-is.</p>
+
+<p><b>Disadvantages</b> (slide 35): the constant scan-and-rewrite causes a <b>large performance loss</b>, and the translation engine makes the VMM far more <b>complex to develop</b>. These costs are exactly what motivated Xen's alternative.</p>
+
+<h4>3.4 Paravirtualization (hypercalls — Xen)</h4>
+
+<p><b>Xen</b> introduced <b>paravirtualization</b> to escape full virtualization's overhead (slides 35–36). The trick: if the guest OS can be <b>modified</b> to <i>know</i> it is virtualized, it need not be tricked at all. The guest kernel is patched so that, instead of executing a sensitive instruction, it issues an explicit <b>hypercall</b> straight into the hypervisor to request the operation. Non-sensitive program instructions still run directly at the CPU non-privilege level.</p>
+
+<figure class="diagram">
+<svg viewBox="0 0 840 446" role="img" aria-label="Full virtualization versus paravirtualization instruction flow.">
+  <defs>
+    <marker id="arrFV" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#ea580c"/></marker>
+    <marker id="arrPV" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#0d9488"/></marker>
+    <marker id="arrN" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#475569"/></marker>
+  </defs>
+
+  <!-- LEFT: full virtualization -->
+  <text class="panel-t" x="205" y="26" text-anchor="middle" font-size="15">Full virtualization</text>
+  <text class="ann" x="205" y="46" text-anchor="middle" font-size="12">Guest OS unmodified · VMware</text>
+  <rect class="d-app" x="60" y="64" width="290" height="46" rx="8"/><text class="wt" x="205" y="92" text-anchor="middle" font-size="13.5">Application — Ring 3</text>
+  <rect class="d-vm" x="60" y="150" width="290" height="50" rx="8"/><text class="wt" x="205" y="173" text-anchor="middle" font-size="13.5">Guest OS (unmodified)</text><text class="wt" x="205" y="190" text-anchor="middle" font-size="11.5">Ring 1</text>
+  <rect class="d-hyp" x="60" y="300" width="290" height="50" rx="8"/><text class="wt" x="205" y="323" text-anchor="middle" font-size="13.5">Hypervisor (VMM)</text><text class="wt" x="205" y="340" text-anchor="middle" font-size="11.5">Ring 0 · binary translation</text>
+  <rect class="d-hw" x="60" y="372" width="290" height="44" rx="8"/><text class="wt" x="205" y="399" text-anchor="middle" font-size="13.5">Hardware</text>
+  <!-- user instr native: app down left edge to hardware -->
+  <path d="M70,110 L40,110 L40,394 L56,394" class="flow" marker-end="url(#arrN)"/>
+  <text x="34" y="255" text-anchor="middle" font-size="10.5" class="ann" transform="rotate(-90 34 255)">user instr (native)</text>
+  <!-- guest privileged -> hypervisor -->
+  <path d="M205,200 L205,296" class="flow-red" marker-end="url(#arrFV)"/>
+  <text x="214" y="252" font-size="10.5" fill="#c2410c">privileged / sensitive</text>
+  <text x="214" y="266" font-size="10.5" fill="#c2410c">→ trapped &amp; translated</text>
+  <!-- hypervisor -> hardware -->
+  <path d="M205,350 L205,368" class="flow-red" marker-end="url(#arrFV)"/>
+
+  <line x1="420" y1="40" x2="420" y2="416" stroke="#e2e8f0" stroke-width="1.5" stroke-dasharray="4 5"/>
+
+  <!-- RIGHT: paravirtualization -->
+  <text class="panel-t" x="625" y="26" text-anchor="middle" font-size="15">Paravirtualization</text>
+  <text class="ann" x="625" y="46" text-anchor="middle" font-size="12">Guest OS modified · Xen</text>
+  <rect class="d-app" x="480" y="64" width="290" height="46" rx="8"/><text class="wt" x="625" y="92" text-anchor="middle" font-size="13.5">Application — Ring 3</text>
+  <rect class="d-vm" x="480" y="150" width="290" height="50" rx="8"/><text class="wt" x="625" y="173" text-anchor="middle" font-size="13.5">Paravirtualized Guest OS</text><text class="wt" x="625" y="190" text-anchor="middle" font-size="11.5">Ring 1 (modified)</text>
+  <rect class="d-hyp" x="480" y="300" width="290" height="50" rx="8"/><text class="wt" x="625" y="328" text-anchor="middle" font-size="13.5">Hypervisor (VMM) — Ring 0</text>
+  <rect class="d-hw" x="480" y="372" width="290" height="44" rx="8"/><text class="wt" x="625" y="399" text-anchor="middle" font-size="13.5">Hardware</text>
+  <path d="M490,110 L460,110 L460,394 L476,394" class="flow" marker-end="url(#arrN)"/>
+  <text x="454" y="255" text-anchor="middle" font-size="10.5" class="ann" transform="rotate(-90 454 255)">user instr (native)</text>
+  <path d="M625,200 L625,296" class="flow-grn" marker-end="url(#arrPV)"/>
+  <text x="634" y="258" font-size="10.5" fill="#0f766e">hypercall</text>
+  <path d="M625,350 L625,368" class="flow-grn" marker-end="url(#arrPV)"/>
+</svg>
+<figcaption>Both run user code natively. Full virtualization traps &amp; binary-translates the unmodified kernel's sensitive instructions; paravirtualization replaces them with explicit hypercalls from a modified kernel.</figcaption>
+</figure>
+
+<div class="callout c-analogy"><b>Analogy.</b> A <b>hypercall</b> is to the hypervisor what a <b>system call</b> is to the kernel. A user app traps into the kernel via a syscall to request a privileged service; a paravirtualized guest kernel calls "up" into the hypervisor via a hypercall. The difference is that the guest is now a <i>willing, cooperative</i> participant — no silent trickery, no instruction scanning.</div>
+
+<p><b>Advantages</b> (slide 37): multiple types of guest OS can run simultaneously, and because there is no expensive trapping or translation, performance is <b>close to a native, non-virtualized system</b>. <b>Disadvantages</b>: the guest kernel can be modified only if its <b>source is available</b>, so paravirtualization works for open-source systems like <b>Linux</b> but <b>not</b> stock <b>Windows</b>; and the modified kernel has <b>poor portability</b>, since it is now bound to a particular hypervisor's hypercall interface.</p>
+
+<div class="callout c-trap"><b>Exam trap.</b> The headline contrast: <b>full virtualization = unmodified guest + binary translation</b>; <b>paravirtualization = modified guest + hypercalls</b>. If a question stresses "stock/unmodified Windows," the answer is full (or hardware-assisted); if it stresses "near-native performance with a modified Linux guest," it is paravirtualization.</div>
+
+<h4>3.5 Hardware-assisted virtualization (how it actually works today)</h4>
+
+<div class="callout c-deep"><b>Beyond the slides.</b> The slides stop at two techniques, but production virtualization has largely moved to a <b>third</b>: <b>hardware-assisted virtualization</b>, via <b>Intel VT-x</b> and <b>AMD-V</b> (introduced ~2005). The CPU gains a new <b>root mode</b> (hypervisor) versus <b>non-root mode</b> (guest) — informally a <b>"Ring -1"</b> beneath <code>Ring 0</code>.</div>
+
+<p>With this extra mode the guest OS runs <b>unmodified</b> in a real <code>Ring 0</code> (inside non-root mode), so it gets the privilege it expects. The formerly non-trapping sensitive instructions now cause a <b>VM exit</b> — a hardware trap from non-root into the hypervisor in root mode — which is handled and followed by a <b>VM entry</b> back into the guest. State lives in a hardware control block (<code>VMCS</code> on Intel, <code>VMCB</code> on AMD). In effect the hardware <b>repairs</b> the x86 architecture so classic trap-and-emulate finally works with neither binary translation nor guest modification. This is the basis of <b>KVM</b> and of modern Xen, VMware, and Hyper-V.</p>
+
+<h4>3.6 Three approaches compared</h4>
+
+<table>
+<thead>
+<tr><th>Aspect</th><th>Full virtualization</th><th>Paravirtualization</th><th>Hardware-assisted</th></tr>
+</thead>
+<tbody>
+<tr><td><b>Guest modified?</b></td><td>No (unmodified)</td><td>Yes (kernel patched)</td><td>No (unmodified)</td></tr>
+<tr><td><b>Core mechanism</b></td><td>Binary translation of kernel stream; native user code</td><td>Hypercalls replace sensitive instructions</td><td>CPU root/non-root modes; sensitive instructions cause VM exits</td></tr>
+<tr><td><b>Performance</b></td><td>Lowest (scan + rewrite overhead)</td><td>Near-native (cooperative, low overhead)</td><td>High; improves each CPU generation</td></tr>
+<tr><td><b>Guest OS support</b></td><td>Any OS, incl. closed-source (Windows)</td><td>Open-source only (Linux); no stock Windows</td><td>Any OS, incl. closed-source</td></tr>
+<tr><td><b>Examples</b></td><td>VMware (early)</td><td>Xen (PV mode)</td><td>Intel VT-x / AMD-V, KVM, Xen HVM</td></tr>
+</tbody>
+</table>
+
+<div class="callout c-key"><b>Key idea.</b> All three solve the <i>same</i> problem — the guest wants <code>Ring 0</code> but cannot be trusted with unchecked control. They differ only in <i>where</i> the fix lives: in the <b>VMM</b> (binary translation), in the <b>guest OS</b> (hypercalls), or in the <b>CPU</b> itself (VT-x / AMD-V).</div>
+    </section>
+
+    <!-- ===================== SECTION 4 + 5: MEMORY, IO, KVM ===================== -->
+    <section class="card">
+<h3 id="memory">4. Memory Virtualization</h3>
+
+<p><b>Memory virtualization</b> centrally manages the physical RAM of a host and aggregates it into a single <b>virtualized memory pool</b> from which VMs are allocated memory. Architecturally, it inserts a <i>new layer of address spaces</i> between the guest and the hardware: each VM is handed what looks like its own contiguous physical memory and is "made to believe" it runs in real physical memory. In reality every guest access is relayed and remapped by the <b>VMM</b> (hypervisor), which stores the mapping between each guest's address space and the host's real machine memory.</p>
+
+<div class="callout c-key"><b>Key idea.</b> The guest OS keeps doing exactly what it always does — managing "physical" memory — except the "physical" memory it manages is itself a fiction maintained by the hypervisor. Virtualization works precisely because the guest never has to know.</div>
+
+<p><b>Three address spaces (slide 40).</b> Memory virtualization translates three kinds of address, and the slide's terminology is worth pinning down exactly:</p>
+
+<ul>
+<li><b>VA — VM memory address</b> (guest <i>virtual</i> address): what a process running inside the guest sees, e.g. a pointer in an application.</li>
+<li><b>PA — "physical" memory address</b> (guest-<i>physical</i> address): what the guest OS <i>thinks</i> is real RAM. It is numbered from zero and looks physical to the guest, yet it is still virtual from the host's point of view.</li>
+<li><b>MA — machine memory address</b>: an address in the host's actual DRAM chips. This is the only address the memory controller can really use.</li>
+</ul>
+
+<p>The direct translation path that must be supported so that many VMs can share one host is VA &rarr; PA &rarr; MA:</p>
+
+<figure class="diagram">
+<svg viewBox="0 0 820 280" role="img" aria-label="Memory address translation from guest virtual to guest physical to machine address.">
+  <defs>
+    <marker id="arrMem" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+  </defs>
+  <rect class="d-app" x="36" y="78" width="200" height="104" rx="10"/>
+  <text class="wt" x="136" y="112" text-anchor="middle" font-size="15">VA</text>
+  <text class="wt" x="136" y="134" text-anchor="middle" font-size="11.5">Guest virtual address</text>
+  <text class="wt" x="136" y="152" text-anchor="middle" font-size="11.5">(what a guest process sees)</text>
+
+  <rect class="d-vm" x="310" y="78" width="200" height="104" rx="10"/>
+  <text class="wt" x="410" y="108" text-anchor="middle" font-size="15">PA</text>
+  <text class="wt" x="410" y="130" text-anchor="middle" font-size="11.5">Guest "physical" address</text>
+  <text class="wt" x="410" y="148" text-anchor="middle" font-size="11.5">(what the guest OS thinks</text>
+  <text class="wt" x="410" y="164" text-anchor="middle" font-size="11.5">is real RAM)</text>
+
+  <rect class="d-hw" x="584" y="78" width="200" height="104" rx="10"/>
+  <text class="wt" x="684" y="112" text-anchor="middle" font-size="15">MA</text>
+  <text class="wt" x="684" y="134" text-anchor="middle" font-size="11.5">Machine address</text>
+  <text class="wt" x="684" y="152" text-anchor="middle" font-size="11.5">(real host DRAM)</text>
+
+  <path d="M236,130 L306,130" class="flow" marker-end="url(#arrMem)"/>
+  <text x="271" y="118" text-anchor="middle" font-size="11" fill="#1d4ed8" font-weight="700">Guest OS</text>
+  <text x="271" y="152" text-anchor="middle" font-size="10" class="ann">(page tables)</text>
+
+  <path d="M510,130 L580,130" class="flow" marker-end="url(#arrMem)"/>
+  <text x="545" y="118" text-anchor="middle" font-size="11" fill="#7e22ce" font-weight="700">Hypervisor</text>
+  <text x="545" y="152" text-anchor="middle" font-size="10" class="ann">(VMM)</text>
+
+  <!-- VA -> MA collapsed arrow -->
+  <path d="M136,182 C136,244 684,244 684,184" class="flow" stroke-dasharray="6 5" marker-end="url(#arrMem)"/>
+  <text x="410" y="238" text-anchor="middle" font-size="11.5" fill="#334155" font-weight="700">Hardware uses VA → MA directly (shadow page tables / EPT-NPT)</text>
+</svg>
+<figcaption>The guest OS owns VA→PA; the hypervisor owns PA→MA. But the MMU can only use one mapping, so the two steps must be collapsed into a direct VA→MA translation.</figcaption>
+</figure>
+
+<p>The <b>guest OS owns VA &rarr; PA</b> (it controls its own page tables, exactly as on bare metal). The guest OS <i>cannot</i> touch machine memory, so the <b>hypervisor owns PA &rarr; MA</b>. Critically, the CPU hardware can only consume a single mapping from a virtual address to a real machine address — so the genuinely usable translation is <b>VA &rarr; MA</b>, and someone must synthesize it from the two-step chain VA &rarr; PA &rarr; MA.</p>
+
+<div class="callout c-trap"><b>Exam trap.</b> The "PA / physical memory address" in this model is <i>not</i> real hardware RAM — it is the guest's <i>illusion</i> of physical memory. Real chip-level RAM is the <b>MA / machine address</b>. Confusing these is the most common mistake on this topic: remember three levels (VA &rarr; PA &rarr; MA), not two.</div>
+
+<p><b>The core problem.</b> A normal <code>MMU</code> and its page tables perform exactly <i>one</i> translation: virtual &rarr; physical. Virtualization stacks <i>two</i> translations (VA &rarr; PA, then PA &rarr; MA), but the hardware still does only one in a single page-table walk. The hypervisor must therefore <b>collapse the two-level chain into one</b> mapping the MMU can use.</p>
+
+<div class="callout c-why"><b>Why it matters.</b> Address translation sits on the hot path of <i>every instruction that touches memory</i>. If collapsing VA &rarr; PA &rarr; MA is slow, the entire VM is slow. This is why the two techniques below — and the hardware that eventually fixed them — dominate real-world VM memory performance.</div>
+
+<p><b>How the collapse is implemented</b> (background — the Part 1 deck states the VA &rarr; PA &rarr; MA requirement but never says <i>how</i> it is achieved; the two techniques below are standard exam material that lives beyond these slides):</p>
+
+<table>
+<thead><tr><th>Technique</th><th>Mechanism</th><th>Trade-off</th></tr></thead>
+<tbody>
+<tr><td><b>Shadow Page Tables</b> (software)</td><td>The VMM maintains a hidden <i>shadow</i> page table mapping <b>VA &rarr; MA</b> directly, kept in sync with the guest's own VA &rarr; PA tables. The guest tables are write-protected, so any guest update <i>traps</i> into the VMM, which patches the shadow copy.</td><td>Runs on any CPU, but every guest page-table edit and many faults cause a costly trap (VM exit). High overhead on fork/exec-heavy or multitasking guests; one shadow table per guest address space also costs memory.</td></tr>
+<tr><td><b>Hardware-assisted nested paging</b> (Intel <code>EPT</code> / AMD <code>NPT</code>, aka RVI)</td><td>A second hardware page table, managed by the hypervisor, holds PA &rarr; MA. The MMU performs a <b>two-dimensional walk</b>: it walks the guest's VA &rarr; PA tables and, at each step, walks the EPT/NPT down to MA — entirely in hardware.</td><td>No shadow tables and no trapping of guest page-table writes &rarr; far lower overhead. Cost: a TLB miss is more expensive (a 2-D walk is many more memory accesses), mitigated by large pages and tagged TLBs.</td></tr>
+</tbody>
+</table>
+
+<p>In both cases the <b>TLB</b> caches the final <b>VA &rarr; MA</b> result, so a translation pays the full cost only on a miss; hits run at native speed. Modern hypervisors (KVM, ESXi, Hyper-V) use nested paging by default and fall back to shadow tables only on CPUs that lack it.</p>
+
+<div class="callout c-deep"><b>Beyond the slides.</b> Because the host owns PA &rarr; MA, it can do things the guest never sees: <b>overcommit</b> (promise VMs more total RAM than physically exists, backed by host paging), <b>ballooning</b> (a guest driver hands idle pages back to the host under memory pressure), and <b>page sharing</b> (deduplicate identical pages across VMs). These realize slide 39's "memory pool" idea — memory is drawn from a shared pool rather than nailed 1:1 to hardware.</div>
+
+<h4 id="io-kvm">5. I/O Virtualization &amp; KVM (agenda items — not covered in the Part 1 slides)</h4>
+
+<div class="callout c-trap"><b>Scope warning (read this).</b> The lecture's <i>objectives</i> (slide 3) and <i>agenda</i> (slide 4) list "I/O Virtualization" and "Introduction to KVM," but the actual Part 1 slides <b>end at memory virtualization</b> (slide 40; slide 41 is blank). These two topics are <i>promised but never taught here</i> — they belong to Part 2 / a later lecture. The primer below is <b>background for completeness</b>, not content from these slides: learn it for the midterm, but do not expect it to match anything on the Part 1 deck.</div>
+
+<p><b>I/O virtualization.</b> A host has only a handful of physical NICs, disks, and controllers, yet every VM needs network and storage. I/O virtualization is how the hypervisor lets many guests share that limited physical hardware. Three standard approaches exist:</p>
+
+<table>
+<thead><tr><th>Approach</th><th>How it works</th><th>Performance</th><th>Trade-off</th></tr></thead>
+<tbody>
+<tr><td><b>Full device emulation</b></td><td>Software emulates a real, well-known device register-for-register (e.g. <code>QEMU</code> emulating an Intel <code>e1000</code> NIC). The guest uses its existing, unmodified driver.</td><td>Lowest</td><td>Maximum compatibility (no special driver), but every I/O operation traps into the emulator &rarr; slow.</td></tr>
+<tr><td><b>Paravirtualized drivers</b></td><td>The guest installs a virtualization-aware driver (e.g. <code>virtio</code>) that talks to the hypervisor over an efficient shared-memory ring instead of pretending to drive real hardware.</td><td>High</td><td>Much faster (fewer traps, batched I/O), but requires a special driver inside the guest.</td></tr>
+<tr><td><b>Passthrough / <code>SR-IOV</code></b></td><td>The VM gets near-direct access to a physical device, with DMA safely remapped by the <code>IOMMU</code> (Intel <code>VT-d</code> / AMD-Vi). SR-IOV splits one physical card into many "virtual functions," one per VM.</td><td>Near-native</td><td>Fastest, but binds the VM to specific hardware and complicates live migration; least flexible.</td></tr>
+</tbody>
+</table>
+
+<div class="callout c-analogy"><b>Analogy.</b> Emulation is a translator relaying every sentence (accurate, slow). Paravirtualization is both sides agreeing on a shorthand (fast, needs cooperation). Passthrough is handing the guest a direct phone line to the device (fastest, but it now depends on that exact phone).</div>
+
+<p><b>KVM (Kernel-based Virtual Machine).</b> KVM is a <b>Linux kernel module</b> (merged into the mainline kernel in 2007) that turns the running Linux kernel itself into a hypervisor. It relies on <b>hardware virtualization extensions</b> (<code>VT-x</code> / AMD-V) to run guest code directly on the CPU, and uses the nested paging (EPT/NPT) described above for memory. KVM handles only CPU and memory virtualization; it is typically paired with <b>QEMU</b> for device emulation and <b>virtio</b> for fast paravirtualized I/O, and is managed through <b>libvirt</b> (the <code>virsh</code> CLI, virt-manager, and most cloud stacks).</p>
+
+<div class="callout c-key"><b>Key idea — why KVM is called a hybrid.</b> A pure <b>Type 1</b> hypervisor runs on bare metal; a <b>Type 2</b> runs as an application on a host OS. KVM is both at once: there is a full Linux OS underneath (Type 2-like), yet the kernel module gives guests direct, hardware-accelerated CPU access with the kernel itself <i>acting as</i> the hypervisor (Type 1-like). Hence it is usually described as a hybrid of the two types.</div>
+    </section>
+
+    <!-- ===================== GLOSSARY ===================== -->
+    <section class="card">
+      <h3 id="glossary">Glossary — quick reference</h3>
+      <p>Every load-bearing term from the lecture (plus the background concepts used above), defined tightly for fast review.</p>
+      <table>
+        <thead><tr><th style="width:210px">Term</th><th>Definition</th></tr></thead>
+        <tbody>
+          <tr><td><b>Virtual Machine (VM)</b></td><td>Software that emulates a complete computer; runs its own guest OS, isolated from other VMs, sharing one host's physical resources.</td></tr>
+          <tr><td><b>Virtualization</b></td><td>Technology that simulates hardware so multiple VMs (each with its own OS) run on one physical server. A <i>technology</i>, not a service.</td></tr>
+          <tr><td><b>Cloud computing</b></td><td>A <i>service/delivery model</i> (on-demand, self-service, elastic, metered) usually built on top of virtualization. Not the same as virtualization.</td></tr>
+          <tr><td><b>Hypervisor / VMM</b></td><td>Virtual Machine Monitor — the software layer that creates, runs, schedules, and isolates VMs and arbitrates physical resources.</td></tr>
+          <tr><td><b>Host machine</b></td><td>The physical computer (physical server) that runs the VMs.</td></tr>
+          <tr><td><b>Host OS</b></td><td>The OS installed on the host machine (present in Type 2; absent in Type 1).</td></tr>
+          <tr><td><b>Guest machine</b></td><td>A VM created through virtualization.</td></tr>
+          <tr><td><b>Guest OS</b></td><td>The OS installed and running inside a VM.</td></tr>
+          <tr><td><b>Type 1 (bare-metal)</b></td><td>Hypervisor installed directly on hardware; no host OS. Low overhead. E.g. ESXi, XenServer, FusionCompute.</td></tr>
+          <tr><td><b>Type 2 (hosted)</b></td><td>Hypervisor running as an app on a host OS, which owns the hardware. Higher overhead. E.g. VMware Workstation, Virtual PC.</td></tr>
+          <tr><td><b>Partitioning</b></td><td>Allocating one server's resources across multiple VMs, each with its own OS and virtual hardware.</td></tr>
+          <tr><td><b>Isolation</b></td><td>VMs are logically separated; a crash, virus, or overuse in one cannot affect the others.</td></tr>
+          <tr><td><b>Encapsulation</b></td><td>A VM is stored as a small set of files (config + full state), enabling copy, snapshot, and clone.</td></tr>
+          <tr><td><b>Hardware independence</b></td><td>Encapsulated VM files are decoupled from physical hardware; they run on any host with the same VMM, enabling migration.</td></tr>
+          <tr><td><b>Protection rings</b></td><td>x86 CPU privilege levels Ring 0 (most, kernel/hardware) to Ring 3 (least, apps). Rings 1–2 usually unused.</td></tr>
+          <tr><td><b>Privileged instruction</b></td><td>Manages key system resources; executable only at Ring 0.</td></tr>
+          <tr><td><b>Common instruction</b></td><td>Ordinary instruction executable at Ring 3.</td></tr>
+          <tr><td><b>Sensitive instruction</b></td><td>One that reads/changes system/privilege state. On classic x86 some are <i>not</i> privileged, so they don't trap — the root virtualization problem.</td></tr>
+          <tr><td><b>Trap-and-emulate</b></td><td>Run guest directly; privileged instructions trap into the VMM, which emulates them. Works only if sensitive ⊆ privileged (Popek &amp; Goldberg).</td></tr>
+          <tr><td><b>Ring deprivileging</b></td><td>Pushing the guest kernel from Ring 0 down to Ring 1 so the hypervisor can hold Ring 0.</td></tr>
+          <tr><td><b>Full virtualization</b></td><td>Unmodified guest + <b>binary translation</b> of the kernel instruction stream (VMware). Compatible with any OS; higher overhead.</td></tr>
+          <tr><td><b>Binary translation</b></td><td>Rewriting the guest's problematic kernel instructions on the fly so they behave correctly under virtualization.</td></tr>
+          <tr><td><b>Paravirtualization</b></td><td>Modified, virtualization-aware guest that issues <b>hypercalls</b> instead of sensitive instructions (Xen). Near-native speed; open-source guests only.</td></tr>
+          <tr><td><b>Hypercall</b></td><td>An explicit call from a paravirtualized guest into the hypervisor — the hypervisor analogue of a system call.</td></tr>
+          <tr><td><b>Hardware-assisted virtualization</b></td><td>Intel VT-x / AMD-V add root/non-root CPU modes (a "Ring -1") so an unmodified guest runs in Ring 0 and sensitive instructions cause VM exits. Basis of modern KVM/Xen/VMware.</td></tr>
+          <tr><td><b>VM exit / VM entry</b></td><td>Hardware transition from guest (non-root) into the hypervisor (root) and back.</td></tr>
+          <tr><td><b>Memory virtualization</b></td><td>Pooling host RAM and giving each VM an illusory physical address space, with the VMM mapping it to real RAM.</td></tr>
+          <tr><td><b>VA / PA / MA</b></td><td>VM virtual address / guest "physical" address (an illusion) / machine address (real host DRAM). Path: VA → PA → MA.</td></tr>
+          <tr><td><b>Shadow page tables</b></td><td>Software VMM-maintained tables mapping VA → MA directly; guest table writes trap to keep them in sync. High overhead.</td></tr>
+          <tr><td><b>EPT / NPT (nested paging)</b></td><td>Hardware second-level page tables (Intel EPT / AMD NPT) that map PA → MA so the MMU walks both levels in hardware. Low overhead.</td></tr>
+          <tr><td><b>TLB</b></td><td>Translation Lookaside Buffer — caches final VA → MA translations so only misses pay the full walk cost.</td></tr>
+          <tr><td><b>I/O virtualization</b></td><td>Sharing limited physical NICs/disks among VMs via emulation, paravirtualized drivers (virtio), or passthrough/SR-IOV. <i>(Agenda item, not in Part 1 slides.)</i></td></tr>
+          <tr><td><b>virtio</b></td><td>Standard paravirtualized I/O driver interface for fast guest↔hypervisor device communication.</td></tr>
+          <tr><td><b>SR-IOV / IOMMU (VT-d)</b></td><td>Hardware that lets a VM access a physical device near-directly with safe DMA remapping; SR-IOV splits one card into many virtual functions.</td></tr>
+          <tr><td><b>KVM</b></td><td>Kernel-based Virtual Machine — a Linux kernel module turning Linux into a (hybrid Type 1/2) hypervisor; uses VT-x/AMD-V, paired with QEMU/virtio, managed by libvirt. <i>(Agenda item, not in Part 1 slides.)</i></td></tr>
+          <tr><td><b>QEMU</b></td><td>Emulator/virtualizer commonly paired with KVM to provide device emulation.</td></tr>
+          <tr><td><b>Live migration / HA</b></td><td>Moving a running VM between hosts (enabled by encapsulation + hardware independence); HA restarts VMs elsewhere on host failure.</td></tr>
+          <tr><td><b>Overcommit / Ballooning</b></td><td>Promising VMs more total RAM than physically exists; a balloon driver reclaims idle guest pages under pressure.</td></tr>
+        </tbody>
+      </table>
+      <a class="toplink" href="#top">↑ Back to top</a>
+    </section>
+
+    <footer>
+      Study guide generated from <b>Lecture 02.pptx</b> (41 slides) for midterm preparation. Sections 1–4 follow the deck directly; “beyond-the-slides” boxes and Section 5 add standard, accurate background (the deck's agenda lists I/O virtualization and KVM but the Part 1 slides stop at memory virtualization).
+    </footer>
+  </main>
+</div>
+
+<script>
+  // Active-section highlighting in the sidebar
+  (function(){
+    var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+    var map = {};
+    links.forEach(function(a){
+      var id = a.getAttribute('href').slice(1);
+      var el = document.getElementById(id);
+      if(el) map[id] = a;
+    });
+    var ids = Object.keys(map);
+    if(!ids.length || !('IntersectionObserver' in window)) return;
+    var visible = {};
+    var obs = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){ visible[e.target.id] = e.isIntersecting ? e.intersectionRatio : 0; });
+      var best=null, bestR=0;
+      ids.forEach(function(id){ if((visible[id]||0) > bestR){ bestR = visible[id]; best = id; } });
+      if(best){ links.forEach(function(a){a.classList.remove('active');}); map[best].classList.add('active'); }
+    }, {rootMargin:'-15% 0px -70% 0px', threshold:[0,.25,.5,1]});
+    ids.forEach(function(id){ obs.observe(document.getElementById(id)); });
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,1110 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 8: Cloud Computing Trends &mdash; Study Guide</title>
+<style>
+:root{
+  --bg:#f4f6fb; --surface:#ffffff; --surface-2:#f0f3fa; --ink:#1c2333; --ink-soft:#4a5568;
+  --muted:#737d92; --border:#e2e7f0; --accent:#4f46e5; --accent-soft:#eef0fe; --accent-ink:#3730a3;
+  --teal:#0e7490; --teal-soft:#e0f4f8; --trap:#dc2626; --trap-bg:#fef2f2; --trap-border:#fbcaca;
+  --src:#6d28d9; --src-bg:#f3effe; --code-bg:#0f172a; --code-ink:#e2e8f0;
+  --shadow:0 1px 2px rgba(16,24,40,.06),0 8px 24px rgba(16,24,40,.06);
+  --radius:14px; --maxw:1180px; --header-h:118px;
+}
+:root[data-theme="dark"]{
+  --bg:#0d1117; --surface:#161b27; --surface-2:#1c2330; --ink:#e7ecf5; --ink-soft:#c0c8d8;
+  --muted:#8a94a8; --border:#27303f; --accent:#818cf8; --accent-soft:#1e2440; --accent-ink:#c7cdff;
+  --teal:#22d3ee; --teal-soft:#0d2730; --trap:#f87171; --trap-bg:#2a1416; --trap-border:#5b2326;
+  --src:#c4b5fd; --src-bg:#221a3a; --code-bg:#0a0f1d; --code-ink:#dbe4f3;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  line-height:1.62;font-size:16.5px;-webkit-font-smoothing:antialiased}
+#progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--accent),var(--teal));z-index:60;transition:width .1s}
+header.site{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--surface) 88%,transparent);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+.header-in{max-width:var(--maxw);margin:0 auto;padding:14px 22px}
+.eyebrow{font-size:12.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin:0 0 2px}
+header.site h1{margin:0;font-size:23px;font-weight:800;letter-spacing:-.01em}
+.meta{margin-top:4px;color:var(--muted);font-size:13px;display:flex;gap:14px;flex-wrap:wrap}
+.meta b{color:var(--ink-soft);font-weight:600}
+.toolbar{display:flex;gap:8px;align-items:center;margin-top:11px;flex-wrap:wrap}
+.btn{border:1px solid var(--border);background:var(--surface);color:var(--ink-soft);
+  border-radius:9px;padding:7px 12px;font-size:13px;font-weight:600;cursor:pointer;transition:.15s}
+.btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+#filter{flex:1;min-width:160px;max-width:360px;border:1px solid var(--border);background:var(--surface);
+  color:var(--ink);border-radius:9px;padding:7px 12px;font-size:13.5px}
+#filter:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.layout{max-width:var(--maxw);margin:0 auto;padding:24px 22px 80px;display:grid;
+  grid-template-columns:288px minmax(0,1fr);gap:34px;align-items:start}
+.sidebar{position:sticky;top:calc(var(--header-h) + 12px)}
+.toc-wrap{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);box-shadow:var(--shadow)}
+.toc-toggle{display:none;cursor:pointer;font-weight:700;padding:12px 16px;list-style:none}
+.toc{padding:14px 8px 16px;max-height:calc(100vh - var(--header-h) - 48px);overflow:auto}
+.toc-list,.toc ul{list-style:none;margin:0;padding:0}
+.toc-part{margin:0 0 10px}
+.toc-part-link{display:block;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;
+  color:var(--muted);text-decoration:none;padding:7px 12px 5px}
+.toc-part-link:hover{color:var(--accent)}
+.toc-part ul li a{display:block;text-decoration:none;color:var(--ink-soft);font-size:13.6px;
+  padding:6px 12px 6px 16px;border-left:2px solid transparent;border-radius:0 7px 7px 0;transition:.12s}
+.toc-part ul li a:hover{background:var(--surface-2);color:var(--ink)}
+.toc-part ul li a.active{color:var(--accent);background:var(--accent-soft);border-left-color:var(--accent);font-weight:600}
+main{min-width:0}
+.part{margin-bottom:30px;scroll-margin-top:calc(var(--header-h) + 14px)}
+.part-title{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);
+  margin:6px 0 12px;padding-bottom:9px;border-bottom:2px solid var(--accent-soft)}
+.overview .part-title{color:var(--teal);border-color:var(--teal-soft)}
+.part-intro{color:var(--ink-soft);margin-bottom:16px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  margin:0 0 14px;box-shadow:var(--shadow);overflow:hidden;scroll-margin-top:calc(var(--header-h) + 14px)}
+.card-head{cursor:pointer;list-style:none;display:flex;align-items:center;gap:12px;
+  padding:15px 18px;font-weight:700;font-size:18px;user-select:none}
+.card-head::-webkit-details-marker{display:none}
+.card-title{flex:1}
+.chev{width:9px;height:9px;border-right:2.4px solid var(--muted);border-bottom:2.4px solid var(--muted);
+  transform:rotate(-45deg);transition:transform .2s;flex:none;margin-right:4px}
+.card[open] .chev{transform:rotate(45deg)}
+.card[open] .card-head{border-bottom:1px solid var(--border)}
+.card-head:hover .card-title{color:var(--accent)}
+.card-quiz .card-head{color:var(--teal)}
+.card-body{padding:6px 22px 20px}
+.card-body h3{font-size:15.5px;font-weight:750;margin:22px 0 8px;color:var(--ink);
+  padding-left:11px;border-left:3px solid var(--accent)}
+.card-body p{margin:11px 0}
+.card-body strong{color:var(--ink);font-weight:700}
+.card-body em{color:var(--ink-soft)}
+.card-body ul,.card-body ol{margin:11px 0;padding-left:24px}
+.card-body li{margin:5px 0}
+.card-body a{color:var(--accent)}
+p.src{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.02em;color:var(--src);
+  background:var(--src-bg);border-radius:999px;padding:3px 12px;margin:2px 0 6px}
+code{font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;font-size:.9em;
+  background:var(--surface-2);border:1px solid var(--border);border-radius:5px;padding:1px 6px}
+pre.diagram{background:var(--code-bg);color:var(--code-ink);border-radius:11px;padding:16px 18px;
+  overflow:auto;margin:15px 0;border:1px solid rgba(255,255,255,.06)}
+pre.diagram code{background:none;border:none;padding:0;color:inherit;font-size:12.8px;line-height:1.5;
+  white-space:pre;font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14.3px;
+  border:1px solid var(--border);border-radius:10px;overflow:hidden}
+thead th{background:var(--accent-soft);color:var(--accent-ink);text-align:left;font-weight:700;
+  padding:10px 13px;border-bottom:1px solid var(--border)}
+tbody td{padding:10px 13px;border-bottom:1px solid var(--border);vertical-align:top;color:var(--ink-soft)}
+tbody tr:nth-child(even){background:var(--surface-2)}
+tbody tr:last-child td{border-bottom:none}
+tbody td strong{color:var(--ink)}
+blockquote.trap{margin:16px 0;background:var(--trap-bg);border:1px solid var(--trap-border);
+  border-left:4px solid var(--trap);border-radius:10px;padding:12px 16px;color:var(--ink-soft)}
+blockquote.trap p{margin:4px 0}
+blockquote.trap strong:first-child{color:var(--trap)}
+.trap-inline{color:var(--trap);font-weight:700}
+.map{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0}
+.map-col{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow)}
+.map-h{font-weight:800;font-size:14.5px;color:var(--accent);line-height:1.3}
+.map-sub{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:3px 0 8px}
+.map-col ul{margin:0;padding-left:18px}
+.map-col li{margin:5px 0;font-size:13.6px;color:var(--ink-soft)}
+.howto{background:var(--teal-soft);border:1px solid var(--border);border-left:4px solid var(--teal);
+  border-radius:10px;padding:13px 16px;font-size:14px;color:var(--ink-soft)}
+.quiz-list{list-style:none;margin:6px 0 0;padding:0;counter-reset:none}
+.quiz-list li{margin:0 0 10px}
+details.qa{background:var(--surface-2);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+details.qa>summary{cursor:pointer;list-style:none;display:flex;gap:11px;align-items:flex-start;
+  padding:13px 15px;font-weight:600;color:var(--ink)}
+details.qa>summary::-webkit-details-marker{display:none}
+details.qa[open]>summary{border-bottom:1px dashed var(--border)}
+.qtext{flex:1}
+.tag{flex:none;font-size:11px;font-weight:800;border-radius:6px;padding:2px 8px;line-height:1.5;letter-spacing:.03em}
+.tag-q{background:var(--accent);color:#fff}
+.tag-a{background:var(--teal);color:#fff}
+.answer{display:flex;gap:11px;align-items:flex-start;padding:13px 15px;color:var(--ink-soft);font-size:14.6px}
+.answer>div{flex:1}
+#toTop{position:fixed;right:22px;bottom:22px;width:44px;height:44px;border-radius:50%;border:none;
+  background:var(--accent);color:#fff;font-size:20px;cursor:pointer;box-shadow:var(--shadow);
+  opacity:0;pointer-events:none;transition:.2s;z-index:40}
+#toTop.show{opacity:1;pointer-events:auto}
+footer.site{max-width:var(--maxw);margin:0 auto;padding:24px 22px 60px;color:var(--muted);font-size:13px;
+  border-top:1px solid var(--border)}
+@media (max-width:920px){
+  :root{--header-h:152px}
+  .layout{grid-template-columns:1fr;gap:16px}
+  .sidebar{position:static}
+  .toc-toggle{display:block}
+  .toc-wrap:not([open]) .toc{display:none}
+  .toc{max-height:60vh}
+  .map{grid-template-columns:1fr}
+}
+@media print{
+  header.site,.sidebar,#toTop,.toolbar,#progress{display:none!important}
+  .layout{display:block;padding:0}
+  .card,details.qa{break-inside:avoid;box-shadow:none}
+  pre.diagram{background:#fff;color:#000;border:1px solid #999}
+}
+</style>
+<link rel="stylesheet" href="mobile.css">
+</head>
+<body>
+<div id="progress"></div>
+<header class="site">
+  <div class="header-in">
+    <p class="eyebrow">Cloud Computing &middot; Midterm Study Guide</p>
+    <h1>Lecture 8 &mdash; Cloud Computing Trends</h1>
+    <div class="meta">
+      <span><b>Source:</b> Lecture 08.pptx</span>
+      <span><b>Slides:</b> 39</span>
+      <span><b>Topics:</b> IoT &middot; Big Data &middot; AI &middot; Containers/Docker &middot; Edge/Fog &middot; Microservices &middot; Serverless</span>
+      <span><b>~8,797 words</b></span>
+    </div>
+    <div class="toolbar">
+      <button class="btn" id="expandAll">Expand all</button>
+      <button class="btn" id="collapseAll">Collapse all</button>
+      <input id="filter" type="search" placeholder="Filter topics &amp; text&hellip;" autocomplete="off">
+      <button class="btn" id="themeBtn">Dark</button>
+    </div>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <details class="toc-wrap" open>
+      <summary class="toc-toggle">Contents</summary>
+      <nav class="toc" aria-label="Table of contents"><ul class="toc-list"><li class="toc-part"><a class="toc-part-link" href="#part-1">Part 1: Fields Related to Cloud Computing</a><ul><li><a href="#p1-the-internet-of-things-iot">The Internet of Things (IoT)</a></li>
+<li><a href="#p1-big-data">Big Data</a></li>
+<li><a href="#p1-artificial-intelligence-ai">Artificial Intelligence (AI)</a></li>
+<li><a href="#p1-how-it-all-fits-together-iot-big-data-ai-cloud">How It All Fits Together: IoT → Big Data → AI → Cloud</a></li>
+<li><a href="#p1-self-test-part-1">Self-test (Part 1)</a></li></ul></li>
+<li class="toc-part"><a class="toc-part-link" href="#part-2">Part 2: Cloud Computing Technologies &amp; Extensions</a><ul><li><a href="#p2-containerization">Containerization</a></li>
+<li><a href="#p2-docker">Docker</a></li>
+<li><a href="#p2-differences-between-containers-and-vms">Differences Between Containers and VMs</a></li>
+<li><a href="#p2-cloud-computing-disadvantages">Cloud Computing Disadvantages</a></li>
+<li><a href="#p2-cloud-computing-extensions-edge-fog-computing">Cloud Computing Extensions: Edge &amp; Fog Computing</a></li>
+<li><a href="#p2-self-test-part-2">Self-test (Part 2)</a></li></ul></li>
+<li class="toc-part"><a class="toc-part-link" href="#part-3">Part 3: Other Emerging Technologies — Microservices &amp; Serverless</a><ul><li><a href="#p3-microservices">Microservices</a></li>
+<li><a href="#p3-pros-and-cons-of-microservices">Pros and Cons of Microservices</a></li>
+<li><a href="#p3-serverless-computing">Serverless Computing</a></li>
+<li><a href="#p3-two-flavors-of-serverless-faas-vs-baas">Two Flavors of Serverless: FaaS vs BaaS</a></li>
+<li><a href="#p3-serverless-and-microservices-design-vs-run">Serverless and Microservices: Design vs Run</a></li>
+<li><a href="#p3-self-test-part-3">Self-test (Part 3)</a></li></ul></li></ul></nav>
+    </details>
+  </aside>
+  <main>
+    
+<section class="overview" id="overview">
+  <h2 class="part-title">The Big Picture</h2>
+  <p>Lecture 8 is a survey of the technology <strong>trends</strong> that surround cloud computing &mdash; what feeds it, what makes it efficient, and where computing is heading next. The deck (slide 2) organizes everything into <strong>three buckets</strong>. This guide keeps that structure and goes deep on each topic, with the exact slide wording you will be tested on, plus diagrams, comparison tables, and <span class="trap-inline">common-trap</span> warnings.</p>
+  <div class="map">
+    <div class="map-col">
+      <div class="map-h">1 &middot; Fields Related to Cloud Computing</div>
+      <div class="map-sub">slides 3&ndash;15</div>
+      <ul>
+        <li>Internet of Things (RFID, sensors, embedded systems)</li>
+        <li>Big Data (the 4 V&rsquo;s; data&rarr;information&rarr;knowledge&rarr;intelligence)</li>
+        <li>Artificial Intelligence (4 elements; applications)</li>
+        <li>How IoT, Big Data &amp; Cloud reinforce each other</li>
+        <li>The 5G era</li>
+      </ul>
+    </div>
+    <div class="map-col">
+      <div class="map-h">2 &middot; Cloud Computing Technologies</div>
+      <div class="map-sub">slides 16&ndash;22</div>
+      <ul>
+        <li>Containerization (OS-level virtualization)</li>
+        <li>Docker (application container engine)</li>
+        <li>Containers vs Virtual Machines</li>
+      </ul>
+    </div>
+    <div class="map-col">
+      <div class="map-h">3 &middot; Other Emerging Technologies</div>
+      <div class="map-sub">slides 23&ndash;38</div>
+      <ul>
+        <li>Cloud computing disadvantages</li>
+        <li>Edge &amp; Fog computing</li>
+        <li>Microservices (vs monolith)</li>
+        <li>Serverless (FaaS &amp; BaaS)</li>
+      </ul>
+    </div>
+  </div>
+  <div class="howto">
+    <strong>How to use this guide:</strong> every topic is a collapsible card &mdash; click a heading to fold it. Use <em>Expand / Collapse all</em> or the filter box in the toolbar, and the contents panel to jump around. Red boxes are exam traps; each Part ends with a click-to-reveal self-test.
+  </div>
+</section>
+
+    <section class="part" id="part-1"><h2 class="part-title">Part 1: Fields Related to Cloud Computing</h2><div class="part-intro"><p>Cloud computing does not exist in a vacuum. This section covers the three technology fields that surround and feed it — the <strong>Internet of Things (IoT)</strong>, <strong>Big Data</strong>, and <strong>Artificial Intelligence (AI)</strong> — and, crucially, how cloud computing binds them into a single pipeline. The exam will test both the individual definitions (often verbatim) and the <em>relationships</em> between them: IoT generates the data, big data organizes it, AI extracts value from it, and cloud computing supplies the elastic compute that makes all of this economically possible. Get the directions of dependency right and you have already answered half the questions in this part.</p></div><details class="card" id="p1-the-internet-of-things-iot" open><summary class="card-head"><span class="card-title">The Internet of Things (IoT)</span><span class="chev" aria-hidden="true"></span></summary><div class="card-body"><p class="src">Source slides: 3–5</p>
+<h3>What IoT is</h3>
+<p><strong>Intuition.</strong> Take the Internet — which historically connected <em>people and computers</em> — and extend it down into ordinary physical objects so that things can talk to each other and to us. A thermostat reporting temperature, a warehouse pallet announcing its location, a fridge tracking its contents: these are "things" on the Internet.</p>
+<p><strong>Precise definition (slide 3).</strong> "The Internet of Things (IoT) is the concept of connecting everything through the Internet, including all sorts of communication and interaction: people-people, people-things, and things-things."</p>
+<p>Note the three interaction modes the slide explicitly lists. They are an easy fill-in-the-blank target:</p>
+<table>
+<thead>
+<tr>
+<th>Interaction mode</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>People–people</td>
+<td>Traditional messaging / calls</td>
+</tr>
+<tr>
+<td>People–things</td>
+<td>A user checking a smart meter</td>
+</tr>
+<tr>
+<td>Things–things</td>
+<td>A sensor triggering an actuator automatically</td>
+</tr>
+</tbody>
+</table>
+<h3>How IoT relates to the Internet</h3>
+<p><strong>Definition / mechanism (slide 4).</strong> "IoT creates a network of things (or objects) that are connected over the Internet." The slide draws out two implications:</p>
+<ol>
+<li><strong>The Internet serves as the core and basis of IoT</strong>, while IoT is an <em>extension</em> of the Internet into physical devices and everyday objects. The Internet comes first; IoT is built on top of it.</li>
+<li><strong>IoT enables information exchanges and communication between objects</strong>, such as via radio frequency identification (RFID). As a result, "people can recognize, locate, track, monitor, and manage objects in IoT more intelligently."</li>
+</ol>
+<p><strong>Analogy.</strong> If the Internet is a national road network built for cars (computers and phones), IoT is what happens when you also put wheels and a transponder on every package, streetlight, and parking space so they can travel and report on those same roads. The roads (Internet) are the precondition; the newly mobilized objects are the IoT.</p>
+<blockquote class="trap">
+<p><strong>Common trap:</strong> The dependency runs <strong>Internet → IoT</strong>, not the reverse. The slide says the Internet is the "core and basis" and IoT is the "extension." Writing that "IoT created the Internet" or treating them as independent will lose marks.</p>
+</blockquote>
+<h3>Main IoT technologies</h3>
+<p><strong>Definition / details (slide 5).</strong> The three pillar technologies are <strong>RFID, Sensors, and Embedded Systems</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Technology</th>
+<th>Slide wording</th>
+<th>Role in IoT</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>RFID</strong></td>
+<td>"Electronic tag, a type of smart card." "RFID is used to enable IoT."</td>
+<td>Identification — lets the network recognize and track each object</td>
+</tr>
+<tr>
+<td><strong>Sensors</strong></td>
+<td>"Various types of sensors are used to detect and collect environmental signals, including temperature, humidity, pressure, and speed."</td>
+<td>Perception — turn physical phenomena into data</td>
+</tr>
+<tr>
+<td><strong>Embedded systems</strong></td>
+<td>"A dedicated computer system in which hardware and software are tightly integrated to offer specific functions. Each embedded system is just a part of a larger system."</td>
+<td>Local control/processing inside each device</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Historical hook (slide 5 notes).</strong> The term <em>IoT</em> was coined by <strong>Kevin Ashton</strong>, Executive Director of MIT's Auto-ID Center, in <strong>1999</strong> — and it arose in the RFID context. Both the name and the year are high-yield.</p>
+<blockquote class="trap">
+<p><strong>Common trap:</strong> RFID is a <em>smart card / electronic tag used to enable IoT</em> — it is <strong>not</strong> a sensor. Sensors detect environmental signals (temperature, humidity, pressure, speed); RFID handles identification. Keep these two roles distinct.</p>
+</blockquote></div></details>
+<details class="card" id="p1-big-data" open><summary class="card-head"><span class="card-title">Big Data</span><span class="chev" aria-hidden="true"></span></summary><div class="card-body"><p class="src">Source slides: 6–9</p>
+<h3>What big data is</h3>
+<p><strong>Intuition.</strong> "Big data" is not just "a lot of data" — it is data that has grown so large or so complex that your normal tools simply break. The defining feature is the <em>failure of traditional software</em>, not a specific byte count.</p>
+<p><strong>Precise definition (slide 6).</strong> "Big data refers to data sets that are too large or complex to be handled by traditional data-processing application software."</p>
+<p><strong>Where it comes from (slide 6).</strong> "Such data sets are generated by the IoT. Due to a radical increase in total IoT connections, ever more massive data sets will be generated." This is the first explicit link in the pipeline: <strong>IoT is the source of big data.</strong></p>
+<p><strong>The cloud dependency (slide 6).</strong> "Big data was originally an application of cloud computing and could not work without cloud computing." Memorize this directionality — big data is downstream of, and dependent on, cloud computing.</p>
+<blockquote class="trap">
+<p><strong>Common trap:</strong> Big data is defined by its relationship to <em>traditional processing software</em>, not by a fixed size in terabytes. If a normal database could handle it, it is not "big data" in this slide's sense.</p>
+</blockquote>
+<h3>Characteristics of big data — the 4 Vs</h3>
+<p><strong>Definition (slide 7).</strong> This lecture uses a <strong>four-V</strong> model:</p>
+<table>
+<thead>
+<tr>
+<th>V</th>
+<th>Slide meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Volume</strong></td>
+<td>The amount of data</td>
+</tr>
+<tr>
+<td><strong>Velocity</strong></td>
+<td>The speed at which data is generated</td>
+</tr>
+<tr>
+<td><strong>Variety</strong></td>
+<td>The different types of data</td>
+</tr>
+<tr>
+<td><strong>Value</strong></td>
+<td>The value that can be extracted from data</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Mechanism.</strong> Volume and Velocity describe the <em>scale and rate</em> (why traditional tools fail); Variety describes the <em>heterogeneity</em> (structured tables mixed with text, audio, video, sensor streams); Value is the <em>payoff</em> — and is typically low-density, meaning you sift large volumes to find small amounts of useful insight.</p>
+<blockquote class="trap">
+<p><strong>Common trap:</strong> This slide lists <strong>Volume, Velocity, Variety, Value</strong> — note that the fourth V here is <strong>Value</strong>, not the "Veracity" you may have seen in other textbooks' 5-V models. Answer with the slide's four Vs.</p>
+</blockquote>
+<h3>Big data processing: the four steps of data utilization</h3>
+<p><strong>Intuition.</strong> Raw data on its own is useless noise. Value emerges only as you climb a ladder of refinement — sorting it, finding the rules inside it, and finally acting on those rules. Slide 8 calls this the <strong>"four steps of data utilization."</strong></p>
+<p><strong>Definition / the chain (slide 9).</strong> Reading the slide's sentences as a progression:</p>
+<ol>
+<li><strong>Data</strong> "is in disorder."</li>
+<li>It "can be called <strong>information</strong> only after being sorted and cleansed."</li>
+<li>"Information contains many rules, and rules summarized from information are called <strong>knowledge</strong>."</li>
+<li>"Knowledge is applied to practice, that is <strong>intelligence</strong>."</li>
+</ol>
+<p>This is the classic <strong>DIKW-style hierarchy</strong> (Data → Information → Knowledge → "Wisdom"), where the slide names the top rung <em>intelligence</em> rather than <em>wisdom</em>.</p>
+<pre class="diagram"><code> Step 1        Step 2            Step 3             Step 4
+ DATA  ──────▶ INFORMATION ────▶ KNOWLEDGE ──────▶ INTELLIGENCE
+(disorder)   (sorted &amp;        (rules            (knowledge
+              cleansed)        summarized          applied to
+                               from info)          practice)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What it is (slide wording)</th>
+<th>Operation that produces it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Data</td>
+<td>In disorder</td>
+<td>— (raw input)</td>
+</tr>
+<tr>
+<td>Information</td>
+<td>Data that has been sorted and cleansed</td>
+<td>Sorting + cleansing</td>
+</tr>
+<tr>
+<td>Knowledge</td>
+<td>Rules summarized from information</td>
+<td>Summarizing rules</td>
+</tr>
+<tr>
+<td>Intelligence</td>
+<td>Knowledge applied to practice</td>
+<td>Application to practice</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Why the cloud is needed here (slide 9).</strong> "Cloud computing provides flexible, rapid elasticity needed for big data computations." Big data is complex and must be built by professionals, so "currently, big data solutions are available on public clouds." The slide's small-company example makes the economics concrete: a small firm needing a big data platform "does not need to purchase a lot of servers. Instead, they only need to access a public cloud provisioning the required big data services and have their data computed on that public cloud."</p>
+<p><strong>Analogy.</strong> Think of panning for gold. The river gravel is <strong>data</strong> (disordered). Washing and sieving it gives you sorted material — <strong>information</strong>. Recognizing <em>where</em> the gold tends to settle is <strong>knowledge</strong> (a rule). Actually working the productive spots to make a living is <strong>intelligence</strong>. The cloud is the rented industrial sieve you use only when you need it, instead of buying your own.</p>
+<blockquote class="trap">
+<p><strong>Common trap:</strong> Order and naming matter. The progression is <strong>Data → Information → Knowledge → Intelligence</strong>, and the <em>transformations between</em> the rungs (sort/cleanse, summarize rules, apply to practice) are testable. Do not collapse "information" and "knowledge" into the same thing — knowledge is the <em>rules</em> extracted from information.</p>
+</blockquote></div></details>
+<details class="card" id="p1-artificial-intelligence-ai" open><summary class="card-head"><span class="card-title">Artificial Intelligence (AI)</span><span class="chev" aria-hidden="true"></span></summary><div class="card-body"><p class="src">Source slides: 10–12</p>
+<h3>Why AI goes beyond search</h3>
+<p><strong>Intuition (slide 10).</strong> Search engines are powered by big data, but they only answer questions you know how to ask. Many needs cannot be searched: "sometimes, people do not know how to search for the things they need, or things they find are not what they want." The slide's example is a <strong>music app that recommends a song the user has never heard of and does not know the name of, but still likes</strong> — "the app knows what they want before they do." That recommendation capability "is only one of the many preliminary applications of AI." AI's distinguishing move is anticipating and inferring intent, not just retrieving matches.</p>
+<h3>What AI is</h3>
+<p><strong>Precise definition (slide 11).</strong> "Artificial intelligence (AI) is an area of computer science that focuses on the research into and development of theories, methodology, technology, and application systems for simulating and extending human intelligence with machines."</p>
+<p><strong>Applications listed (slide 11):</strong> robotics, speech recognition, image recognition, natural language processing. (A clean four-item list — likely a "name some applications of AI" question.)</p>
+<blockquote class="trap">
+<p><strong>Common trap:</strong> Note the slide says AI both <strong>simulates and extends</strong> human intelligence — not merely "copies" it. The wording "simulating and extending" is the kind of phrase graders look for.</p>
+</blockquote>
+<h3>The elements of AI</h3>
+<p><strong>Definition (slide 12).</strong> AI rests on <strong>four elements: Big Data, Computing Power, Algorithms, and Scenario.</strong> The slide ties them together: "Computing power is a prerequisite for applying AI algorithms to extract value from massive data sets. Big data, computing power, and algorithms are input that will create meaningful output <strong>only if applied to practical business scenarios</strong>."</p>
+<table>
+<thead>
+<tr>
+<th>Element</th>
+<th>Slide-grounded role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Big Data</strong></td>
+<td>The raw material — "AI is intelligence acquired and summarized by big data analytics"</td>
+</tr>
+<tr>
+<td><strong>Computing Power</strong></td>
+<td>"A prerequisite for applying AI algorithms to extract value from massive data sets"</td>
+</tr>
+<tr>
+<td><strong>Algorithms</strong></td>
+<td>"The fundamental way by which AI is realized, and an effective method to extract data intelligence"</td>
+</tr>
+<tr>
+<td><strong>Scenario</strong></td>
+<td>The practical business context; inputs "create meaningful output only if applied to practical business scenarios"</td>
+</tr>
+</tbody>
+</table>
+<pre class="diagram"><code>   Big Data  +  Computing Power  +  Algorithms
+        │             │                │
+        └─────────────┴────────────────┘
+                      │  (these three are INPUTS)
+                      ▼
+               applied within a
+                 SCENARIO  ──────────▶  meaningful OUTPUT (value)
+</code></pre>
+<p><strong>Mechanism / intuition.</strong> Read the diagram as an equation: data + compute + algorithms are necessary <em>ingredients</em>, but they produce nothing of business worth until aimed at a concrete <strong>scenario</strong>. This is why "Scenario" is promoted to a first-class element rather than being taken for granted.</p>
+<blockquote class="trap">
+<p><strong>Common trap:</strong> There are <strong>four</strong> elements of AI, and <strong>Scenario</strong> is the one students forget. Listing only "data, computing power, algorithms" is an incomplete answer. Also remember the slide's strong claim that <strong>algorithms are "the fundamental way by which AI is realized."</strong></p>
+</blockquote></div></details>
+<details class="card" id="p1-how-it-all-fits-together-iot-big-data-ai-cloud" open><summary class="card-head"><span class="card-title">How It All Fits Together: IoT → Big Data → AI → Cloud</span><span class="chev" aria-hidden="true"></span></summary><div class="card-body"><p class="src">Source slides: 13–15</p>
+<h3>The integrated architecture</h3>
+<p><strong>Intuition (slide 13).</strong> Slide 13's diagram stacks the technologies into one layered system, from the physical world at the bottom up to cloud intelligence at the top. Physical <strong>collectors and sensors</strong> (audio collector, video collector; air/water/soil sensors; office equipment, household appliances, production equipment) feed <strong>virtual systems</strong> that mimic human faculties — a <strong>virtual sensing system, virtual visual system, virtual auditory system, and virtual motion system</strong>. These roll up through <strong>IoT</strong> and <strong>big data</strong>, ride over the <strong>traditional Internet</strong> and <strong>mobile Internet</strong>, and are processed by <strong>cloud computing</strong>.</p>
+<pre class="diagram"><code>              ┌───────────────────────────────────────┐
+   top  ◀────  │           CLOUD COMPUTING             │  processing / intelligence
+              ├───────────────────────────────────────┤
+              │   Traditional Internet | Mobile Internet│  transport
+              ├───────────────────────────────────────┤
+              │              BIG DATA                  │  information layer
+              ├───────────────────────────────────────┤
+              │                IoT                     │  perception &amp; motion layer
+              ├───────────────────────────────────────┤
+              │  Virtual sensing / visual / auditory / │  human-like faculties
+              │  motion systems                        │
+              ├───────────────────────────────────────┤
+  bottom ◀──  │  Collectors &amp; sensors: audio, video,   │  physical world
+              │  air/water/soil, office equipment,     │
+              │  household appliances, production equip.│
+              └───────────────────────────────────────┘
+</code></pre>
+<h3>The mutual relationship (the key slide)</h3>
+<p><strong>Definition (slide 14).</strong> This is the most quotable integration slide:</p>
+<ul>
+<li>"<strong>IoT is an important source of big data.</strong>"</li>
+<li>"<strong>IoT is the perception and motion detection system of the Internet.</strong>" (The senses and limbs.)</li>
+<li>"<strong>Big data is the information layer of the Internet and is the basis of Internet intelligence and consciousness.</strong>"</li>
+<li>"The <strong>rapid elasticity</strong> characteristic of cloud computing is <strong>required for data mining</strong>."</li>
+<li>Conclusion: "cloud computing and IoT promote the development of big data; in return, big data also accelerates the progress of cloud computing and IoT."</li>
+</ul>
+<p>The relationship is therefore <strong>bidirectional / mutually reinforcing</strong>, not a one-way street. A clean way to hold the whole chain in mind:</p>
+<pre class="diagram"><code>  PHYSICAL WORLD (people, things, environment)
+        │  sense / collect
+        ▼
+  IoT ───────────────▶ perception &amp; motion layer  (source of big data)
+        │  generates massive data
+        ▼
+  BIG DATA ──────────▶ information layer  (basis of Internet intelligence)
+        │  needs elastic compute to mine
+        ▼
+  CLOUD COMPUTING ───▶ rapid elasticity for data mining &amp; big data services
+        │  supplies data + computing power
+        ▼
+  AI ────────────────▶ extracts value/intelligence
+                        (Big Data + Computing Power + Algorithms + Scenario)
+
+  ▲                                                         │
+  └──── feedback: big data accelerates cloud &amp; IoT ◀────────┘
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Technology</th>
+<th>Its role in the Internet (slide 14)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>IoT</strong></td>
+<td>Perception and motion detection system; source of big data</td>
+</tr>
+<tr>
+<td><strong>Big data</strong></td>
+<td>Information layer; basis of Internet intelligence and consciousness</td>
+</tr>
+<tr>
+<td><strong>Cloud computing</strong></td>
+<td>Provides the rapid elasticity required for data mining</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Analogy.</strong> Map it onto a body: <strong>IoT</strong> is the senses and muscles (perception and motion), <strong>big data</strong> is everything those senses record (the information layer), <strong>cloud computing</strong> is the metabolism supplying on-demand energy (elastic compute), and <strong>AI</strong> is the cognition that turns it all into intelligent action. Remove any one and the organism fails.</p>
+<blockquote class="trap">
+<p><strong>Common trap:</strong> Keep each technology's <em>labeled role</em> straight, because slide 14 hands you the exact phrases: IoT = "perception and motion detection system," big data = "information layer" and "basis of Internet intelligence and consciousness," cloud's contribution = "rapid elasticity… required for data mining." And remember the relationship is <strong>mutual</strong> — cloud and IoT push big data forward, <em>and</em> big data pushes cloud and IoT forward in return.</p>
+</blockquote>
+<h3>The 5G era</h3>
+<p><strong>Definition (slide 15).</strong> "Cloud computing is a product of the development of computing and the Internet, and the mobile Internet is ushering in the <strong>5G era</strong>. 5G refers to the <strong>5th generation of mobile communications technologies and standards</strong>." A headline figure: "It is estimated that <strong>by 2025 there will be 40 billion intelligent devices on 5G networks.</strong>"</p>
+<p>The three defining capabilities of the 5G era:</p>
+<table>
+<thead>
+<tr>
+<th>5G capability</th>
+<th>Why it matters for the IoT/big-data pipeline</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Enhanced mobile broadband</strong></td>
+<td>Higher throughput to move richer data (e.g., video collectors)</td>
+</tr>
+<tr>
+<td><strong>Reliable, low-latency</strong></td>
+<td>Near-real-time response for control/motion systems</td>
+</tr>
+<tr>
+<td><strong>Massive number of connections</strong></td>
+<td>Supports the explosion of IoT devices (toward 40 billion)</td>
+</tr>
+</tbody>
+</table>
+<blockquote class="trap">
+<p><strong>Common trap:</strong> The figure is <strong>40 billion intelligent devices by 2025</strong> — and it pairs naturally with the slide-6 claim that more IoT connections mean ever more big data. If asked <em>why</em> big data keeps growing, 5G's "massive number of connections" is the mechanism to cite.</p>
+</blockquote></div></details>
+<details class="card card-quiz" id="p1-self-test-part-1" open><summary class="card-head"><span class="card-title">Self-test (Part 1)</span><span class="chev" aria-hidden="true"></span></summary><div class="card-body"><div class="quiz"><ol class="quiz-list"><li><details class="qa"><summary><span class="tag tag-q">Q1</span><span class="qtext">Give the slide's definition of IoT and state the relationship between the Internet and IoT.</span></summary><div class="answer"><span class="tag tag-a">A</span><div>"The Internet of Things (IoT) is the concept of connecting everything through the Internet, including all sorts of communication and interaction: people-people, people-things, and things-things." The Internet serves as the <strong>core and basis</strong> of IoT; IoT is an <strong>extension</strong> of the Internet into physical devices and everyday objects.</div></div></details></li>
+<li><details class="qa"><summary><span class="tag tag-q">Q2</span><span class="qtext">List the four characteristics (Vs) of big data with one-line meanings, and name the one that is commonly confused.</span></summary><div class="answer"><span class="tag tag-a">A</span><div><strong>Volume</strong> (amount of data), <strong>Velocity</strong> (speed at which data is generated), <strong>Variety</strong> (different types of data), <strong>Value</strong> (value that can be extracted). The trap is writing <strong>Veracity</strong> — this slide's fourth V is <strong>Value</strong>.</div></div></details></li>
+<li><details class="qa"><summary><span class="tag tag-q">Q3</span><span class="qtext">State the four steps of data utilization and the transformation that links each step.</span></summary><div class="answer"><span class="tag tag-a">A</span><div><strong>Data</strong> (in disorder) → sorted and cleansed → <strong>Information</strong> → rules summarized → <strong>Knowledge</strong> (rules) → applied to practice → <strong>Intelligence</strong>. (A DIKW-style hierarchy with "intelligence" as the top rung.)</div></div></details></li>
+<li><details class="qa"><summary><span class="tag tag-q">Q4</span><span class="qtext">What are the four elements of AI, and which one converts the others into business value?</span></summary><div class="answer"><span class="tag tag-a">A</span><div><strong>Big Data, Computing Power, Algorithms, and Scenario.</strong> Big data, computing power, and algorithms are <em>inputs</em>; they create meaningful output only when applied to a practical business <strong>Scenario</strong>. (Also: algorithms are "the fundamental way by which AI is realized.")</div></div></details></li>
+<li><details class="qa"><summary><span class="tag tag-q">Q5</span><span class="qtext">Using slide 14's terms, describe the role of IoT, big data, and cloud computing in the Internet, and state the nature of their relationship.</span></summary><div class="answer"><span class="tag tag-a">A</span><div>IoT is the <strong>perception and motion detection system</strong> of the Internet and an important <strong>source of big data</strong>; big data is the <strong>information layer</strong> and the <strong>basis of Internet intelligence and consciousness</strong>; cloud computing provides the <strong>rapid elasticity required for data mining</strong>. Their relationship is <strong>mutually reinforcing</strong>: cloud computing and IoT promote big data, and big data in return accelerates cloud computing and IoT.</div></div></details></li></ol></div></div></details></section>
+<section class="part" id="part-2"><h2 class="part-title">Part 2: Cloud Computing Technologies &amp; Extensions</h2><div class="part-intro"><p>This part moves from <em>what</em> the cloud is to the <em>technologies that make modern cloud workloads efficient</em> and the <em>extensions that push computing beyond the central data center</em>. Two storylines run through it. The first is <strong>containerization</strong> — the lightweight virtualization technology (with Docker as its flagship engine) that lets us pack many isolated applications onto one operating system far more cheaply than virtual machines can. The second is the <strong>limits of the centralized cloud</strong> — latency, network dependence, and security — and how <strong>fog</strong> and <strong>edge computing</strong> answer those limits by pushing computation back out toward where data is actually generated. Expect the exam to test the precise container-vs-VM distinctions and the edge-vs-fog physical-distance distinction, so anchor those firmly.</p></div><details class="card" id="p2-containerization" open><summary class="card-head"><span class="card-title">Containerization</span><span class="chev" aria-hidden="true"></span></summary><div class="card-body"><p class="src">Source slides: 16–17</p>
+<p><strong>Intuition.</strong> A virtual machine drags an entire operating system around with every application — like shipping a fully furnished house every time you want to move one tenant. Containerization keeps the apps isolated but lets them <em>share the one operating system already running on the machine</em>, so each app carries only what it uniquely needs.</p>
+<p><strong>Definition (slide wording).</strong> <em>Containerization is a lightweight virtualization technology that uses OS-level virtualization. Several containers (isolated user-space instances) can be created on each operating system, each of which is allocated only a subset of the computer's resources.</em></p>
+<p><strong>Deeper mechanism.</strong> The load-bearing phrase is <strong>OS-level virtualization</strong>. Instead of virtualizing the <em>hardware</em> (which is what a hypervisor does, producing virtual CPUs, virtual disks, etc.), containerization virtualizes the <em>operating system</em>. The single host OS presents each container with its own isolated <strong>user-space instance</strong> — its own view of processes, files, and resources — while the containers all run on the <em>same</em> underlying OS. Because each container is "allocated only a subset of the computer's resources," you can densely pack many containers onto one host.</p>
+<p>The single most testable consequence is stated directly on the slide: <strong>the primary difference between containers and VMs is that each VM includes the operating system (OS) but a container does not.</strong> A container reuses the host's OS; a VM brings its own.</p>
+<p><strong>Analogy.</strong> A VM is a detached house — its own foundation, plumbing, and electrical system (its own OS). A container is an apartment in a building — private and lockable (isolated user-space), but sharing the building's foundation and utilities (the host OS).</p>
+<blockquote class="trap">
+<p><strong>Common trap:</strong> Containerization is <em>virtualization</em>, just a <em>lightweight, OS-level</em> form of it — do not contrast "containers vs virtualization." The right contrast is <strong>OS-level virtualization (containers) vs hardware-level virtualization (VMs/hypervisor).</strong> Also remember containers are <em>isolated</em>; "shares the OS" does not mean "no isolation."</p>
+</blockquote></div></details>
+<details class="card" id="p2-docker" open><summary class="card-head"><span class="card-title">Docker</span><span class="chev" aria-hidden="true"></span></summary><div class="card-body"><p class="src">Source slides: 18</p>
+<p><strong>Intuition.</strong> Containerization is the <em>concept</em>; Docker is the <em>tool</em> most people actually use to do it. It standardizes the box your application travels in.</p>
+<p><strong>Definition (slide wording).</strong> <em>Docker is an open source application container engine. It allows developers to pack their applications and dependency packages into a portable container, and later run them on any other Linux machine.</em></p>
+<p><strong>Deeper mechanism.</strong> Two ideas matter here. First, Docker bundles the application <em>together with its dependency packages</em> into one <strong>portable container</strong>. This is what kills the classic "but it works on my machine" problem: the libraries, runtimes, and config travel <em>with</em> the app, so the environment is identical everywhere. Second, that container can then <strong>run on any other Linux machine</strong> — portability is the whole selling point.</p>
+<p><strong>Analogy.</strong> Docker is the <em>shipping container</em> of software. Before standardized shipping containers, every cargo type needed custom handling; afterward, any container fit any ship, crane, or truck. Docker does the same for software: package once, run anywhere (per the slide, on any Linux machine).</p>
+<blockquote class="trap">
+<p><strong>Common trap:</strong> Note the slide's exact wording — Docker lets you run containers on <em>"any other </em><em>Linux</em><em> machine."</em> If a question hinges on the stated portability target, the slide says Linux. Also keep the layers straight: <strong>containerization</strong> = the technology, <strong>Docker</strong> = an open-source <em>application container engine</em> that implements it.</p>
+</blockquote></div></details>
+<details class="card" id="p2-differences-between-containers-and-vms" open><summary class="card-head"><span class="card-title">Differences Between Containers and VMs</span><span class="chev" aria-hidden="true"></span></summary><div class="card-body"><p class="src">Source slides: 19–22</p>
+<p>This is the heart of Part 2 and a near-certain exam target. The slides frame it as a list of <strong>VM limitations</strong> that containers then <strong>fully address</strong>.</p>
+<h3>VM limitations (slide 20)</h3>
+<ul>
+<li><strong>High resource overheads:</strong> The VM <em>exclusively occupies</em> part of the memory and disk space; while it runs, those resources cannot be used by applications. Even if an app needs only 1 MB of memory, the VM still uses <em>hundreds of MBs</em> just to run.</li>
+<li><strong>Redundant operations:</strong> Each VM has an <em>independent OS</em>, so some OS operations are inevitable and repeated — for example, <em>user login</em>.</li>
+<li><strong>Slow startup:</strong> Starting a VM takes the same time as starting an OS — <em>a few minutes</em> — and the application can only start <em>after the OS has started</em>.</li>
+</ul>
+<h3>Container benefits (slide 21)</h3>
+<ul>
+<li><strong>Quick startup:</strong> A containerized application is a <em>process of the underlying system</em>, not a process of a VM. Starting a container takes about the same time as starting a <em>process</em>, far faster than starting a VM.</li>
+<li><strong>Small size:</strong> A container's file size is much smaller than a VM's because a container contains <em>only the required components</em>, while a VM includes an <em>entire OS</em>.</li>
+<li><strong>Small resource overheads:</strong> A container occupies <em>only necessary resources</em>; a VM has a complete OS and therefore occupies all the resources an OS needs. Crucially, <strong>containers can share resources, but each VM requires exclusive access to resources.</strong></li>
+</ul>
+<h3>The filled comparison table (slide 22 reconstructed)</h3>
+<p>Slide 22 presents this comparison as an empty table. Filled in from the facts on slides 20–21:</p>
+<table>
+<thead>
+<tr>
+<th>Difference</th>
+<th>VM</th>
+<th>Docker (container)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Size</strong></td>
+<td>Large — includes an <em>entire OS</em>, so files run to GBs</td>
+<td>Small — contains <em>only the required components</em> (MBs)</td>
+</tr>
+<tr>
+<td><strong>Boot speed</strong></td>
+<td>Slow — same as booting an OS, <em>a few minutes</em>; app starts only after OS starts</td>
+<td>Fast — container is just a <em>process of the host</em>, so startup ≈ starting a process (seconds)</td>
+</tr>
+<tr>
+<td><strong>Integration</strong></td>
+<td>Hard to integrate — each VM <em>exclusively occupies / requires exclusive access to</em> resources</td>
+<td>Easy to integrate — containers can <em>share resources</em>, so they compose readily</td>
+</tr>
+</tbody>
+</table>
+<h3>Architecture: VM stack vs container stack</h3>
+<p>The "why" behind every row above is visible in the stack. A VM duplicates a full guest OS <em>per VM</em> on top of a hypervisor; a container shares the single host OS through a container engine:</p>
+<pre class="diagram"><code>        VIRTUAL MACHINES                       CONTAINERS (Docker)
+
+   +------+ +------+ +------+              +------+ +------+ +------+
+   | App  | | App  | | App  |             | App  | | App  | | App  |
+   +------+ +------+ +------+             +------+ +------+ +------+
+   | Bins | | Bins | | Bins |             | Bins | | Bins | | Bins |
+   | Libs | | Libs | | Libs |             | Libs | | Libs | | Libs |
+   +------+ +------+ +------+             +------+ +------+ +------+
+   |Guest | |Guest | |Guest |             (NO guest OS per container —
+   |  OS  | |  OS  | |  OS  |              all share the host OS kernel)
+   +------+ +------+ +------+             +-------------------------+
+   |      Hypervisor       |             | Container Engine / Docker|
+   +-----------------------+             +-------------------------+
+   |       Host OS         |             |         Host OS          |
+   +-----------------------+             +-------------------------+
+   |       Hardware        |             |         Hardware         |
+   +-----------------------+             +-------------------------+
+
+   Each app ships its own OS.            Apps share one host OS;
+   Heavy, slow, exclusive.              light, fast, shareable.
+</code></pre>
+<p>Read top-down, the VM path is <strong>Hardware → Hypervisor → Guest OS (per VM) → App</strong>, while the container path is <strong>Hardware → Host OS → Container Engine/Docker → App (per container)</strong>. The missing "Guest OS" layer on the right is the entire story: it is <em>why</em> containers are smaller, <em>why</em> they boot in seconds, and <em>why</em> they can share resources.</p>
+<blockquote class="trap">
+<p><strong>Common trap:</strong> Do not say containers boot fast "because they are smaller." The slide's actual reasoning is that <strong>a container is a process of the underlying system, not a VM process</strong> — so starting it is like starting a <em>process</em>. Size and boot speed are <em>related but distinct</em> benefits with distinct causes. And the integration point is exam gold: <strong>containers share resources; VMs demand exclusive access.</strong></p>
+</blockquote></div></details>
+<details class="card" id="p2-cloud-computing-disadvantages" open><summary class="card-head"><span class="card-title">Cloud Computing Disadvantages</span><span class="chev" aria-hidden="true"></span></summary><div class="card-body"><p class="src">Source slides: 24</p>
+<p><strong>Intuition.</strong> The centralized cloud is powerful, but it is <em>far away</em> and <em>reached over the internet</em> — and both of those facts have costs. These disadvantages are exactly what fog and edge computing (next section) exist to fix, so treat this slide as the motivation for the one after it.</p>
+<p>The slides list three disadvantages:</p>
+<ul>
+<li><strong>Latency:</strong> The geographical location of data centres is <em>often far from the data entry point</em>, so there is a latency time in processing. This causes difficulties when data must be processed in <em>real time</em>.</li>
+<li><strong>Network Congestion:</strong> During an internet outage or weak connectivity, services get interrupted and downtime increases. Hence a major criticism of cloud computing is its <strong>high dependency on the Internet.</strong></li>
+<li><strong>Security:</strong> Even though providers implement the best security standards, adopting the cloud means <em>sending all your organization's sensitive information to a third party</em>, and there is a chance that information is hacked.</li>
+</ul>
+<p><strong>Note (from the slide).</strong> Because cloud computing systems are <em>internet-based</em>, service outages are <em>always a possibility</em> and can occur for any reason, such as network congestion.</p>
+<table>
+<thead>
+<tr>
+<th>Disadvantage</th>
+<th>Root cause</th>
+<th>Consequence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Latency</strong></td>
+<td>Data centers are geographically <em>far</em> from the data entry point</td>
+<td>Hard to process data in <em>real time</em></td>
+</tr>
+<tr>
+<td><strong>Network Congestion</strong></td>
+<td><em>High dependency on the Internet</em></td>
+<td>Outages/weak links → interrupted services, more downtime</td>
+</tr>
+<tr>
+<td><strong>Security</strong></td>
+<td>Sensitive data handed to a <em>third party</em></td>
+<td>Possible breach/hacking despite strong standards</td>
+</tr>
+</tbody>
+</table>
+<blockquote class="trap">
+<p><strong>Common trap:</strong> "Latency" and "network congestion" sound similar but are distinct items. Latency is about <em>physical distance</em> to the data center (a real-time-processing problem); network congestion is about <em>dependence on the internet link itself</em> (an availability/outage problem). Don't merge them into one bullet.</p>
+</blockquote></div></details>
+<details class="card" id="p2-cloud-computing-extensions-edge-fog-computing" open><summary class="card-head"><span class="card-title">Cloud Computing Extensions: Edge &amp; Fog Computing</span><span class="chev" aria-hidden="true"></span></summary><div class="card-body"><p class="src">Source slides: 25–30</p>
+<p><strong>Intuition.</strong> If the cloud's problems are "too far away" and "too dependent on the network," the fix is obvious: do more of the work <em>near where the data is born</em>. That is precisely what fog and edge computing do — they extend cloud capabilities outward toward the devices.</p>
+<h3>Fog Computing</h3>
+<p><strong>Definition (slide wording).</strong> <em>Fog computing is an extension of cloud computing services to the edge of the network to decrease latency and network congestion. Fog computing uses edge devices to carry out a substantial amount of computation, storage, and communication locally, instead of storing all data in cloud data centers.</em></p>
+<p><strong>The naming metaphor (slide 27).</strong> The name is "as vivid as cloud computing": the <strong>cloud is up in the sky, distant and remote</strong>, whereas the <strong>fog is close to the ground, where servers sit near end users.</strong> Fog computing uses <em>small, geographically-dispersed computers</em> penetrating into industries — factories, automobiles, electrical appliances, street lights, and commodities.</p>
+<p>Notice that fog directly attacks two of the three disadvantages above by name: it exists <em>to decrease latency and network congestion.</em></p>
+<h3>Edge Computing</h3>
+<p><strong>Definition (slide wording).</strong> <em>Edge computing creates an open platform that integrates core capabilities including network, compute, storage, and applications at the edge of your network, to process data where it is being generated.</em></p>
+<p><strong>Deeper mechanism (slide 29).</strong> In edge computing, <strong>raw data is analyzed locally instead of being transferred to the cloud.</strong> Advocates argue computing power is <em>moving from the cloud to the edge</em> and that edge computing will be "the next thing after cloud computing." A key rationale: edge computing plays a <strong>critical role in driving IoT development.</strong></p>
+<p><strong>Edge benefits (slide 30):</strong> low latency; supports HD video and bandwidth-intensive workloads; transmission network efficiency; high-quality user experience.</p>
+<h3>Edge vs Fog — the distinction that gets tested</h3>
+<p>The exam-critical difference is <strong>physical distance from the sensors</strong> (slide 29):</p>
+<ul>
+<li><strong>Fog computing</strong> takes place <em>further away (in physical distance) from the sensors</em> that generate data.</li>
+<li><strong>Edge computing</strong> takes place <em>right on the devices attached to the sensors</em>, or in some cases on a <em>gateway device that is physically close to sensors</em>.</li>
+</ul>
+<p>So both push computation out of the central cloud, but <strong>edge is the closest layer (on/at the device or an attached gateway), and fog sits between edge and cloud, a bit further out.</strong></p>
+<pre class="diagram"><code>        +------------------------------------------+
+        |                 CLOUD                      |   far / remote — central
+        |   central data centers, mass storage      |   data centers, high latency
+        +------------------------------------------+
+                          ^   |
+                          |   v
+        +------------------------------------------+
+        |                  FOG                       |   between edge &amp; cloud;
+        |  small geo-dispersed servers/gateways      |   FURTHER from sensors;
+        |  (factories, cars, street lights)          |   local compute/storage/comms
+        +------------------------------------------+
+                          ^   |
+                          |   v
+        +------------------------------------------+
+        |                  EDGE                       |   ON the devices attached to
+        |  device itself, or gateway CLOSE to        |   sensors (or a nearby gateway);
+        |  sensors; raw data analyzed locally        |   processes data where generated
+        +------------------------------------------+
+                          ^   |
+                          |   v
+        +------------------------------------------+
+        |            DEVICES / SENSORS               |   data is generated here
+        |   IoT devices, cars, appliances, meters    |   (drives IoT development)
+        +------------------------------------------+
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Edge Computing</th>
+<th>Fog Computing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Location vs sensors</strong></td>
+<td><em>Right on the device</em> attached to sensors, or a <em>gateway physically close</em> to them</td>
+<td><em>Further away</em> (in physical distance) from the sensors</td>
+</tr>
+<tr>
+<td><strong>Position in hierarchy</strong></td>
+<td>Closest layer to devices/sensors</td>
+<td>Layer <em>between</em> edge and cloud</td>
+</tr>
+<tr>
+<td><strong>Core idea (slide)</strong></td>
+<td>Process data <em>where it is generated</em>; raw data analyzed <em>locally</em></td>
+<td><em>Extension of cloud services</em> to the network edge using edge devices for local compute/storage/comms</td>
+</tr>
+<tr>
+<td><strong>Stated purpose</strong></td>
+<td>Low latency, HD/bandwidth-intensive, network efficiency, high-quality UX; drives IoT</td>
+<td><em>Decrease latency and network congestion</em> vs centralized cloud</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Analogy.</strong> Think of weather: the <em>cloud</em> is high and distant; <em>fog</em> is the same substance brought down near the ground; the <em>edge</em> is the dew sitting directly on the grass. The closer to the ground (the sensors), the lower the latency.</p>
+<blockquote class="trap">
+<p><strong>Common trap:</strong> The cleanest discriminator on the exam is <em>physical distance from sensors</em> — <strong>edge = on the device/attached gateway (right at the source); fog = further out, between edge and cloud.</strong> Don't confuse the slides' two definitions either: <em>fog</em> is framed as an <em>extension of cloud services to the network edge</em>, while <em>edge</em> is framed as an <em>open platform that processes data where it is generated.</em> Also, both fog and edge keep work <em>local</em> rather than shipping everything to cloud data centers — that locality is what attacks the latency/congestion disadvantages from slide 24.</p>
+</blockquote></div></details>
+<details class="card card-quiz" id="p2-self-test-part-2" open><summary class="card-head"><span class="card-title">Self-test (Part 2)</span><span class="chev" aria-hidden="true"></span></summary><div class="card-body"><div class="quiz"><ol class="quiz-list"><li><details class="qa"><summary><span class="tag tag-q">Q1</span><span class="qtext">What is the single primary difference between a container and a VM, according to the slides?</span></summary><div class="answer"><span class="tag tag-a">A</span><div>Each VM includes its own operating system, but a container does not — a container uses OS-level virtualization and shares the host OS, while a VM brings an entire guest OS.</div></div></details></li>
+<li><details class="qa"><summary><span class="tag tag-q">Q2</span><span class="qtext">Why does a container start much faster than a VM?</span></summary><div class="answer"><span class="tag tag-a">A</span><div>A containerized application is a <em>process of the underlying system</em>, not a process of a VM, so starting a container takes about the same time as starting a process (seconds). A VM must boot a full OS first (a few minutes), and the app can only run after the OS starts.</div></div></details></li>
+<li><details class="qa"><summary><span class="tag tag-q">Q3</span><span class="qtext">Fill in the "Integration" row of the container-vs-VM table and justify it.</span></summary><div class="answer"><span class="tag tag-a">A</span><div>VM = requires exclusive access to resources (exclusively occupies them), so it is hard to integrate; Docker/container = can <em>share</em> resources, so containers integrate and compose easily. This follows from slide 21's statement that "containers can share resources, but each VM requires exclusive access to resources."</div></div></details></li>
+<li><details class="qa"><summary><span class="tag tag-q">Q4</span><span class="qtext">Name the three cloud computing disadvantages from the slides and the root cause of each.</span></summary><div class="answer"><span class="tag tag-a">A</span><div>Latency (data centers are geographically far from the data entry point → hard to do real-time processing); Network Congestion (high dependency on the Internet → outages/weak links interrupt service); Security (sensitive data is sent to a third party → possible hacking).</div></div></details></li>
+<li><details class="qa"><summary><span class="tag tag-q">Q5</span><span class="qtext">State the precise difference between edge and fog computing.</span></summary><div class="answer"><span class="tag tag-a">A</span><div>Edge computing takes place <em>right on the devices attached to the sensors</em> (or on a gateway physically close to the sensors), analyzing raw data locally where it is generated. Fog computing takes place <em>further away in physical distance</em> from the sensors, sitting between the edge and the cloud as an extension of cloud services to the network edge.</div></div></details></li></ol></div></div></details></section>
+<section class="part" id="part-3"><h2 class="part-title">Part 3: Other Emerging Technologies — Microservices &amp; Serverless</h2><div class="part-intro"><p>This final part covers two closely-linked cloud-native ideas: <strong>microservices</strong> (a way to <em>design</em> an application as many small, independent services) and <strong>serverless</strong> (a way to <em>run</em> code without managing servers). The exam loves the contrasts here — monolith vs microservices, FaaS vs BaaS, and especially "design vs run" for microservices vs serverless — so lock those distinctions down.</p></div><details class="card" id="p3-microservices" open><summary class="card-head"><span class="card-title">Microservices</span><span class="chev" aria-hidden="true"></span></summary><div class="card-body"><p class="src">Source slides: 31–33</p>
+<p><strong>Intuition.</strong> Instead of building one enormous program that does everything, you build many small programs, each responsible for a single capability (logging, search, payments, authentication, ...), and you let them talk to one another over the network. Each small program can be written, deployed, scaled, and fixed on its own. The "application" the user sees is really the cooperation of all these small services.</p>
+<p><strong>Precise definition (slide 31).</strong> <em>Microservices are a software development technique that structures an application as a collection of loosely coupled, fine-grained services. The services are built around functionalities and deployed independently and in a fully automated manner. The need for centralized management is minimized. The services can be written in different languages and use different storage types.</em></p>
+<p><strong>Architecture view (slide 33).</strong> <em>Microservices are an architecture in which a monolithic application is divided into multiple small services such as logging, data search, and more. These services coordinate and cooperate with each other to provide users with the required functionalities. Together, these microservices form a single application. Each service runs in its own independent process and communicates with each other through a lightweight mechanism (usually HTTP-based).</em></p>
+<p><strong>Deeper mechanism.</strong> Unpack the loaded terms in those definitions, because the exam lives in this vocabulary:</p>
+<ul>
+<li><strong>Loosely coupled</strong> — services depend on each other only through stable, published interfaces (typically HTTP/REST APIs), not by sharing internal code or memory. A change inside one service does not force changes in others.</li>
+<li><strong>Fine-grained</strong> — each service is scoped to a single business functionality, not a whole department of features.</li>
+<li><strong>Independently deployable + fully automated</strong> — you can ship a new version of one service without redeploying the rest, and the pipeline that does this is automated (continuous integration/deployment).</li>
+<li><strong>Polyglot</strong> — "different languages and use different storage types": the search service can be Python on Elasticsearch while the auth service is Java on a relational DB. Each team picks the best tool for its job.</li>
+<li><strong>Minimized centralized management</strong> — there is no single orchestrating brain that owns all the logic; coordination is decentralized and happens through the lightweight HTTP communication between peers.</li>
+<li><strong>Own independent process</strong> — every service runs in isolation, so a crash is contained to that process (fault isolation) rather than taking down the whole app.</li>
+</ul>
+<p><strong>Analogy.</strong> A monolith is a Swiss Army knife: every tool is welded into one body, so if the corkscrew jams you may have to deal with the entire knife. Microservices are a toolbox of separate tools — you replace or upgrade the screwdriver without ever touching the hammer, and two people can use two tools at the same time.</p>
+<blockquote class="trap">
+<p><strong>Common trap:</strong> "Microservices" is not just "small code." The defining properties are <em>independent deployment</em> and <em>loose coupling over a lightweight (HTTP) mechanism</em> with <em>each service in its own process</em>. Many exam distractors describe small modules that still ship together as one unit and share one database — that is still a monolith, not microservices.</p>
+</blockquote>
+<h3>Monolith vs Microservices</h3>
+<p><strong>Why microservices appeared (slide 32).</strong> <em>This approach arose in response to the limitations of monolithic architecture. Because monoliths are large containers holding all software components of an application, they are severely limited: inflexible, unreliable, and often develop slowly. Microservices are collections of smaller, independently deployable services, while monoliths are built as single unified systems.</em></p>
+<p>So the three slide-stated weaknesses of monoliths are: <strong>inflexible, unreliable, and slow to develop</strong> — and each maps to a microservices strength (flexibility via polyglot/independent change, reliability via fault isolation, speed via independent automated deployment).</p>
+<pre class="diagram"><code>   MONOLITH  (single unified system)              MICROSERVICES  (independently deployed)
+
+ +-------------------------------+
+ |        ONE APPLICATION        |          +-----------+  +-----------+  +-----------+
+ |  +-------------------------+  |          |   Auth    |  |  Logging  |  |  Search   |
+ |  | UI / presentation       |  |          | (Java)    |  | (Go)      |  | (Python)  |
+ |  | Business logic          |  |          +-----+-----+  +-----+-----+  +-----+-----+
+ |  | Logging                 |  |                |  HTTP       |  HTTP       |  HTTP
+ |  | Data search             |  |                +------+------+------+------+
+ |  | Auth                    |  |                       lightweight HTTP
+ |  | Data access layer       |  |                +------+------+------+------+
+ |  +-------------------------+  |                |             |             |
+ +---------------+---------------+          +-----+-----+ +-----+-----+ +-----+-----+
+                 |                          |  own DB   | |  own DB   | |  own DB   |
+        +--------+--------+                 +-----------+ +-----------+ +-----------+
+        |  ONE shared DB  |
+        +-----------------+
+       all components ship                  each service ships, scales, and fails
+       and scale together                   on its own; polyglot storage per service
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Monolith</th>
+<th>Microservices</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Structure</td>
+<td>Single unified system; one large container of all components</td>
+<td>Collection of small, loosely coupled, fine-grained services</td>
+</tr>
+<tr>
+<td>Deployment</td>
+<td>Everything ships together as one unit</td>
+<td>Each service deployed independently and automatically</td>
+</tr>
+<tr>
+<td>Process model</td>
+<td>All components in one process</td>
+<td>Each service in its own independent process</td>
+</tr>
+<tr>
+<td>Communication</td>
+<td>In-process calls inside the app</td>
+<td>Lightweight mechanism, usually HTTP-based</td>
+</tr>
+<tr>
+<td>Languages / storage</td>
+<td>Typically one stack, often one shared DB</td>
+<td>Polyglot — different languages and storage per service</td>
+</tr>
+<tr>
+<td>Scaling</td>
+<td>Scale the whole app together</td>
+<td>Scale individual services as needed</td>
+</tr>
+<tr>
+<td>Fault impact</td>
+<td>A fault can bring down the whole app (unreliable)</td>
+<td>Faults tend to be isolated to one service</td>
+</tr>
+<tr>
+<td>Stated limits (slide 32)</td>
+<td>Inflexible, unreliable, slow to develop</td>
+<td>Flexible, more reliable, faster to evolve</td>
+</tr>
+</tbody>
+</table>
+<blockquote class="trap">
+<p><strong>Common trap:</strong> Slide 32 says monoliths are "large containers holding all software components." Don't confuse this "container" (a figurative single-unit codebase) with the literal Docker-style <strong>containers</strong> in serverless (slide 35), where developers "package their code in containers for deployment." Same word, two different meanings.</p>
+</blockquote></div></details>
+<details class="card" id="p3-pros-and-cons-of-microservices" open><summary class="card-head"><span class="card-title">Pros and Cons of Microservices</span><span class="chev" aria-hidden="true"></span></summary><div class="card-body"><p class="src">Source slides: 34</p>
+<p><strong>Intuition.</strong> Splitting one app into many independent services buys you flexibility and resilience, but you pay for it in distributed-systems complexity — more moving parts to develop, test, and keep consistent.</p>
+<p>The slide states the <strong>cons</strong> explicitly. The headline <strong>pro</strong> comes from the slide's notes — <em>Independent: when the code of a microservice is modified, there is no impact on other microservices</em> — and the remaining pros follow directly from the definitions on slides 31–33 (loose coupling, independent/automated deployment, polyglot, per-service scaling, fault isolation).</p>
+<table>
+<thead>
+<tr>
+<th>Pros</th>
+<th>Cons</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Independent:</strong> modifying one microservice's code has <em>no impact</em> on other microservices (slide 34 notes)</td>
+<td><strong>Complex development and testing process</strong> due to project splitting (slide 34)</td>
+</tr>
+<tr>
+<td><strong>Independently deployable</strong> in a fully automated manner — ship one service without redeploying the rest (slides 31, 32)</td>
+<td><strong>Difficulty of ensuring data consistency</strong> between services, since each can own its own storage (slide 34)</td>
+</tr>
+<tr>
+<td><strong>Loosely coupled &amp; fine-grained</strong> — services interact only through stable HTTP interfaces (slides 31, 33)</td>
+<td>More operational overhead: many processes, network calls, and deployments to manage</td>
+</tr>
+<tr>
+<td><strong>Polyglot</strong> — different languages and storage types per service; pick the best tool per job (slide 31)</td>
+<td>Network/HTTP communication adds latency and new failure modes vs in-process calls</td>
+</tr>
+<tr>
+<td><strong>Easier to scale individual services</strong> independently rather than the whole app (slides 31–33)</td>
+<td>Harder end-to-end debugging and monitoring across service boundaries</td>
+</tr>
+<tr>
+<td><strong>Fault isolation</strong> — each service runs in its own process, so a failure tends not to crash the whole app (slide 33)</td>
+<td>Decentralized management means more coordination discipline is required</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Mechanism behind the headline con (data consistency).</strong> In a monolith, one shared database means a single transaction can update everything atomically (all-or-nothing). Once you split into services that each "use different storage types," there is no single database to give you that guarantee, so keeping data agreed-upon across services becomes a genuine engineering problem. <em>(Real-world enrichment: this is usually addressed with eventual consistency and patterns like sagas — not required by the slide, but it explains why the slide flags consistency as a core difficulty.)</em></p>
+<blockquote class="trap">
+<p><strong>Common trap:</strong> The two cons named on the slide are <em>complex development/testing from project splitting</em> and <em>data consistency between services</em>. If an exam answer lists "high server cost" or "vendor lock-in" as the microservices cons, that's wrong for this slide — those belong to the serverless discussion, not slide 34.</p>
+</blockquote></div></details>
+<details class="card" id="p3-serverless-computing" open><summary class="card-head"><span class="card-title">Serverless Computing</span><span class="chev" aria-hidden="true"></span></summary><div class="card-body"><p class="src">Source slides: 35–36</p>
+<p><strong>Intuition.</strong> You write your code, hand it to the cloud, and the cloud figures out where and how to run it. You never provision, patch, or scale a server, and you only pay when your code is actually running. The servers still exist — you just stop thinking about them.</p>
+<p><strong>Precise definition (slide 35).</strong> <em>Serverless is a cloud-native development model that allows developers to build and run applications without having to manage servers. There are still servers in serverless, but they are abstracted away from app development. A cloud provider handles the routine work of provisioning, maintaining, and scaling the server infrastructure. Developers can simply package their code in containers for deployment. Serverless is an execution model where the cloud is responsible for executing a piece of code by dynamically allocating the resources, only charging for the amount of resources used to run the code.</em></p>
+<p><strong>Summary + FaaS naming (slide 36).</strong> <em>Serverless architecture is designed to allow programmers to focus on code running without the complexity of building and maintaining the infrastructure... The code that is sent to the cloud provider for execution is usually in the form of a function. Hence serverless is sometimes referred to as "Functions as a Service" or "FaaS."</em></p>
+<p><strong>Deeper mechanism — the four load-bearing ideas:</strong></p>
+<ol>
+<li><strong>Servers still exist, just abstracted away.</strong> "Serverless" describes the <em>developer's experience</em>, not the absence of hardware. The provider owns provisioning, maintaining, and scaling.</li>
+<li><strong>Execution model with dynamic allocation.</strong> The cloud spins up resources on demand to execute your code and tears them down afterward — you do not keep a machine running and idle.</li>
+<li><strong>Pay only for what you use.</strong> Billing is tied to the resources consumed <em>while the code runs</em>, not to a reserved/idle server. This is the key cost difference from traditional hosting.</li>
+<li><strong>Code as a function, packaged in containers.</strong> The unit you deploy is usually a single function, which is exactly why serverless is nicknamed <strong>FaaS</strong>.</li>
+</ol>
+<p><strong>Analogy.</strong> Traditional servers are like owning a car: you buy it, insure it, maintain it, and pay for it even while it sits in the garage. Serverless is like ride-hailing: a car appears when you need it, you pay only for the trip, and you never think about oil changes or parking. (Equivalently: electricity from the grid — you pay per kWh used, you don't run your own power plant.)</p>
+<pre class="diagram"><code>   TRADITIONAL HOSTING                         SERVERLESS (FaaS)
+
+   You manage:                                 Provider manages:
+   [ provisioning ]                            [ provisioning ]
+   [ patching     ]   &lt;- your job              [ patching     ]   &lt;- abstracted away
+   [ scaling      ]                            [ scaling      ]
+   [ your code    ]                            ----------------------------
+   server runs 24/7, pay even when idle        You supply:  [ your function ]
+                                               runs on demand, pay per use only
+</code></pre>
+<blockquote class="trap">
+<p><strong>Common trap:</strong> The single most-tested fact here is that <strong>serverless does not mean "no servers."</strong> The slide is explicit: "There are still servers in serverless, but they are abstracted away." A second trap: in serverless you are billed for <em>resources used to run the code</em>, not for a continuously running server — selecting "you pay a fixed monthly server fee" is wrong.</p>
+</blockquote>
+<p><em>(Real-world example, enrichment only: AWS Lambda is the canonical FaaS platform — you upload a function, and it runs and bills per invocation; Azure Functions and Google Cloud Functions are equivalents.)</em></p></div></details>
+<details class="card" id="p3-two-flavors-of-serverless-faas-vs-baas" open><summary class="card-head"><span class="card-title">Two Flavors of Serverless: FaaS vs BaaS</span><span class="chev" aria-hidden="true"></span></summary><div class="card-body"><p class="src">Source slides: 37</p>
+<p><strong>Intuition.</strong> Serverless offerings come in two shapes: one where <em>you</em> write the logic (functions) and the cloud just runs it, and one where the cloud <em>already provides</em> the common backend pieces (storage, accounts, push notifications, etc.) so you mostly build the frontend.</p>
+<p><strong>Definition (slide 37).</strong> <em>Serverless computing offerings typically fall into two groups:</em>
+- <em>Function as a Service (FaaS): the service provider provides a platform where the developer develops, runs, and manages their self-contained functions without the need to build and maintain an infrastructure.</em>
+- <em>Backend as a Service (BaaS): the service provider provides a serverless backend for the mobile application developer. BaaS shifts backend functions — including data/file storage, account management, data collection, operation analysis, message push, and social media integration — to the cloud, allowing the developer to focus on their apps' frontend.</em></p>
+<table>
+<thead>
+<tr>
+<th>Dimension</th>
+<th>FaaS (Function as a Service)</th>
+<th>BaaS (Backend as a Service)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>What the provider supplies</td>
+<td>A platform to develop, run, and manage <strong>self-contained functions</strong></td>
+<td>A ready-made <strong>serverless backend</strong></td>
+</tr>
+<tr>
+<td>What the developer writes</td>
+<td>The <strong>function code</strong> (their own logic)</td>
+<td>Mostly the <strong>frontend</strong>; consumes provider's backend</td>
+</tr>
+<tr>
+<td>Primary audience (per slide)</td>
+<td>Developers needing to run functions without managing infrastructure</td>
+<td><strong>Mobile application developers</strong></td>
+</tr>
+<tr>
+<td>Backend responsibilities</td>
+<td>Developer's function <em>is</em> the logic; provider runs it</td>
+<td>Provider handles: data/file storage, account management, data collection, operation analysis, message push, social media integration</td>
+</tr>
+<tr>
+<td>Developer focus</td>
+<td>Writing and managing functions</td>
+<td>The app's <strong>frontend</strong></td>
+</tr>
+<tr>
+<td>Real-world example (enrichment)</td>
+<td>AWS Lambda, Azure Functions</td>
+<td>Firebase, AWS Amplify</td>
+</tr>
+</tbody>
+</table>
+<blockquote class="trap">
+<p><strong>Common trap:</strong> Memorize <em>which</em> backend functions slide 37 attributes to <strong>BaaS</strong>: data/file storage, account management, data collection, operation analysis, message push, and social media integration. Also keep the direction straight — in <strong>FaaS the developer still writes and manages the functions</strong>; in <strong>BaaS the developer offloads the backend and concentrates on the frontend</strong>.</p>
+</blockquote></div></details>
+<details class="card" id="p3-serverless-and-microservices-design-vs-run" open><summary class="card-head"><span class="card-title">Serverless and Microservices: Design vs Run</span><span class="chev" aria-hidden="true"></span></summary><div class="card-body"><p class="src">Source slides: 38</p>
+<p><strong>Intuition.</strong> These two terms are constantly confused, but they answer different questions. Microservices answer <em>"how is my application structured?"</em> Serverless answers <em>"how is my application executed?"</em> Because they sit on different axes, you can combine them.</p>
+<p><strong>Definition (slide 38).</strong> <em>Serverless computing is a model for building and managing microservices-based architectures. Microservices is a way to design an application, while serverless is a way to run an application. Nonetheless, serverless and microservices are closely related. Not only are they both common technologies within cloud-based environments, but serverless functions are one way to host microservices. In other words, you can create a "serverless microservice" by writing the code for a microservice and then setting it up to run as a serverless function.</em></p>
+<p><strong>The key contrast, stated cleanly:</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Microservices</th>
+<th>Serverless</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Answers the question</td>
+<td><em>How do I </em><em>design</em><em> the application?</em></td>
+<td><em>How do I </em><em>run</em><em> the application?</em></td>
+</tr>
+<tr>
+<td>Category</td>
+<td>An architectural / design approach</td>
+<td>An execution / deployment (run) model</td>
+</tr>
+<tr>
+<td>Concerned with</td>
+<td>Splitting the app into loosely coupled services</td>
+<td>Running code without managing servers, paying per use</td>
+</tr>
+<tr>
+<td>Relationship</td>
+<td>Can be <em>hosted</em> using serverless functions</td>
+<td>Is <em>one way</em> to host microservices</td>
+</tr>
+</tbody>
+</table>
+<pre class="diagram"><code>   DESIGN axis  (microservices)            RUN axis  (serverless)
+   --------------------------              ----------------------
+   &quot;split the app into small,              &quot;execute the code without
+    loosely coupled services&quot;               managing servers, pay per use&quot;
+
+                 \                         /
+                  \                       /
+                   v                     v
+              +-------------------------------+
+              |     SERVERLESS MICROSERVICE   |
+              | write a microservice's code,  |
+              | run it as a serverless        |
+              | (FaaS) function               |
+              +-------------------------------+
+</code></pre>
+<p><strong>Mechanism.</strong> A "serverless microservice" is simply the intersection: you take the code for one microservice and deploy it as a serverless function (FaaS). The microservices part decided <em>what</em> the service is (one fine-grained capability, loosely coupled, HTTP-reachable); the serverless part decided <em>how</em> it runs (no managed servers, dynamic resources, pay-per-use). Slide 38 frames serverless as "a model for building and managing microservices-based architectures," which is why the two pair so naturally in cloud environments.</p>
+<p><strong>Analogy.</strong> Microservices vs serverless is like <em>recipe</em> vs <em>kitchen</em>. The recipe (microservices) decides how you break the meal into separate dishes. The kitchen (serverless) decides who cooks and cleans — here, the cloud's rented kitchen that you only pay for while cooking. A "serverless microservice" is one dish from your recipe, cooked in that rented kitchen.</p>
+<blockquote class="trap">
+<p><strong>Common trap:</strong> Do <strong>not</strong> treat microservices and serverless as competing alternatives or as synonyms. The slide's exact framing — <em>microservices = a way to </em><em>design</em><em> an application; serverless = a way to </em><em>run</em><em> an application</em> — is the highest-yield sentence in this part, and "serverless functions are <strong>one way</strong> to host microservices" (not the only way) is the precise relationship.</p>
+</blockquote></div></details>
+<details class="card card-quiz" id="p3-self-test-part-3" open><summary class="card-head"><span class="card-title">Self-test (Part 3)</span><span class="chev" aria-hidden="true"></span></summary><div class="card-body"><div class="quiz"><ol class="quiz-list"><li><details class="qa"><summary><span class="tag tag-q">Q1</span><span class="qtext">Give the slide's definition of microservices and name the lightweight mechanism services use to communicate.</span></summary><div class="answer"><span class="tag tag-a">A</span><div>Microservices structure an application as a collection of loosely coupled, fine-grained services, built around functionalities, deployed independently and in a fully automated manner, with minimized centralized management, and able to use different languages and storage types. Each service runs in its own independent process and communicates through a lightweight mechanism, usually HTTP-based.</div></div></details></li>
+<li><details class="qa"><summary><span class="tag tag-q">Q2</span><span class="qtext">According to slide 32, why did microservices arise, and what three weaknesses of monoliths does it name?</span></summary><div class="answer"><span class="tag tag-a">A</span><div>They arose in response to the limitations of monolithic architecture. Because a monolith is one large container holding all software components, it is inflexible, unreliable, and often slow to develop.</div></div></details></li>
+<li><details class="qa"><summary><span class="tag tag-q">Q3</span><span class="qtext">State the two cons of microservices that slide 34 lists explicitly, and the headline pro from its notes.</span></summary><div class="answer"><span class="tag tag-a">A</span><div>Cons: (1) complex development and testing process due to project splitting, and (2) difficulty of ensuring data consistency between services. Headline pro: microservices are independent — modifying one microservice's code has no impact on other microservices.</div></div></details></li>
+<li><details class="qa"><summary><span class="tag tag-q">Q4</span><span class="qtext">Serverless is called "serverless," yet the slide insists servers still exist. Explain, and state how billing works.</span></summary><div class="answer"><span class="tag tag-a">A</span><div>There are still real servers, but they are abstracted away from app development — the cloud provider handles provisioning, maintaining, and scaling. It is an execution model where the cloud runs your code by dynamically allocating resources, and you are charged only for the amount of resources used to run the code. Because the deployed unit is usually a function, serverless is also called FaaS.</div></div></details></li>
+<li><details class="qa"><summary><span class="tag tag-q">Q5</span><span class="qtext">Distinguish FaaS from BaaS, and explain what a "serverless microservice" is.</span></summary><div class="answer"><span class="tag tag-a">A</span><div>FaaS gives the developer a platform to develop, run, and manage their own self-contained functions without maintaining infrastructure. BaaS gives (mobile) developers a ready-made serverless backend — data/file storage, account management, data collection, operation analysis, message push, and social media integration — so they focus on the frontend. A serverless microservice is created by writing the code for a microservice and setting it up to run as a serverless function; microservices is a way to design an application, while serverless is a way to run it, and serverless functions are one way to host microservices.</div></div></details></li></ol></div></div></details></section>
+    <footer class="site">
+      Generated June 07, 2026 from <b>Lecture 08.pptx</b> (39 slides). Every definition is grounded in the lecture slides; clearly-marked enrichment adds standard textbook context and real-world examples. Verify against your instructor&rsquo;s materials before the exam.
+    </footer>
+  </main>
+</div>
+<button id="toTop" title="Back to top" aria-label="Back to top">&uarr;</button>
+<script>
+(function(){
+  var root=document.documentElement;
+  var themeBtn=document.getElementById('themeBtn');
+  function setTheme(t){root.setAttribute('data-theme',t);
+    try{localStorage.setItem('lec8-theme',t)}catch(e){}
+    if(themeBtn) themeBtn.textContent=(t==='dark'?'\u2600\uFE0F Light':'\u{1F319} Dark');}
+  try{var s=localStorage.getItem('lec8-theme');
+    if(s) setTheme(s);
+    else setTheme(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+  }catch(e){setTheme('light');}
+  if(themeBtn) themeBtn.addEventListener('click',function(){
+    setTheme(root.getAttribute('data-theme')==='dark'?'light':'dark');});
+
+  var ea=document.getElementById('expandAll'), ca=document.getElementById('collapseAll');
+  if(ea) ea.addEventListener('click',function(){document.querySelectorAll('details.card').forEach(function(d){d.open=true});});
+  if(ca) ca.addEventListener('click',function(){document.querySelectorAll('details.card').forEach(function(d){d.open=false});});
+
+  var filter=document.getElementById('filter');
+  if(filter) filter.addEventListener('input',function(){
+    var q=filter.value.trim().toLowerCase();
+    document.querySelectorAll('details.card').forEach(function(c){
+      var hit=!q||c.textContent.toLowerCase().indexOf(q)>-1;
+      c.style.display=hit?'':'none';
+      if(q&&hit) c.open=true;
+    });
+    document.querySelectorAll('section.part').forEach(function(p){
+      var any=p.querySelector('details.card:not([style*="display: none"])');
+      p.style.display=any?'':'';
+    });
+  });
+
+  // TOC active state via IntersectionObserver
+  var links={};
+  document.querySelectorAll('.toc a').forEach(function(a){
+    var id=a.getAttribute('href').slice(1); links[id]=a;
+    a.addEventListener('click',function(ev){
+      var el=document.getElementById(id);
+      if(el){ev.preventDefault(); if(el.tagName==='DETAILS') el.open=true;
+        el.scrollIntoView({behavior:'smooth',block:'start'});
+        history.replaceState(null,'','#'+id);
+        var tw=document.querySelector('.toc-wrap');
+        if(tw&&window.innerWidth<=920) tw.open=false;
+      }
+    });
+  });
+  var obs=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){
+        var id=e.target.id;
+        if(links[id]){
+          Object.keys(links).forEach(function(k){links[k].classList.remove('active')});
+          links[id].classList.add('active');
+        }
+      }
+    });
+  },{rootMargin:'-12% 0px -78% 0px',threshold:0});
+  document.querySelectorAll('main .card, section.overview').forEach(function(c){if(c.id)obs.observe(c);});
+
+  // progress bar + back to top
+  var prog=document.getElementById('progress'), top=document.getElementById('toTop');
+  function onScroll(){
+    var h=document.documentElement, st=h.scrollTop||document.body.scrollTop;
+    var sh=(h.scrollHeight-h.clientHeight)||1;
+    if(prog) prog.style.width=(st/sh*100)+'%';
+    if(top) top.classList.toggle('show', st>500);
+  }
+  window.addEventListener('scroll',onScroll,{passive:true}); onScroll();
+  if(top) top.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})});
+
+  window.addEventListener('beforeprint',function(){document.querySelectorAll('details').forEach(function(d){d.open=true})});
+})();
+</script>
+</body>
+</html>
